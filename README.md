@@ -14,5 +14,6 @@ I'm a back-end development student at Noroff, currently in my second year. I bui
 
 | Project | What it is |
 | --- | --- |
+| [pixel-window](https://github.com/alp-isik/pixel-window) | A pixel-art world that is a live clock and a weather app at once: the real time, season, sun and weather of any city, drawn in code with plain JavaScript |
 | [pull-the-lever](https://github.com/alp-isik/pull-the-lever) | A trolley-problem voting game: pick a track, then see how everyone else chose. React, Express and SQLite |
-| [weather-app](https://github.com/alp-isik/weather-app) | Weather for any city using the Open-Meteo API, in plain JavaScript with light and dark themes ([live demo](https://alp-isik.github.io/weather-app/)) |
+| [choresync](https://github.com/alp-isik/choresync) | Household chore tracker API: groups, tasks and completions, with JWT auth. Express, Sequelize and MySQL, tested with Jest |
