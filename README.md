@@ -14,9 +14,5 @@ I'm a back-end development student at Noroff, currently in my second year. I bui
 
 | Project | What it is |
 | --- | --- |
-| [e-commerce](https://github.com/alp-isik/e-commerce) | Full-stack e-commerce admin system: Express REST API with JWT auth, Sequelize and MySQL, Swagger docs and Jest tests, plus an EJS admin front end |
-| [todo-rest-api](https://github.com/alp-isik/todo-rest-api) | REST API for todos and categories with user registration and JWT auth, documented with Swagger and tested with Jest |
-| [census-api](https://github.com/alp-isik/census-api) | REST API for managing census participants, secured with Basic Auth and backed by a cloud MySQL database |
-| [pokedex](https://github.com/alp-isik/pokedex) | Pokémon browser built with React, TypeScript, Vite and Tailwind CSS on top of the PokeAPI |
+| [pull-the-lever](https://github.com/alp-isik/pull-the-lever) | A trolley-problem voting game: pick a track, then see how everyone else chose. React, Express and SQLite |
 | [weather-app](https://github.com/alp-isik/weather-app) | Weather for any city using the Open-Meteo API, in plain JavaScript with light and dark themes ([live demo](https://alp-isik.github.io/weather-app/)) |
-| [reception-dashboard](https://github.com/alp-isik/reception-dashboard) | Front-desk dashboard for tracking staff presence and scheduling deliveries |
