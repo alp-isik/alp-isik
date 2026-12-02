@@ -1,13 +1,13 @@
-# Hi, I'm Alp
+# Hi, I'm Alp Işık
 
 I'm a back-end development student at Noroff, currently in my second year. I build REST APIs with Node.js and Express, and I'm now working with Docker, CI and cloud deployment on Azure.
 
 ## What I work with
 
-- **Back end:** Node.js, Express, Sequelize, MySQL, MongoDB, Mongoose
-- **Auth and API docs:** JWT, Passport, Swagger
-- **Testing:** Jest, Supertest
-- **Front end:** HTML, CSS, JavaScript, React, TypeScript, Tailwind CSS, Bootstrap, EJS
+- **Back end:** Node.js, Express, Sequelize, MySQL, SQLite, MongoDB, Mongoose
+- **Auth, security and API docs:** JWT, bcrypt, Passport, helmet, rate limiting, Swagger
+- **Testing:** Jest, Supertest, Vitest
+- **Front end:** HTML, CSS, JavaScript, React, React Router, Vite, TypeScript, Tailwind CSS, Bootstrap, EJS
 - **Deployment:** Docker, GitHub Actions, Azure
 
 ## Projects
