@@ -2,6 +2,8 @@
 
 I'm a back-end development student at Noroff, currently in my second year. I build REST APIs with Node.js and Express, and I'm now working with Docker, CI and cloud deployment on Azure.
 
+Contact: alp@isik.no
+
 ## What I work with
 
 - **Back end:** Node.js, Express, Sequelize, MySQL, SQLite, MongoDB, Mongoose
