@@ -1,23 +1,41 @@
 # Hi, I'm Alp
 
-I'm a back-end development student at Noroff, currently in my second year, and I want to work as a full-stack developer. I build REST APIs with Node.js and Express, and front ends with React. I'm now working with Docker, CI and cloud deployment on Azure.
+I build full-stack web apps: REST APIs with Node.js and Express, and front ends with React. I'm a back-end development student at Noroff in Oslo, in year 2.
 
-**Start here:** [Cellverse, live in your browser](https://alp-isik.github.io/cellverse/)
-
-Contact: alp@isik.no
+Contact: [alp@isik.no](mailto:alp@isik.no)
 
 ## Projects
 
-| Project | What it is |
-| --- | --- |
-| [Cellverse](https://github.com/alp-isik/cellverse) | A pixel-art world that is a live clock and a weather app at once: the real time, season, sun and weather of any city, drawn in code with plain JavaScript. [Live demo](https://alp-isik.github.io/cellverse/) |
-| [ChoreSync](https://github.com/alp-isik/choresync) | A chore tracker for phones, made for real use in my own household. Members log chores and earn points, and admins set up the chores. A REST API with roles, invite codes and JWT auth, and a React frontend. Express, Sequelize, MySQL, React and Tailwind CSS, tested with Jest, Supertest and Vitest |
-| [Pull the Lever](https://github.com/alp-isik/pull-the-lever) | A trolley-problem voting game: pick a track, then see how everyone else chose. React, Express, Sequelize and SQLite, with screenshots in the README |
+### Cellverse
+
+<a href="https://alp-isik.github.io/cellverse/"><img src="https://raw.githubusercontent.com/alp-isik/cellverse/main/media/tour.gif" alt="Cellverse: the camera goes once around a pixel-art world, through summer, autumn, winter and spring" width="640"></a>
+
+A pixel-art world that is a live clock and a weather app at once. It shows the real time, season, sun and weather of any city. All of it is drawn in code on a canvas, with plain JavaScript and no libraries. GitHub Actions runs the tests and puts the page online on every push to `main`.
+
+[Open it live](https://alp-isik.github.io/cellverse/) · [Code](https://github.com/alp-isik/cellverse)
+
+### ChoreSync
+
+A chore tracker for phones, made for real use in my own household. Members log the chores they do and earn points. Admins set up the chores. This is my full-stack project:
+
+- **API:** Express, Sequelize and MySQL, with owner, admin and member roles, invite codes, JWT auth and rate limits.
+- **Front end:** React, React Router and Tailwind CSS, in light and dark mode.
+- **Tests:** more than 180 API tests with Jest and Supertest, and front-end tests with Vitest.
+
+[Code](https://github.com/alp-isik/choresync) · No live demo yet.
+
+### Pull the Lever
+
+<a href="https://github.com/alp-isik/pull-the-lever"><img src="https://raw.githubusercontent.com/alp-isik/pull-the-lever/main/docs/screenshots/play.png" alt="Pull the Lever: the trolley took the side track, and 84% of players made the same choice" width="640"></a>
+
+A game of trolley problems. Pick a track, then see how many players made the same choice. A React and Tailwind CSS front end on an Express API with Sequelize and SQLite. Players need no account: a cookie keeps their votes.
+
+[Code](https://github.com/alp-isik/pull-the-lever) · No live demo yet.
 
 ## What I work with
 
-- **Back end:** Node.js, Express, REST APIs, Sequelize, MySQL, SQLite
-- **Auth, security and API docs:** JWT, bcrypt, Passport, helmet, rate limiting, Swagger
-- **Testing:** Jest, Supertest, Vitest
-- **Front end:** HTML, CSS, JavaScript, React, React Router, Vite, TypeScript, Tailwind CSS, Bootstrap, EJS
-- **Learning in year 2:** Docker, CI/CD with GitHub Actions, Azure, MongoDB and Mongoose
+- **Back end:** Node.js, Express, REST APIs, Sequelize, MySQL, SQLite, JWT auth
+- **Front end:** React, React Router, Tailwind CSS, Vite
+- **Testing and CI:** Jest, Supertest, Vitest, GitHub Actions
+- **Also used at school:** TypeScript, Passport, Swagger, EJS, Bootstrap
+- **Learning now:** Docker, Azure, MongoDB with Mongoose
