@@ -16,6 +16,6 @@ Contact: alp@isik.no
 
 | Project | What it is |
 | --- | --- |
-| [pixel-window](https://github.com/alp-isik/pixel-window) | A pixel-art world that is a live clock and a weather app at once: the real time, season, sun and weather of any city, drawn in code with plain JavaScript ([live](https://alp-isik.github.io/pixel-window/)) |
+| [cellverse](https://github.com/alp-isik/cellverse) | A pixel-art world that is a live clock and a weather app at once: the real time, season, sun and weather of any city, drawn in code with plain JavaScript ([live](https://alp-isik.github.io/cellverse/)) |
 | [pull-the-lever](https://github.com/alp-isik/pull-the-lever) | A trolley-problem voting game: pick a track, then see how everyone else chose. React, Express and SQLite |
 | [choresync](https://github.com/alp-isik/choresync) | Household chore tracker API: groups, tasks and completions, with JWT auth. Express, Sequelize and MySQL, tested with Jest |
