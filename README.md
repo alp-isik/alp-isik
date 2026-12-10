@@ -14,7 +14,7 @@ A pixel-art world that is a live clock and a weather app at once. It shows the r
 
 [Open it live](https://alp-isik.github.io/cellverse/) · [Code](https://github.com/alp-isik/cellverse)
 
-### ChoreSync
+### ChoreLog
 
 A chore tracker for phones, made for real use in my own household. Members log the chores they do and earn points. Admins set up the chores. This is my full-stack project:
 
@@ -22,7 +22,7 @@ A chore tracker for phones, made for real use in my own household. Members log t
 - **Front end:** React, React Router and Tailwind CSS, in light and dark mode.
 - **Tests:** more than 180 API tests with Jest and Supertest, and front-end tests with Vitest.
 
-[Code](https://github.com/alp-isik/choresync) · No live demo yet.
+[Code](https://github.com/alp-isik/chorelog) · No live demo yet.
 
 ### Pull the Lever
 
