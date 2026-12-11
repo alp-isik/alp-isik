@@ -10,7 +10,7 @@ Contact: [alp@isik.no](mailto:alp@isik.no)
 
 <a href="https://alp-isik.github.io/cellverse/"><img src="https://raw.githubusercontent.com/alp-isik/cellverse/main/media/tour.gif" alt="Cellverse: the camera goes once around a pixel-art world, through summer, autumn, winter and spring" width="640"></a>
 
-A pixel-art world that is a live clock and a weather app at once. It shows the real time, season, sun and weather of any city. All of it is drawn in code on a canvas, with plain JavaScript and no libraries. GitHub Actions runs the tests and puts the page online on every push to `main`.
+A living world clock: the real time, season, sun and weather of any place on Earth, drawn in pixel art. A globe lets you fly down into a city, and the scene can turn into mosaic tiles or ASCII. All of it is drawn in code on a canvas, with plain JavaScript and no libraries. The land and climate data are built once offline from public maps and ERA5, and the tests compare screenshots pixel for pixel. GitHub Actions runs the tests and puts the page online on every push to `main`.
 
 [Open it live](https://alp-isik.github.io/cellverse/) · [Code](https://github.com/alp-isik/cellverse)
 
