@@ -16,17 +16,19 @@ A living world clock: the real time, season, sun and weather of any place on Ear
 
 ### ChoreLog
 
+<a href="https://github.com/alp-isik/chorelog"><img src="https://raw.githubusercontent.com/alp-isik/chorelog/main/docs/screenshot.webp" alt="ChoreLog: the chores page on a phone, with the week's points bar and a Log button on each chore, in light and dark mode" width="320"></a> <a href="https://github.com/alp-isik/chorelog"><img src="https://raw.githubusercontent.com/alp-isik/chorelog/main/docs/household.webp" alt="ChoreLog: the Household page on a phone, with the week's points per person, their roles and the invite code, in light and dark mode" width="320"></a>
+
 A chore tracker for phones, made for real use in my own household. Members log the chores they do and earn points. Admins set up the chores. This is my full-stack project:
 
 - **API:** Express, Sequelize and MySQL, with owner, admin and member roles, invite codes, JWT auth and rate limits.
 - **Front end:** React, React Router and Tailwind CSS, in light and dark mode.
-- **Tests:** more than 180 API tests with Jest and Supertest, and front-end tests with Vitest.
+- **Tests:** more than 200 API tests with Jest and Supertest, and front-end tests with Vitest.
 
 [Code](https://github.com/alp-isik/chorelog) · No live demo yet.
 
 ### Pull the Lever
 
-<a href="https://github.com/alp-isik/pull-the-lever"><img src="https://raw.githubusercontent.com/alp-isik/pull-the-lever/main/docs/screenshots/play.png" alt="Pull the Lever: the trolley took the side track, and 84% of players made the same choice" width="640"></a>
+<a href="https://github.com/alp-isik/pull-the-lever"><img src="https://raw.githubusercontent.com/alp-isik/pull-the-lever/main/docs/screenshots/play.png" alt="Pull the Lever: the trolley took the side track, and 39% of players made the same choice" width="640"></a>
 
 A game of trolley problems. Pick a track, then see how many players made the same choice. A React and Tailwind CSS front end on an Express API with Sequelize and SQLite. Players need no account: a cookie keeps their votes.
 
