@@ -10,7 +10,7 @@ Contact: [alp@isik.no](mailto:alp@isik.no)
 
 <a href="https://alp-isik.github.io/cellverse/"><img src="https://raw.githubusercontent.com/alp-isik/cellverse/main/media/globe.gif" alt="Cellverse: the globe turns through one day, with day on one side, city lights on the night side and the big cities with their names" width="400"></a> <a href="https://alp-isik.github.io/cellverse/"><img src="https://raw.githubusercontent.com/alp-isik/cellverse/main/media/tour.gif" alt="Cellverse: the camera goes once around a pixel-art world, through summer, autumn, winter and spring" width="400"></a>
 
-A living world clock: the real time, season, sun and weather of any place on Earth, drawn in pixel art. A globe lets you fly down into a city, and the scene can turn into mosaic tiles or ASCII. All of it is drawn in code on a canvas, with plain JavaScript and no libraries. The land and climate data are built once offline from public maps and ERA5, and the tests compare screenshots pixel for pixel. GitHub Actions runs the tests and puts the page online on every push to `main` that changes more than docs.
+A living world clock: the real time, season, sun and weather of any place on Earth, drawn in pixel art. A globe lets you fly down into a city, and the scene can turn into mosaic tiles or ASCII. All of it is drawn in code on a canvas, with plain JavaScript and no libraries. The land and climate data are built once offline from public maps and ERA5, and a screenshot tool checks that a refactor keeps every pixel. GitHub Actions runs the unit tests and puts the page online.
 
 [Open it live](https://alp-isik.github.io/cellverse/) · [Code](https://github.com/alp-isik/cellverse)
 
@@ -18,7 +18,7 @@ A living world clock: the real time, season, sun and weather of any place on Ear
 
 <a href="https://github.com/alp-isik/chorelog"><img src="https://raw.githubusercontent.com/alp-isik/chorelog/main/docs/screenshot.webp" alt="ChoreLog: the chores page on a phone, with the week's points bar and a Log button on each chore, in light and dark mode" width="320"></a> <a href="https://github.com/alp-isik/chorelog"><img src="https://raw.githubusercontent.com/alp-isik/chorelog/main/docs/household.webp" alt="ChoreLog: the Household page on a phone, with the week's points per person, their roles and the invite code, in light and dark mode" width="320"></a>
 
-A chore tracker for phones, made for real use in my own household. Members log the chores they do and earn points. Admins set up the chores. This is my full-stack project:
+A chore tracker for phones, made for real use in my own household. Members log the chores they do and earn points. Admins set up the chores. This is my main full-stack project:
 
 - **API:** Express, Sequelize and MySQL, with owner, admin and member roles, invite codes, JWT auth and rate limits.
 - **Front end:** React, React Router and Tailwind CSS, in light and dark mode.
