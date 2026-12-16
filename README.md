@@ -2,7 +2,7 @@
 
 I build full-stack web apps: REST APIs with Node.js and Express, and front ends with React. I'm a back-end development student at Noroff in Oslo, in year 2.
 
-Contact: [alp@isik.no](mailto:alp@isik.no)
+Contact: [alp@isik.no](mailto:alp@isik.no) | [LinkedIn](https://www.linkedin.com/in/alp-isik)
 
 ## Projects
 
