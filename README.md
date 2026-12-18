@@ -28,7 +28,7 @@ A chore tracker for phones, made for real use in my own household. Members log t
 
 ### Pull the Lever
 
-<a href="https://github.com/alp-isik/pull-the-lever"><img src="https://raw.githubusercontent.com/alp-isik/pull-the-lever/main/docs/screenshots/play.png" alt="Pull the Lever: the trolley took the side track, and 39% of players made the same choice" width="640"></a>
+<a href="https://github.com/alp-isik/pull-the-lever"><img src="https://raw.githubusercontent.com/alp-isik/pull-the-lever/main/docs/screenshots/play.webp" alt="Pull the Lever: the trolley took the side track, and 81% of players made the same choice" width="640"></a>
 
 A game of trolley problems. Pick a track, then see how many players made the same choice. A React and Tailwind CSS front end on an Express API with Sequelize and SQLite. Players need no account: a cookie keeps their votes.
 
