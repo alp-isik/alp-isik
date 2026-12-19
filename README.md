@@ -38,6 +38,7 @@ A game of trolley problems. Pick a track, then see how many players made the sam
 
 - **Back end:** Node.js, Express, REST APIs, Sequelize, MySQL, SQLite, JWT auth
 - **Front end:** React, React Router, Tailwind CSS, Vite
-- **Testing and CI:** Jest, Supertest, Vitest, GitHub Actions
-- **Also used at school:** TypeScript, Passport, Swagger, EJS, Bootstrap
-- **Learning now:** Docker, Azure, MongoDB with Mongoose
+- **Testing:** Jest, Supertest, Vitest
+- **Cloud and DevOps:** Docker, Docker Compose, GitHub Actions
+- **Also used at school:** Azure (App Service, Container Registry, Azure SQL), SQL Server, MongoDB with Mongoose, microservices with an API gateway, Power BI, TypeScript, Passport, Swagger, EJS, Bootstrap
+- **Learning now:** information security
