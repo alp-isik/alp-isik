@@ -16,7 +16,7 @@ A living world clock: the real time, season, sun and weather of any place on Ear
 
 ### ChoreLog
 
-<a href="https://github.com/alp-isik/chorelog"><img src="https://raw.githubusercontent.com/alp-isik/chorelog/main/docs/screenshot.webp" alt="ChoreLog: the chores page on a phone, with the week's points bar and a Log button on each chore, in light and dark mode" width="320"></a> <a href="https://github.com/alp-isik/chorelog"><img src="https://raw.githubusercontent.com/alp-isik/chorelog/main/docs/household.webp" alt="ChoreLog: the Household page on a phone, with the week's points per person, their roles and the invite code, in light and dark mode" width="320"></a>
+<a href="https://github.com/alp-isik/chorelog"><img src="https://raw.githubusercontent.com/alp-isik/chorelog/main/docs/screenshot.webp" alt="ChoreLog: the Chores page on a phone, with the points of this month in the color of each person and a Log button on each chore, in light and dark mode" width="320"></a> <a href="https://github.com/alp-isik/chorelog"><img src="https://raw.githubusercontent.com/alp-isik/chorelog/main/docs/household.webp" alt="ChoreLog: the Household page on a phone, with a podium, the points and the role of each person and the invite code, in light and dark mode" width="320"></a>
 
 A chore tracker for phones, made for real use in my own household. Members log the chores they do and earn points. Admins set up the chores. This is my main full-stack project:
 
