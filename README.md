@@ -1,6 +1,10 @@
 # Hi, I'm Alp
 
-I build full-stack web apps: REST APIs with Node.js and Express, and front ends with React. I'm a back-end development student at Noroff in Oslo, in year 2.
+I build full-stack web apps with React, Node.js, Express and SQL. I'm in year 2 at Noroff in Oslo.
+
+- **[Cellverse](https://alp-isik.github.io/cellverse/)**: the time, sun and weather of any place on Earth, in pixel art. Open it live.
+- **[ChoreLog](https://github.com/alp-isik/chorelog)**: a chore tracker with points, made for my own household.
+- **[Pull the Lever](https://github.com/alp-isik/pull-the-lever)**: a game of trolley problems. See how many players chose the same.
 
 Contact: [alp@isik.no](mailto:alp@isik.no) | [LinkedIn](https://www.linkedin.com/in/alp-isik)
 
