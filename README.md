@@ -12,9 +12,9 @@ Contact: [alp@isik.no](mailto:alp@isik.no) | [LinkedIn](https://www.linkedin.com
 
 ### Cellverse
 
-<a href="https://alp-isik.github.io/cellverse/"><img src="https://raw.githubusercontent.com/alp-isik/cellverse/main/media/globe.gif" alt="Cellverse: the globe turns through one day, with day on one side, city lights on the night side and the big cities with their names" width="400"></a> <a href="https://alp-isik.github.io/cellverse/"><img src="https://raw.githubusercontent.com/alp-isik/cellverse/main/media/tour.gif" alt="Cellverse: the camera goes once around a pixel-art world, through summer, autumn, winter and spring" width="400"></a>
+<a href="https://alp-isik.github.io/cellverse/"><img src="https://raw.githubusercontent.com/alp-isik/cellverse/main/media/globe.gif" alt="Cellverse: the globe turns through one day, with day on one side, city lights on the night side and the big cities with their names" width="400"></a> <a href="https://alp-isik.github.io/cellverse/"><img src="https://raw.githubusercontent.com/alp-isik/cellverse/main/media/tour.gif" alt="Cellverse: four painted places in Oslo, in summer, autumn, winter and spring" width="400"></a>
 
-A living world clock: the real time, season, sun and weather of any place on Earth, drawn in pixel art. A globe lets you fly down into a city, and the scene can turn into mosaic tiles or ASCII. All of it is drawn in code on a canvas, with plain JavaScript and no libraries. The land and climate data are built once offline from public maps and ERA5, and a screenshot tool checks that a refactor keeps every pixel. GitHub Actions runs the unit tests and puts the page online.
+A quiet window to a real place, as it is right now: its light, weather, season, sun, moon and stars, in painted pixel art. Oslo and London have paintings of their real places, and everywhere else the land and the climate pick one of 14 landscapes. A globe lets you fly down into any city. Plain JavaScript and WebGL 2, no framework. The land and climate data are built once offline from public maps and ERA5, and pixel-exact screenshot tests check that a refactor keeps the look.
 
 [Open it live](https://alp-isik.github.io/cellverse/) · [Code](https://github.com/alp-isik/cellverse)
 
