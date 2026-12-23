@@ -2,7 +2,7 @@
 
 I build full-stack web apps with React, Node.js, Express and SQL. I'm in year 2 at Noroff in Oslo.
 
-- **[Cellverse](https://alp-isik.github.io/cellverse/)**: the time, sun and weather of any place on Earth, in pixel art. Open it live.
+- **[Postcard Earth](https://alp-isik.github.io/postcard-earth/)**: painted views of real cities, with their real time, light and weather. Open it live.
 - **[ChoreLog](https://github.com/alp-isik/chorelog)**: a chore tracker with points, made for my own household.
 - **[Pull the Lever](https://github.com/alp-isik/pull-the-lever)**: a game of trolley problems. See how many players chose the same.
 
@@ -10,13 +10,13 @@ Contact: [alp@isik.no](mailto:alp@isik.no) | [LinkedIn](https://www.linkedin.com
 
 ## Projects
 
-### Cellverse
+### Postcard Earth
 
-<a href="https://alp-isik.github.io/cellverse/"><img src="https://raw.githubusercontent.com/alp-isik/cellverse/main/media/globe.gif" alt="Cellverse: the globe turns through one day, with day on one side, city lights on the night side and the big cities with their names" width="400"></a> <a href="https://alp-isik.github.io/cellverse/"><img src="https://raw.githubusercontent.com/alp-isik/cellverse/main/media/tour.gif" alt="Cellverse: four painted places in Oslo, in summer, autumn, winter and spring" width="400"></a>
+<a href="https://alp-isik.github.io/postcard-earth/"><img src="https://raw.githubusercontent.com/alp-isik/postcard-earth/main/media/globe.gif" alt="Postcard Earth: the globe turns through one day, with day on one side, and city lights on the night side" width="400"></a> <a href="https://alp-isik.github.io/postcard-earth/"><img src="https://raw.githubusercontent.com/alp-isik/postcard-earth/main/media/tour.gif" alt="Postcard Earth: four painted places in Oslo, in summer, autumn, winter and spring" width="400"></a>
 
-A quiet window to a real place, as it is right now: its light, weather, season, sun, moon and stars, in painted pixel art. Oslo and London have paintings of their real places, and everywhere else the land and the climate pick one of 14 landscapes. A globe lets you fly down into any city. Plain JavaScript and WebGL 2, no framework. The land and climate data are built once offline from public maps and ERA5, and pixel-exact screenshot tests check that a refactor keeps the look.
+A quiet window to a real place, as it is right now, with its true time, light, weather and season. Oslo, London, Paris, New York, Tokyo, Istanbul and Sydney have paintings of their real places. Search any other place, and you see its real sky or a painted landscape like the one there. On the globe, you can fly down into each painted city. Plain JavaScript and WebGL 2, no framework. The land and climate data are built once offline from public maps and ERA5, and pixel-exact screenshot tests check that a refactor keeps the look.
 
-[Open it live](https://alp-isik.github.io/cellverse/) · [Code](https://github.com/alp-isik/cellverse)
+[Open it live](https://alp-isik.github.io/postcard-earth/) · [Code](https://github.com/alp-isik/postcard-earth)
 
 ### ChoreLog
 
