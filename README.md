@@ -3,7 +3,7 @@
 I build full-stack web apps with React, Node.js, Express and SQL. I'm in year 2 at Noroff in Oslo.
 
 - **[Postcard Earth](https://alp-isik.github.io/postcard-earth/)**: painted views of real cities, with their real time, light and weather. Open it live.
-- **[ChoreLog](https://github.com/alp-isik/chorelog)**: a chore tracker with points, made for my own household.
+- **[ChoreLog](https://github.com/alp-isik/chorelog)**: a chore tracker with points, for any household.
 - **[Pull the Lever](https://github.com/alp-isik/pull-the-lever)**: a game of trolley problems. See how many players chose the same.
 
 Contact: [alp@isik.no](mailto:alp@isik.no) | [LinkedIn](https://www.linkedin.com/in/alp-isik)
@@ -22,7 +22,7 @@ A quiet window to a real place, as it is right now, with its true time, light, w
 
 <a href="https://github.com/alp-isik/chorelog"><img src="https://raw.githubusercontent.com/alp-isik/chorelog/main/docs/screenshot.webp" alt="ChoreLog: the Chores page on a phone, with the points of this month in the color of each person and a round check to log each chore, in light and dark mode" width="320"></a> <a href="https://github.com/alp-isik/chorelog"><img src="https://raw.githubusercontent.com/alp-isik/chorelog/main/docs/household.webp" alt="ChoreLog on a phone: the Points page with a podium and streaks in light mode, and the People page with everyone's role in dark mode" width="320"></a>
 
-A chore tracker for phones, made for real use in my own household. Members log the chores they do and earn points. Admins set up the chores. This is my main full-stack project:
+A chore tracker for phones, for any household: a family, a couple or a shared flat. Members log the chores they do and earn points. Admins set up the chores. This is my main full-stack project:
 
 - **API:** Express, Sequelize and MySQL, with owner, admin and member roles, invite codes, JWT auth and rate limits.
 - **Front end:** React, React Router and Tailwind CSS, in light and dark mode.
