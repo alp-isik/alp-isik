@@ -6,7 +6,7 @@ I build full-stack web apps with React, Node.js, Express and SQL. I'm in year 2 
 - **[ChoreLog](https://github.com/alp-isik/chorelog)**: a chore tracker with points, for any household.
 - **[Pull the Lever](https://github.com/alp-isik/pull-the-lever)**: a game of trolley problems. See how many players chose the same.
 
-Contact: [alp@isik.no](mailto:alp@isik.no) | [LinkedIn](https://www.linkedin.com/in/alp-isik)
+Portfolio: [alp.isik.no](https://alp.isik.no) | Contact: [alp@isik.no](mailto:alp@isik.no) | [LinkedIn](https://www.linkedin.com/in/alp-isik)
 
 ## Projects
 
