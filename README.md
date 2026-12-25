@@ -2,7 +2,7 @@
 
 I build full-stack web apps with React, Node.js, Express and SQL. I'm in year 2 at Noroff in Oslo.
 
-- **[Meanwhile](https://meanwhile.isik.no/)**: the Earth as it is right now, with more than 900 live cameras. Open it live.
+- **[Meanwhile](https://meanwhile.isik.no/)**: the Earth as it is right now, with live cameras all over the world. Open it live.
 - **[ChoreLog](https://github.com/alp-isik/chorelog)**: a chore tracker with points, for any household.
 - **[Pull the Lever](https://github.com/alp-isik/pull-the-lever)**: a game of trolley problems. See how many players chose the same.
 
@@ -14,7 +14,7 @@ Portfolio: [alp.isik.no](https://alp.isik.no) | Contact: [alp@isik.no](mailto:al
 
 <a href="https://meanwhile.isik.no/"><img src="https://raw.githubusercontent.com/alp-isik/meanwhile/main/docs/globe.webp" alt="Meanwhile: the Earth with its clouds, day on one side and night on the other, and a light blue dot for each live camera" width="640"></a>
 
-A calm window on the entire world, like a screensaver. A globe shows the Earth as it is now, with day and night, the city lights and the latest clouds. Each dot is a live camera with its local time and weather: volcanoes in Hawaii, the Alps, the South Pole, the roads of Finland. Plain JavaScript and three.js, with no server: the browser gets the pictures and the weather from open sources itself.
+A calm window on the entire world, like a screensaver. A globe shows the Earth as it is now, with day and night, the city lights and the latest clouds. Each dot is a live camera with its local time and weather: volcanoes in Hawaii, the Alps, the coast of Japan, the South Pole. Plain JavaScript and three.js, with no server: the browser gets the pictures and the weather from open sources itself.
 
 [Open it live](https://meanwhile.isik.no/) · [Code](https://github.com/alp-isik/meanwhile)
 
