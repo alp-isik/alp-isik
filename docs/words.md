@@ -21,7 +21,7 @@ Its words stand in `site/index.html`, and those of the projects in `site/black-p
 | ChoreLog: So who took out the trash? Now there is proof.                                                                                 | the app: everyone sees who did what                |
 | Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                                          | dilemma 10 of the game                             |
 | Measured: the first maps weigh 40 KB together. The fine ones weigh 640 KB, and come after them.                                          | the files in `public/globe` of Meanwhile           |
-| Tested: with more than 200 tests of the server, on a real database                                                                       | profile, README of ChoreLog                        |
+| Tested: with more than 400 tests of the server, on a real database                                                                       | profile, README of ChoreLog                        |
 | Tested: with 100 players who vote at once: no vote is lost                                                                               | README of Pull the Lever                           |
 | **How I got here**                                                                                                                       |                                                    |
 | Journalism, 2017 - 2021. A bachelor’s degree in Kastamonu, Turkey, with an Erasmus exchange in Poland.                                   | about me                                           |
@@ -90,7 +90,7 @@ Hello, Meanwhile, ChoreLog, Pull the Lever, About me. On a phone: Hello, Meanwhi
 | The sun, the moon and the line between day and night stand where they really are at this moment.                                                               | `src/globe/sky/sun.js`, `moon.js`                                                                             |
 | Zoom in, down to about 190 km over the ground. At night the lights of a town lie along its streets.                                                            | `NEAREST` in `src/globe/view.js`, `streetsAt` in `earth-shader.js`                                            |
 | It began as a clock over a video of the sea.                                                                                                                   | `devlog/README.md`                                                                                            |
-| Label: Made with plain JavaScript, three.js, Vite and Vitest. No server.                                                                                       | `package.json`, `PLAN.md`                                                                                     |
+| Label: Made with plain JavaScript, three.js, Vite and Vitest.                                                                                                  | `package.json`, `PLAN.md`                                                                                     |
 | Small: Earth, clouds, lights and moon: NASA. Land from near: EOxCloudless by EOX, CC BY 4.0, contains modified Copernicus Sentinel data 2016.                  | the credit in the app: the licenses ask for it                                                                |
 | Under the big print: evening comes to Europe / the same line from nearer / the lights of Japan / London at ten in the evening / the full moon of December 2026 | the pictures: the app at 2026-12-25 16:30, 2026-09-22 17:15, 2026-12-25 13:00 and 22:00, 2026-12-24 18:30 UTC |
 
@@ -104,7 +104,7 @@ Hello, Meanwhile, ChoreLog, Pull the Lever, About me. On a phone: Hello, Meanwhi
 | Captions: who has the most points / one tap, three points / who did what / how often                                             | the app             |
 | **When the signal drops**                                                                                                        | README              |
 | A phone can lose its signal in the middle of a tap. So each log gets its own random id: send it twice, and it still counts once. | README              |
-| More than 200 API tests run against a real MySQL database.                                                                       | profile, README     |
+| More than 400 API tests run against a real MySQL database.                                                                       | profile, README     |
 | Label: Made with React, Tailwind CSS, Node.js, Express, MySQL, Sequelize and Docker                                              | README              |
 
 ## Pull the Lever

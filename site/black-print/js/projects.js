@@ -62,7 +62,7 @@ export const projects = [
       },
       {
         name: 'The data',
-        text: 'Maps and 65,000 places, built once from open data. The cameras and the weather come live, so it needs no server of its own.',
+        text: 'Maps and 65,000 places, built once from open data. The cameras and the weather come live, and one small server part keeps a secret key.',
         tools: ['Node.js', 'Python'],
         draw: 'parts',
         parts: ['earth', 'lights', 'snow maps', 'places', 'cameras'],
@@ -187,7 +187,7 @@ async function findSentLog(currentUser, taskId, requestId) {
       title: 'A chore is never logged twice',
       text: 'Lose the signal, then log a chore. It is saved, but the phone never hears it. Press “Try again”: the phone sends the same id, and the chore counts once.',
     },
-    proof: { label: 'Tested', text: 'with more than 200 tests of the server, on a real database' },
+    proof: { label: 'Tested', text: 'with more than 400 tests of the server, on a real database' },
     action: {
       name: 'Log a chore',
       steps: [

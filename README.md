@@ -78,7 +78,7 @@ A push to `main` that changes `site/` puts it on GitHub Pages ([deploy.yml](.git
 | `npm run gold`                      | The gold print of the covers. Run `book.py` after it      | Chrome                                                  |
 | `npm run film:meanwhile`            | The films of Meanwhile, and their first pictures          | ffmpeg, and a `.env` as in [.env.example](.env.example) |
 | `npm run film:apps`                 | The films and pictures of ChoreLog and Pull the Lever     | The same                                                |
-| `python scripts/globe/make-land.py` | The land of the globe, from the map of Postcard Earth     | Python with Pillow                                      |
+| `python scripts/globe/make-land.py` | The land of the globe, from an older map of this project  | Python with Pillow                                      |
 | `python scripts/pictures/prints.py` | The prints, from what the two film scripts left in `raw/` | Python with Pillow                                      |
 
 The film scripts need the app itself running on your computer. They never call a live service.
