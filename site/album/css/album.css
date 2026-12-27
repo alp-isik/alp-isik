@@ -1,4 +1,6 @@
 /* The photo album: green cloth, black card, prints in corners, white pencil, an oak table and a desk lamp. */
+
+/* ---- The fonts ---- */
 @font-face {
   font-family: 'Besley';
   src: url(../fonts/besley-latin.woff2);
@@ -43,15 +45,15 @@
   unicode-range: U+0100-0130, U+0132-02BA;
   font-display: swap;
 }
+
+/* ---- The colors, the sizes and the pictures of the book, by day and at night ---- */
 :root {
   --book: 'Fraunces', serif;
   --title: 'Fraunces', serif;
   --text: 1.32rem;
   --text-weight: 440;
   --title-space: -0.02em;
-}
 
-:root {
   color-scheme: light;
   --book-w: min(100vw - 30.4rem, (100dvh - 11.1rem) * 1.6);
   --book-h: min(100dvh - 11.1rem, (100vw - 30.4rem) / 1.5);
@@ -107,6 +109,7 @@
   --cast: -1;
 }
 
+/* ---- Every element ---- */
 *,
 *::before,
 *::after {
@@ -121,9 +124,6 @@ html {
   background-color: #2a170b;
 }
 body,
-h1,
-h2,
-h3,
 p,
 figure {
   margin: 0;
@@ -186,8 +186,9 @@ p {
   height: var(--book-h);
   perspective: 2600px;
 }
-/* The shut album is half as wide as the open one. It lies in the middle too, so the whole book slides over while a cover turns: album.js moves it, with the same numbers
-   (SLIDE). The front uses translate and the back transform, so a jump from cover to cover can do both. */
+/* The shut album is half as wide as the open one. It lies in the middle too, so the whole book slides over while a cover
+   turns: album.js moves it, with the same numbers (SLIDE). The front uses translate and the back transform, so a jump
+   from cover to cover can do both. */
 [data-open='cover']:not([data-turning]) .stage {
   translate: -25.44% 0;
 }
@@ -235,7 +236,8 @@ p {
   translate: -1.75% 0;
 }
 
-/* Only the book itself takes a click. The shut album slides over, and the empty half of its box then lies over the things on the desk */
+/* Only the book itself takes a click. The shut album slides over, and the empty half of its box then lies over the things
+   on the desk */
 .stage,
 .boards > *,
 .is-cover > [data-empty] {
@@ -254,6 +256,9 @@ p {
 .tabs {
   position: absolute;
   inset: 1.9% 4.2%;
+}
+.stack {
+  isolation: isolate;
 }
 .stack i {
   position: absolute;
@@ -296,9 +301,6 @@ p {
 }
 .stack i:nth-child(8) {
   z-index: 1;
-}
-.stack {
-  isolation: isolate;
 }
 :root:not([data-boards*='left']) .stack.left,
 :root:not([data-boards*='right']) .stack.right,
@@ -354,7 +356,8 @@ p {
   align-items: center;
   justify-content: center;
 }
-/* The shut album is seen from right above, so only a little of its thickness looks out at the open side: the black pages and the lower board. While the album opens or shuts, album.js moves them with the cover (see SHUT there). */
+/* The shut album is seen from right above, so only a little of its thickness looks out at the open side: the black pages
+   and the lower board. While the album opens or shuts, album.js moves them with the cover (see SHUT there). */
 .closed {
   visibility: hidden;
 }
@@ -792,7 +795,10 @@ p {
   visibility: hidden;
 }
 
-/* ---- Words ---- */
+/* ---- Words ----
+   The black pages are printed, as in a photo book. His hand writes on paper: under the pictures, on the cards and the
+   luggage labels. The stroke makes the thin pencil line readable. Only small facts are typed (a link, a year, what a
+   project is made with), and each lies there as a gummed label. */
 :is(figcaption, .note, .postcard, .tags, .card-note, .hint) {
   font-family: 'Pencil', cursive;
   font-weight: 400;
@@ -800,9 +806,6 @@ p {
   line-height: 1.42;
   -webkit-text-stroke: 0.018em;
 }
-/* ----
-   The black pages are printed, as in a photo book. His hand writes on paper: under the pictures, on the cards and
-   the luggage labels. The stroke makes the thin pencil line readable. Only small facts are typed (a link, a year, what a project is made with), and each lies there as a gummed label. */
 h2,
 h3,
 .kit h4,
@@ -886,10 +889,11 @@ h3 {
   font-size: 1.16rem;
   padding: 0.62rem 1.1rem 0.7rem;
 }
-/* The label of the first link has the color of its page */
+/* The red is the darkest paper at night, and its word must stay clear */
 [data-theme='night'] .lever .slip.first::after {
   opacity: 0.84;
-} /* the red is the darkest paper, and its word must stay clear */
+}
+/* The label of the first link has the color of its page */
 .slip.first::after {
   content: '';
   position: absolute;
@@ -1156,6 +1160,7 @@ h3 {
 }
 .world {
   align-self: stretch;
+  margin-top: auto;
 }
 .world > img {
   height: auto;
@@ -1170,15 +1175,12 @@ h3 {
   height: auto;
   aspect-ratio: 900 / 1146;
 }
-.group > img {
-  height: auto;
-}
 .group {
   align-self: stretch;
   margin-top: 1.9rem;
 }
-.world {
-  margin-top: auto;
+.group > img {
+  height: auto;
 }
 .world + .row {
   margin-bottom: auto;
@@ -1267,13 +1269,11 @@ h3 {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 45%;
 }
 .row button[aria-pressed='true'] {
   outline: 3px solid var(--tab);
   outline-offset: 2px;
-}
-.row img {
-  object-position: 50% 45%;
 }
 .empty {
   padding: 0;
@@ -1797,9 +1797,10 @@ h1 > img {
 }
 
 /* ---- The desk of somebody who sits at the lower edge of the screen ----
-   Everything has its real size next to the album: --cm is one centimeter, and it comes from the height of the shut album (--album). The real sizes stand in
-   scripts/pictures/desk.py. Each thing is one picture with its shadow in it, a day and a night file. --iw, --ih and --p are its width, its height and the
-   room of its shadow in cm. The box is the thing itself, so a click on a shadow does nothing. */
+   Everything has its real size next to the album: --cm is one centimeter, and it comes from the height of the shut album
+   (--album). The real sizes stand in scripts/pictures/desk.py. Each thing is one picture with its shadow in it, a day and
+   a night file. --iw, --ih and --p are its width, its height and the room of its shadow in cm. The box is the thing
+   itself, so a click on a shadow does nothing. */
 .desk {
   --cm: calc(var(--book-h) / var(--album));
   position: fixed;
@@ -1807,9 +1808,10 @@ h1 > img {
   overflow: clip; /* not hidden: a click or the keyboard on a thing at the edge would scroll the whole desk */
   pointer-events: none;
 }
+/* Above the shadows of the things */
 .stage {
   z-index: 1;
-} /* above the shadows of the things */
+}
 .thing {
   --u: var(--cm);
   position: absolute;
@@ -1861,16 +1863,17 @@ button.thing:active > img:first-child {
 .thing:focus-visible > .switch::after {
   border-radius: 9rem;
 }
-/* The things lie around the open book, so their places count from its edges. On a narrow window the outer ones lie partly outside of it, as on a real desk.
-   --left and --right are the edges of the book, --below the end of the tabs, --rest the room under them. */
+/* ---- The place of each thing ----
+   The things lie around the open book, so their places count from its edges. On a narrow window the outer ones lie partly
+   outside of it, as on a real desk. --left and --right are the edges of the book, --below the end of the tabs, --rest the
+   room under them. */
 .desk {
   --left: calc(50% + var(--book-w) / 2); /* from the right side of the window */
   --right: calc(50% + var(--book-w) / 2); /* from the left side of the window */
   --below: calc(var(--top) + 24rem + max(3.46rem, 45px));
   --rest: calc(100dvh - var(--below));
-  --cup: calc(
-    1.9 * var(--cm)
-  ); /* the tabs lie over the edge of the saucer, so the window does not cut the cup in half */
+  /* The tabs lie over the edge of the saucer, so the window does not cut the cup in half */
+  --cup: calc(1.9 * var(--cm));
   --cup-top: calc(var(--top) + 16.9rem - 7.65 * var(--cm)); /* in line with the middle tab */
   --pens: calc(3.7 * var(--cm));
 }
@@ -1912,8 +1915,10 @@ button.thing:active > img:first-child {
   top: var(--cup-top);
 }
 
-/* The switch of the lamp sits on its shade, the one of the speaker on its cloth: a slide switch with an enamel knob, as on a real lamp.
-   The knob shows what is on now, and the slot behind it glows. A click anywhere on the lamp or the speaker moves it. */
+/* ---- The switches ----
+   The one of the lamp sits on its shade, the one of the speaker on its cloth: a slide switch with an enamel knob, as on a
+   real lamp. The knob shows what is on now, and the slot behind it glows. A click anywhere on the lamp or the speaker
+   moves it. */
 .switch {
   --h: calc(1.75 * var(--cm));
   --w: calc(var(--h) * 1.9);
@@ -1995,7 +2000,7 @@ button.thing:active > img:first-child {
   transition: opacity 0.3s 0.15s;
 }
 
-/* What the things do */
+/* ---- What the things do ---- */
 .rolls > img {
   animation: roll 1.9s cubic-bezier(0.45, 0.05, 0.4, 1);
 }
@@ -2151,6 +2156,7 @@ button.thing:active > img:first-child {
   display: block;
 }
 
+/* ---- A finger turns the page. Zoomed in, it moves over the page instead (isZoomed in album.js) ---- */
 .page {
   touch-action: pan-y pinch-zoom;
 }
@@ -2161,7 +2167,7 @@ button.thing:active > img:first-child {
   touch-action: auto;
 }
 
-/* The change of the light */
+/* ---- The change of the light ---- */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.55s;
@@ -2177,8 +2183,6 @@ button.thing:active > img:first-child {
     --foot: calc(0.35rem + env(safe-area-inset-bottom)); /* the lower edge of the cloth */
     --head: 3.15rem;
     --controls: 5.6rem;
-  }
-  :root {
     --text: 1.16rem;
   }
   :is(figcaption, .note, .postcard, .tags, .card-note) {
@@ -2368,7 +2372,8 @@ button.thing:active > img:first-child {
       background-position: calc(min(50vw, 15rem) - 50vw) 0;
     }
   }
-  /* The two switches stand at the top right, next to the tabs. There is only room for their buttons, not for the lamp and the speaker */
+  /* The two switches stand at the top right, next to the tabs. There is only room for their buttons, not for the lamp and
+     the speaker */
   .desk {
     --cm: calc((100dvh - var(--head) - var(--foot)) * 1.04 / var(--album));
     --left: calc(50% + 15rem);
