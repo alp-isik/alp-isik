@@ -4,16 +4,9 @@
 // The book is a row of spreads (two pages next to each other). Between two spreads lies one leaf: its
 // front is the right page of the first, its back the left page of the second. The first and the last
 // leaf are the covers. A phone shows one page at a time instead, and there each page is a leaf.
-//
-// A leaf that moves is a copy of its two pages, cut into upright strips that hang on each other, so the
-// outer edge goes first and the card bends. Far away means more leaves, each a little later than the
-// one before. Only transform and opacity move, so the browser paints nothing on the way.
+// leaf.js makes the leaf that moves.
+import { anglesOf, buildLeaf, copyOf, el, moveLeaf, pick, plan, player, rad, TURN } from './leaf.js';
 import { play, setSound } from './sound.js';
-
-const TURN = 460; // one page, in ms
-const RIFFLE = 880; // the whole way through many pages
-const STEPS = 14; // key frames for a turn
-const MOST_LEAVES = 10; // more than this at once looks the same
 
 const root = document.documentElement;
 const stage = document.querySelector('.stage');
@@ -53,8 +46,8 @@ document
   .querySelectorAll('.spread:not(.is-cover) .page:not(.flyleaf, [data-empty])')
   .forEach((page, i) => (page.dataset.number = i + 1));
 
-// Where we are: a spread on a wide screen, a page on a phone. While the pictures of the next page load, `aim` is there already,
-// so a second press counts from it.
+// Where we are: a spread on a wide screen, a page on a phone. While the pictures of the next page load, `aim` is there
+// already, so a second press counts from it.
 let here = 0;
 let aim = 0;
 let running = null;
@@ -238,7 +231,8 @@ async function changeTheme(theme) {
   light.ready.catch(() => {}); // the next press may end it early
 }
 
-// While the light changes, the browser gives each click to the root: end the change, and give the click to what lies there.
+// While the light changes, the browser gives each click to the root: end the change, and give the click to what lies
+// there.
 document.addEventListener('click', async (e) => {
   if (e.target !== root || !light) return;
   light.skipTransition();
@@ -318,138 +312,18 @@ function show(place) {
   if (!root.dataset.turning) wakeFilm();
 }
 
-/* ---- One leaf ---- */
+/* ---- Turning on a wide screen ---- */
 
-// How far the lower board looks out of the shut album, in percent of the board. The same numbers are in album.css (.closed, .fall).
+// How far the lower board looks out of the shut album, in percent of the board. The same numbers are in album.css (.closed,
+// .fall).
 const SHUT = 1.75;
-// The shut album lies in the middle of the screen, as the open one does, and its tabs look out farther. In percent of the stage, and in rem.
+// The shut album lies in the middle of the screen, as the open one does, and its tabs look out farther. In percent of the
+// stage, and in rem.
 const SLIDE = 25.44;
 const TABS_OUT = { right: 2.95, left: 3.2 };
 
-const el = (className, parent) => {
-  const e = document.createElement('div');
-  e.className = className;
-  parent?.append(e);
-  return e;
-};
-
-function copyOf(node) {
-  const copy = node.cloneNode(true);
-  copy.removeAttribute('id');
-  copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
-  // It is painted with all its pictures at once, not one after the other.
-  copy.querySelectorAll('img').forEach((img) => (img.decoding = 'sync'));
-  // A copy of a film would start to load again: the turning page carries the frame of this moment.
-  const video = node.querySelector?.('video.is-on');
-  const still = copy.querySelector('video');
-  if (video && still) {
-    const canvas = Object.assign(document.createElement('canvas'), {
-      width: video.clientWidth,
-      height: video.clientHeight,
-      className: 'is-on',
-    });
-    const { videoWidth: vw, videoHeight: vh } = video;
-    const scale = Math.max(canvas.width / vw, canvas.height / vh);
-    canvas
-      .getContext('2d')
-      .drawImage(video, (canvas.width - vw * scale) / 2, (canvas.height - vh * scale) / 2, vw * scale, vh * scale);
-    still.replaceWith(canvas);
-  } else still?.remove();
-  copy.inert = true;
-  copy.setAttribute('aria-hidden', 'true');
-  return copy;
-}
-
-const swing = (t) => 0.5 - Math.cos(Math.PI * Math.min(1, Math.max(0, t))) / 2;
-
-// The angle of each strip at each step, 0 to `end` degrees. The outer edge leads, the fold follows.
-function anglesOf(count, end, back) {
-  return Array.from({ length: STEPS + 1 }, (_, i) => {
-    const p = i / STEPS;
-    const outer = end * swing(p / 0.8);
-    const fold = end * swing((p - 0.2) / 0.8);
-    const row = Array.from({ length: count }, (_, k) =>
-      count === 1 ? end * swing(p) : fold + ((outer - fold) * k) / (count - 1),
-    );
-    return back ? row.map((a) => end - a) : row;
-  });
-}
-
-function buildLeaf({ width, height, left, count, front, back }) {
-  const leaf = el('leaf');
-  Object.assign(leaf.style, { left: left + 'px', width: width + 'px', height: height + 'px' });
-  const w = width / count;
-  const parts = [];
-  let parent = leaf;
-  for (let k = 0; k < count; k++) {
-    const strip = el('strip', parent);
-    Object.assign(strip.style, { width: w + 'px', left: k ? w + 'px' : 0 });
-    const sides = [
-      [front, 'front', k * w],
-      [back, 'back', width - (k + 1) * w],
-    ].map(([fill, name, shift]) => {
-      if (!fill) return null;
-      const face = el('face ' + name, strip);
-      // Two pixels more, so nothing shines through between two strips.
-      if (k < count - 1) face.style[name === 'front' ? 'right' : 'left'] = '-2px';
-      fill(face, shift);
-      return el('shade', face);
-    });
-    parts.push({ strip, sides });
-    parent = strip;
-  }
-  return { leaf, parts, w };
-}
-
-const rad = (a) => (Math.min(180, a) * Math.PI) / 180;
-
-function moveLeaf({ parts, angles, time, play, lift }) {
-  parts.forEach(({ strip, sides }, k) => {
-    const height = (i) =>
-      k || !lift ? '' : `translateZ(${(lift[0] + ((lift[1] - lift[0]) * i) / STEPS).toFixed(2)}px) `;
-    play(
-      strip,
-      angles.map((a, i) => ({ transform: `${height(i)}rotateY(${-(k ? a[k] - a[k - 1] : a[0])}deg)` })),
-      time,
-    );
-    sides.forEach(
-      (shade, side) =>
-        shade &&
-        play(
-          shade,
-          angles.map((a) => ({ opacity: (side ? 0.26 : 0.34) * Math.sin(rad(a[k])) })),
-          time,
-        ),
-    );
-  });
-}
-
-// When each of n leaves starts, and how long it takes. The last one lands softly.
-function plan(n) {
-  if (n === 1) return [{ delay: 0, duration: TURN }];
-  const total = Math.min(RIFFLE, TURN + 90 + n * 55);
-  const last = TURN + 40;
-  return Array.from({ length: n }, (_, i) => ({
-    delay: ((total - last) * i) / (n - 1),
-    duration: i === n - 1 ? last : TURN - 30,
-  }));
-}
-
-// Which leaves fly by: all of them, or an even pick with the first and the last one.
-function pick(from, to) {
-  const all = Array.from({ length: Math.abs(to - from) }, (_, i) => (from < to ? from + i : from - 1 - i));
-  if (all.length <= MOST_LEAVES) return all;
-  return Array.from({ length: MOST_LEAVES }, (_, i) => all[Math.round((i * (all.length - 1)) / (MOST_LEAVES - 1))]);
-}
-
-function player(list) {
-  return (node, frames, { delay, duration }) =>
-    list.push(node.animate(frames, { delay, duration, easing: 'linear', fill: 'both' }));
-}
-
-/* ---- Turning on a wide screen ---- */
-
-// What moves with a cover (right: the front, left: the back) while it opens or shuts. angles: where it stands, 0 is on the right side.
+// What moves with a cover (right: the front, left: the back) while it opens or shuts. angles: where it stands, 0 is on the
+// right side.
 function moveCover(name, angles, time, play) {
   const side = name === 'right' ? 1 : -1;
   // The pages and the lower board come out from under the cover as it comes down, and go back as it lifts.
@@ -461,7 +335,8 @@ function moveCover(name, angles, time, play) {
       time,
     ),
   );
-  // The whole book slides with the angle of the cover, so it is one movement. The two covers have a property each, as in album.css.
+  // The whole book slides with the angle of the cover, so it is one movement. The two covers have a property each, as in
+  // album.css.
   const shut = angles.map((v) => (1 + side * Math.cos(rad(v))) / 2);
   const move = (x) => (side > 0 ? { translate: `${x} 0` } : { transform: `translateX(${x})` });
   play(
@@ -476,8 +351,8 @@ function moveCover(name, angles, time, play) {
   );
 }
 
+// opening: the times of the leaves when the album opens by itself.
 function turnSpreads(from, to, opening) {
-  // opening: the times of the leaves when the album opens by itself
   const on = from < to;
   const W = box.clientWidth / 2;
   const H = box.clientHeight;
@@ -709,7 +584,8 @@ document.addEventListener('click', (e) => {
   const turn = e.target.closest('[data-turn]');
   if (turn) return void visit(aim + Number(turn.dataset.turn)).then(() => isKeyboard && keepFocus());
   if (!e.target.closest('.stage') || String(getSelection())) return;
-  // On a phone a tap turns the page, also on a picture: there is hardly any empty paper. Most of the page goes on, its left side goes back.
+  // On a phone a tap turns the page, also on a picture: there is hardly any empty paper. Most of the page goes on, its
+  // left side goes back.
   if (onePage.matches) {
     const { left, width } = stage.getBoundingClientRect();
     if (!isZoomed() && !e.target.closest('a, button, .tabs')) visit(aim + (e.clientX > left + width * 0.3 ? 1 : -1));
@@ -767,12 +643,11 @@ function progressAt(e) {
   if (onePage.matches)
     return Math.min(HAND, Math.max(0, ((on ? grip.x - e.clientX : e.clientX - grip.x) / box.clientWidth) * 0.95));
   // The book lies in the middle of the screen. With a cover it slides, so the edge moves less than the page is wide.
-  const slide = (stage.clientWidth * SLIDE) / 200;
-  const cover = Math.min(from, to) === 0 ? 1 : Math.max(from, to) === LAST ? -1 : 0;
-  const reach = Math.min(
-    1,
-    Math.max(-1, (e.clientX - innerWidth / 2 + cover * slide) / (box.clientWidth / 2 - Math.abs(cover) * slide)),
-  );
+  const turnsFront = Math.min(from, to) === 0;
+  const turnsBack = !turnsFront && Math.max(from, to) === LAST;
+  const slide = turnsFront || turnsBack ? (stage.clientWidth * SLIDE) / 200 : 0;
+  const away = e.clientX - innerWidth / 2 + (turnsBack ? -slide : slide);
+  const reach = Math.min(1, Math.max(-1, away / (box.clientWidth / 2 - slide)));
   const way = Math.acos(on ? reach : -reach) / Math.PI; // 0 to 1, as an angle
   return Math.min(HAND, (0.8 * Math.acos(1 - 2 * way)) / Math.PI); // the outer edge swings in the first 0.8 of a turn
 }
@@ -931,8 +806,9 @@ cube.addEventListener('click', async (e) => {
   }
 });
 
-/* ---- The speaker is the sound switch. It starts off, and the choice is not saved: a page that makes a sound by itself is rude ---- */
+/* ---- The speaker is the sound switch ---- */
 
+// It starts off, and the choice is not saved: a page that makes a sound by itself is rude.
 const speaker = document.querySelector('.speaker');
 const isLoud = () => speaker.getAttribute('aria-checked') === 'true';
 

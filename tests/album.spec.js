@@ -522,7 +522,7 @@ test.describe('Hello shows, with its mail and links,', () => {
     await expect(page.locator('.tabs')).toBeHidden();
   };
 
-  for (const file of ['album.js', 'sound.js']) {
+  for (const file of ['album.js', 'leaf.js', 'sound.js']) {
     test(`when ${file} does not load`, async ({ page }) => {
       await page.route(`**/js/${file}`, (route) => route.abort());
       await page.goto('/album/');

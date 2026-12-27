@@ -34,7 +34,7 @@ Then open http://127.0.0.1:5320/.
 ## How the album works
 
 - **The book is a row of spreads**, two pages next to each other. Between two spreads lies one leaf. A phone shows one page at a time, and a tap turns it.
-- **A page that turns is a copy**, cut into upright strips that hang on each other, so the outer edge goes first and the card bends. Only `transform` and `opacity` move, so it stays smooth. The code is in [site/album/js/album.js](site/album/js/album.js).
+- **A page that turns is a copy**, cut into upright strips that hang on each other, so the outer edge goes first and the card bends. Only `transform` and `opacity` move, so it stays smooth. [leaf.js](site/album/js/leaf.js) makes that leaf, and [album.js](site/album/js/album.js) decides where to go: a click, a key, a drag or the Back button.
 - **The sounds are made in the browser**, with no sound files: [site/album/js/sound.js](site/album/js/sound.js). They are off until you turn the speaker on.
 - **The puzzle cube on the desk can be solved.** It is drawn with WebGL, without a library, and loads with the first click on it: [cube.js](site/album/js/cube.js) has the hands and the keys, [cube-state.js](site/album/js/cube-state.js) the pieces and the turns, [cube-draw.js](site/album/js/cube-draw.js) the drawing, and [cube-desk.js](site/album/js/cube-desk.js) puts it back on the desk the way you left it.
 - **Day and night are two sets of pictures.** The lamp on the desk is the switch.
