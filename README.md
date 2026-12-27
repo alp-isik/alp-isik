@@ -2,7 +2,7 @@
 
 I'm looking for a position as a full-stack developer. I build web apps with React, Node.js, Express and SQL, and I study back-end development at Noroff in Oslo: year 2, with an A on average in year 1.
 
-- **[Meanwhile](https://alp-isik.github.io/meanwhile/)**: the Earth as it is right now, with live cameras all over the world. Open it live.
+- **[Meanwhile](https://alp.isik.no/meanwhile/)**: the Earth as it is right now, with live cameras all over the world. Open it live.
 - **[ChoreLog](https://github.com/alp-isik/chorelog)**: my main full-stack project, a chore tracker for any household. React, Express and MySQL, with more than 400 API tests.
 - **[Pull the Lever](https://github.com/alp-isik/pull-the-lever)**: a game of trolley problems. See how many players chose the same.
 
@@ -12,11 +12,11 @@ Portfolio: [alp.isik.no](https://alp.isik.no) | Contact: [alp@isik.no](mailto:al
 
 ### Meanwhile
 
-<a href="https://alp-isik.github.io/meanwhile/"><img src="https://raw.githubusercontent.com/alp-isik/meanwhile/main/docs/globe.webp" alt="Meanwhile: the Earth with its clouds, day on one side and night on the other, and a light blue dot for each live camera" width="640"></a>
+<a href="https://alp.isik.no/meanwhile/"><img src="https://raw.githubusercontent.com/alp-isik/meanwhile/main/docs/globe.webp" alt="Meanwhile: the Earth with its clouds, day on one side and night on the other, and a light blue dot for each live camera" width="640"></a>
 
 A calm window on the entire world, like a screensaver. A globe shows the Earth as it is now, with day and night, the city lights and the latest clouds. Each dot is a live camera with its local time and weather: volcanoes in Hawaii, the Alps, the coast of Japan, the South Pole. Plain JavaScript and three.js. The browser gets the weather and most pictures from open sources itself, and one small Cloudflare Worker keeps the secret key for the webcams of Windy.
 
-[Open it live](https://alp-isik.github.io/meanwhile/) · [Code](https://github.com/alp-isik/meanwhile)
+[Open it live](https://alp.isik.no/meanwhile/) · [Code](https://github.com/alp-isik/meanwhile)
 
 ### ChoreLog
 
