@@ -3,7 +3,8 @@
 import { makeAction } from './action.js';
 import { makeDetail, makeProof } from './details/frame.js';
 import { makeDrawing, PHONE } from './drawing.js';
-import { make, prefersCalm } from './make.js';
+import { make } from './make.js';
+import { prefersCalm } from './motion.js';
 
 // A drawing comes apart a moment after it came into view, so the app is seen whole first. On the first visit the page
 // draws itself before that (css/first-visit.css).

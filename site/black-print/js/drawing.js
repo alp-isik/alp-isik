@@ -1,10 +1,11 @@
 // The layers of one app as a stack that comes apart. One number, --open, says how far: at 0 the app faces you in the middle
 // and its layers lie behind it, at 1 it stands at the front right and the layers stand apart behind it. In between they
-// come out one after the other. css/drawing.css makes the place of each layer from it. The visitor drags it on a line
-// over the drawing, with a dent for each layer that only the hand feels, and it always comes to rest in one. On a phone the layers stand below each other, app first,
-// and a button opens and closes them.
+// come out one after the other. css/drawing.css makes the place of each layer from it. The visitor drags it on a line over
+// the drawing, with a dent for each layer that only the hand feels, and it always comes to rest in one. On a phone the
+// layers stand below each other, app first, and a button opens and closes them.
 import { openCode } from './code-box.js';
-import { findFile, make, makePlus, prefersCalm } from './make.js';
+import { findFile, make, makePlus } from './make.js';
+import { prefersCalm } from './motion.js';
 import { circle, cutLine, line, paint, readCorners, toPoint } from './shapes.js';
 
 export const PHONE = matchMedia('(max-width: 999px)');

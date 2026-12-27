@@ -1,8 +1,9 @@
 // One action, such as logging a chore. The first step shows the whole result on the screen of the app, before anything else
 // moves. Then the layers come apart, and a light goes the same way again: the part it is in lights up, and one line says
 // what happens there. It runs by itself after a press, or step by step.
-import { findFile, make, prefersCalm } from './make.js';
 import { updateFilms } from './films.js';
+import { findFile, make } from './make.js';
+import { prefersCalm, wait } from './motion.js';
 
 // How long the light needs for one straight piece of its way, and how long it rests so the line can be read.
 const PIECE_MS = 300;
@@ -20,8 +21,6 @@ function makeStepButton(name, path) {
   const icon = make('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, make('path', { d: path }));
   return make('button', { class: 'button arrow-button', type: 'button', 'aria-label': name }, icon);
 }
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Is done when the film has a picture to show, when it cannot load, or after the longest wait.
 function waitForFilm(film) {

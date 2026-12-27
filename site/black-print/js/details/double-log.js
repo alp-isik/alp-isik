@@ -1,7 +1,8 @@
 // The detail of ChoreLog: one log on its way from the phone to the table, and an answer that can get lost on the way back.
 // The rules are those of the app: the phone keeps the random id until an answer comes (frontend/src/chores/notLogged.js),
 // and the server looks for the id before it saves (findSentLog in backend/services/completion.js).
-import { make, prefersCalm } from '../make.js';
+import { make } from '../make.js';
+import { prefersCalm, wait } from '../motion.js';
 
 const REQUEST_MS = 900;
 const ANSWER_MS = 1600;
@@ -11,7 +12,6 @@ const ROOM = 4;
 const LOSE = 'Lose the signal';
 const [USER_ID, TASK_ID] = [2, 7];
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const shorten = (requestId) => `${requestId.slice(0, 8)}…`;
 
 // 32 random letters and digits, as in frontend/src/api/postOnce.js.

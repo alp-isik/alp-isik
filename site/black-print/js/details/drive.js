@@ -1,7 +1,8 @@
 // The detail of Pull the Lever: the whole drive of the tram, worked out before it starts. The lever picks the track, and
 // the ruler goes through the drive. The rules and the numbers are those of the game: the tracks (scene/geometry.js), the
 // speed (scene/motion/timing.js) and the wheels on the rails (scene/tram/tramPose.js). All lengths are in its pixels.
-import { make, prefersCalm } from '../make.js';
+import { make } from '../make.js';
+import { prefersCalm } from '../motion.js';
 import { circle, line, paint } from '../shapes.js';
 import { makeScale } from './frame.js';
 

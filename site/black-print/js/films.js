@@ -1,5 +1,5 @@
 // The films play while they are in view, and one button stops them all. An action can hold the film of its project.
-import { prefersCalm } from './make.js';
+import { prefersCalm } from './motion.js';
 
 const button = document.querySelector('#films');
 const inView = new Set();

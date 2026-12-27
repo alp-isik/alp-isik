@@ -1,7 +1,8 @@
 // The detail of Meanwhile: the globe with the light of this moment, and the way of the sun over one city from midnight to
 // midnight. A drag turns the globe, and the ruler moves the hour. The globe is seen from so far away that half of the Earth
 // shows.
-import { make, prefersCalm } from '../make.js';
+import { make } from '../make.js';
+import { prefersCalm } from '../motion.js';
 import { circle, line, paint } from '../shapes.js';
 import { makeScale } from './frame.js';
 import { LAND, STEP } from './land.js';
