@@ -174,7 +174,7 @@ a {
 }
 
 /* A live app shows its own icon */
-.button[href*='//meanwhile.isik.no/']::before {
+.button[href*='//alp-isik.github.io/meanwhile/']::before {
   content: '';
   flex: none;
   width: 24px;
