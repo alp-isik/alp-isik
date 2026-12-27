@@ -82,9 +82,19 @@
   text-decoration: none;
 }
 
+/* The way to the other look is a button, with the album drawn on it */
 .looks a {
-  text-decoration: underline;
-  text-decoration-color: var(--line-soft);
+  padding: 0 12px;
+  border: 1px solid var(--line-button);
+  color: var(--ink);
+}
+
+.looks svg {
+  flex: none;
+  width: 18px;
+  margin-right: 8px;
+  fill: none;
+  stroke: currentcolor;
 }
 
 .looks [aria-current]::before {
@@ -97,7 +107,7 @@
 
 @media (hover: hover) {
   .looks a:hover {
-    color: var(--ink);
+    border-color: var(--line);
   }
 }
 
