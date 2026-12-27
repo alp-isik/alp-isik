@@ -1,5 +1,6 @@
 // The black print while it loads: the list of projects has its room from the start, so nothing jumps.
 import { expect, test } from '@playwright/test';
+import { projects } from '../site/black-print/js/projects.js';
 
 for (const [name, width, height] of [
   ['phone', 390, 844],
@@ -39,4 +40,21 @@ test('without its script the page still says who he is, how he got here and wher
   await expect(page.locator('.without-script')).toBeVisible();
   await expect(page.getByRole('region', { name: 'How I got here' }).getByRole('listitem')).toHaveCount(6);
   await expect(page.locator('#films')).toBeHidden();
+});
+
+test('without its script the page shows each project as text, in the words of its drawing', async ({ page }) => {
+  await page.route('**/js/main.js', (route) => route.abort());
+  await page.goto('/');
+  const list = page.locator('.without-script');
+  await expect(list.getByRole('heading')).toHaveText(projects.map(({ name }) => name));
+  for (const { name, about, links, layers } of projects) {
+    await expect(list).toContainText(about);
+    await expect(list.getByRole('link', { name: `Code of ${name}` })).toHaveAttribute('href', links.code);
+    if (links.live) await expect(list.locator(`a[href="${links.live}"]`)).toHaveText('Open it live');
+    const madeWith = list.locator(`h3:text-is("${name}") ~ p`, { hasText: 'Made with' }).first();
+    const tools = layers.flatMap((layer) => layer.tools);
+    for (const tool of (await madeWith.innerText()).replace(/^Made with |\.$/g, '').split(/, | and /)) {
+      expect(tools).toContain(tool);
+    }
+  }
 });

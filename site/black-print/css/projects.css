@@ -30,6 +30,11 @@
   }
 }
 
+.without-script h3:not(:first-child),
+.without-script p:last-child {
+  margin-top: 24px;
+}
+
 .projects:has(.without-script) .quiet {
   visibility: hidden;
 }
