@@ -5,7 +5,7 @@ What the site does on purpose, and why.
 ## Two looks
 
 - **The black print is the front page, the photo album is one click away.** The black print shows how the apps work inside, and that is what a developer looks for. The album shows the same projects as a story.
-- **The switch stands next to the ways to reach me, on the first page of each look**, with the same words. The look that is open has a small square.
+- **The way to the other look is easy to see from every page.** On the desk of the album lies a sheet of black print, with a drawing that comes apart and a button with its name. A phone and a tablet have no room for it: there a strip of the same paper lies on the first page, over the postcard. On the black print the way back is a button next to the ways to reach me. Why: nobody found the small grey link that both looks had before.
 - **Old addresses still work.** The album stood at `/` first, so `/#lever` opens that page of the album. The black print stood at `/black-print/` for a short time, so that leads to the front page.
 - **Each look has its own files, and both show the same films and pictures.** A fact that stands in both must be the same: `tests/two-looks.spec.js` compares them.
 
@@ -66,6 +66,7 @@ What the site does on purpose, and why.
 - **The sound starts off, and the choice is not saved.** A page that makes a sound by itself is rude.
 - **Light has one direction.** By day it comes from a window at the upper left, at night from the lamp at the upper right. Every shadow follows it.
 - **The puzzle cube can be solved, and nothing of it loads before the click on it.** Most visitors never pick it up, so they do not pay for it. It has no counter, timer or best score. The one on the desk is made of painted tiles, and the page lays them in a new order, so it lies there the way a visitor left it.
+- **The black print on the desk is a real sheet, an A5.** The puzzle cube holds it down, and the open book lies on its right side, never on its words. Its paper, dots, lines and angles are those of the real page, and it is drawn in the page itself, so it is sharp at every size. At night its lines take the light of the lamp.
 - **The things lie tidy:** level, in line, with even spaces.
 
 ## The words

@@ -62,6 +62,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 16px;
+  margin-top: 10px;
   color: var(--muted);
   font-size: 1rem;
 }
@@ -160,6 +161,17 @@
   }
 }
 
+/* A phone: the whole switch in one line */
+@media (max-width: 479px) {
+  .look,
+  .looks {
+    column-gap: 14px;
+  }
+  .looks svg {
+    display: none;
+  }
+}
+
 /* A low window, such as a small laptop: less air, so the first picture starts in the first view */
 @media (min-width: 1100px) and (max-height: 759px) {
   .paper {
@@ -178,6 +190,9 @@
   }
   .reach {
     padding-block: 8px 0;
+  }
+  .look {
+    margin-top: 6px;
   }
   .looks,
   .looks > li > * {
