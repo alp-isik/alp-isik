@@ -238,14 +238,14 @@
   color: var(--paper);
 }
 
-.count-rows span {
-  white-space: nowrap;
-}
-
 .count-rows {
   margin-top: auto;
   padding-top: 12px;
   color: var(--muted);
+}
+
+.count-rows span {
+  white-space: nowrap;
 }
 
 .count-rows b {

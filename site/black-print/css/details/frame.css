@@ -89,6 +89,27 @@
   height: 44px;
 }
 
+/* A long tick at each dent, and --small steps from one to the next */
+.detail-ruler .scale::before {
+  background:
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - 1px) / var(--gaps))),
+    repeating-linear-gradient(
+        90deg,
+        var(--line-soft) 0 1px,
+        transparent 1px calc((100% - 1px) / var(--small) / var(--gaps))
+      )
+      bottom / 100% 6px no-repeat;
+}
+
+/* A ring on the line at each long tick, 9px wide */
+.detail-ruler .scale::after {
+  content: '';
+  position: absolute;
+  inset: 18px -4.5px 17px;
+  background: radial-gradient(circle at 4.5px 50%, var(--paper) 2.5px, var(--line) 3px 4px, transparent 4.5px) 0 0 /
+    calc((100% - 9px) / var(--gaps)) 100% repeat-x;
+}
+
 /* The words under the long ticks */
 .scale-words {
   position: relative;

@@ -34,7 +34,6 @@
 }
 
 .lines .assembly {
-  stroke: var(--line);
   stroke-opacity: 0.55;
   stroke-dasharray: 7 5;
 }
@@ -99,7 +98,7 @@
   background: var(--paper);
 }
 
-.pane.screen > :is(video, img) {
+.pane.screen > video {
   position: absolute;
   inset: 0;
   display: block;
@@ -154,6 +153,8 @@
 
 .pane .has-code {
   border-color: var(--line);
+  flex-direction: column;
+  gap: 0;
   background: #232a30;
   cursor: pointer;
 }
@@ -282,8 +283,7 @@
     font-size: clamp(1rem, 0.6 * var(--unit), 1.3rem);
   }
   .pane .has-code {
-    flex-flow: column;
-    gap: 0;
+    flex-wrap: nowrap;
   }
   .pane[data-draw='path'] .part:has(+ .part)::after {
     height: calc(0.25 * var(--unit) + 1px);
@@ -382,31 +382,10 @@
   border-bottom: 1px solid var(--line);
 }
 
-/* On the ruler of a detail: a long tick at each dent, and --small steps from one to the next */
-.detail-ruler .scale::before {
-  background:
-    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px calc((100% - 1px) / var(--gaps))),
-    repeating-linear-gradient(
-        90deg,
-        var(--line-soft) 0 1px,
-        transparent 1px calc((100% - 1px) / var(--small) / var(--gaps))
-      )
-      bottom / 100% 6px no-repeat;
-}
-
-/* A ring on the line at each long tick, 9px wide */
-.detail-ruler .scale::after {
-  content: '';
-  position: absolute;
-  inset: 18px -4.5px 17px;
-  background: radial-gradient(circle at 4.5px 50%, var(--paper) 2.5px, var(--line) 3px 4px, transparent 4.5px) 0 0 /
-    calc((100% - 9px) / var(--gaps)) 100% repeat-x;
-}
-
 /* The middle of the handle stands on the first end of the line and on the last one */
 .scale input {
   position: absolute;
-  z-index: 1; /* over the dents */
+  z-index: 1; /* over the ticks and rings of a detail */
   inset: 0 calc(var(--handle) / -2);
   width: calc(100% + var(--handle));
   height: 100%;
@@ -508,10 +487,6 @@
     width: 100%;
     margin-top: 16px;
     padding: 0 12px 0 16px;
-  }
-  .pane .has-code {
-    flex-direction: column;
-    gap: 0;
   }
   .drawing .pane.screen {
     width: calc(var(--tall) * var(--ratio));

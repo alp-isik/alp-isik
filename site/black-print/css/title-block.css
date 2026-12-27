@@ -33,7 +33,6 @@
 }
 
 .looking {
-  align-self: stretch;
   display: grid;
   align-content: center;
   padding: 16px 28px;
@@ -53,6 +52,10 @@
   font-style: normal;
 }
 
+.contact .main {
+  grid-column: 1 / -1;
+}
+
 /* The switch of looks */
 .look {
   display: flex;
@@ -70,8 +73,6 @@
   gap: 0 24px;
   padding: 0;
   list-style: none;
-  color: var(--muted);
-  font-size: 1rem;
 }
 
 .looks > li > * {
@@ -100,24 +101,14 @@
   }
 }
 
-.contact .main {
-  grid-column: 1 / -1;
-}
-
 @media (max-width: 1099px) {
   .title-block {
     grid-template-columns: auto minmax(0, 1fr);
   }
   .title-block > .looking,
   .title-block > .reach {
+    grid-column: 1 / -1;
     border-top: 1px solid var(--line-soft);
-  }
-  .title-block > .looking {
-    grid-column: 1 / -1;
-    border-left: 0;
-  }
-  .title-block > .reach {
-    grid-column: 1 / -1;
     border-left: 0;
   }
   .contact {
