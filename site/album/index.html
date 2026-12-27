@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Which color the empty page has before the first styles. The script below puts in the saved choice. -->
+    <meta name="color-scheme" content="light dark" />
     <meta name="darkreader-lock" />
     <title>Alp Işık, full-stack web developer</title>
     <meta name="description" content="Alp Işık builds full-stack web apps: Meanwhile, ChoreLog and Pull the Lever." />
@@ -32,6 +34,7 @@
         }
         const isNight = saved ? saved === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = isNight ? 'night' : 'day';
+        document.querySelector('meta[name="color-scheme"]').content = isNight ? 'dark' : 'light';
         document.documentElement.dataset.loading = 'yes';
         // The open pages first, before the 30 small pictures that lie on them.
         const light = isNight ? 'night' : 'day';
@@ -49,6 +52,15 @@
         }
       }
     </script>
+    <!-- The color of the desk while the styles load, and when they do not come. The same as in css/album.css. -->
+    <style>
+      html {
+        background-color: #7d5733;
+      }
+      html[data-theme='night'] {
+        background-color: #2a170b;
+      }
+    </style>
     <link rel="stylesheet" href="css/album.css" />
     <link rel="modulepreload" href="js/album.js" />
     <link rel="modulepreload" href="js/sound.js" />
