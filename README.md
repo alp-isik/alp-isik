@@ -2,7 +2,7 @@
 
 **Live: [alp.isik.no](https://alp.isik.no)**
 
-My portfolio, in two looks. A small switch on the first page of each one goes to the other.
+My portfolio, in two looks. Each one shows the way to the other: a sheet of black print lies on the desk of the album, and the black print has a button.
 
 **The black print** is the front page: each project as a technical drawing. The app comes apart into its layers as you scroll to it, from what you see down to the data. On a phone it waits for a tap. You can follow one tap through all of them, open real lines of the code, and play with one hard part of each app.
 

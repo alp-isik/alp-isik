@@ -135,6 +135,8 @@ export function makeGlobe() {
   }
 
   function draw() {
+    // A page in a hidden frame has no size. When it shows again, its new size draws it.
+    if (canvas.clientWidth === 0) return;
     paintBall(canvas, { view, sunPoint: getSunPoint(city, hour, sunDay), cities: CITIES, picked: city });
     drawSunWay();
   }

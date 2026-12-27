@@ -28,8 +28,10 @@ WIDTH = {
     "speaker": 14,  # a small one: 12, and the loop
     "tram": 9,
     "plant": 17.5,  # the pot is 13, and the leaves reach over it
+    # The sheet of black print is an A5, 14.8 by 21. It is drawn in the page itself (.black-sheet), so it has no picture.
 }
 SHARP = 46  # pixels of a picture for one cm: two for each pixel of a laptop. A smaller painting stays as it is
+ON_OAK, ON_BLACK = (44, 22, 6), (12, 9, 7)  # the color of a shadow by day: brown on the black print would shine
 sizes = {}
 
 
@@ -112,7 +114,7 @@ def shade_across(image, left, right):
     return Image.fromarray(np.clip(a, 0, 255).astype("uint8"), "RGBA")
 
 
-def lie(image, high, night, scale):
+def lie(image, high, night, scale, shade=ON_OAK):
     """The thing on the wood, and the room around it for the shadow, in pixels. high: how far it stands off the desk
     for its shadow, in cm. scale: pixels for one cm. The lamp is lower than the window, so its shadows are longer and harder."""
     pad = int(scale * (0.8 + high * 1.6))
@@ -136,7 +138,7 @@ def lie(image, high, night, scale):
         strength = 0.17 * (1 - 0.45 * t) * (1.25 if night else 1)
         cast(far * t * 0.75 * way, far * t, 0.07 + 0.22 * high * t, strength)
 
-    out = Image.new("RGBA", size, ((12, 6, 2) if night else (44, 22, 6)) + (0,))
+    out = Image.new("RGBA", size, ((12, 6, 2) if night else shade) + (0,))
     out.putalpha(as_image(np.clip(dark, 0, 0.9)))
     out.alpha_composite(image, (pad, pad))
     return out, pad
@@ -155,13 +157,13 @@ def remember_size(name, picture, pad, scale):
     sizes[name] = [round(v / scale, 3) for v in (picture.width, picture.height, pad)]
 
 
-def thing(name, day, high, night_rgb, day_rgb=(1, 1, 1), day_saturation=1.0, night_saturation=0.88, night=None):
+def thing(name, day, high, night_rgb, day_rgb=(1, 1, 1), day_saturation=1.0, night_saturation=0.88, night=None, shade=ON_OAK):
     """night: its picture for the night, when its own light must change sides."""
     print(name)
     for is_night, image in ((False, day), (True, night or day)):
         image, scale = to_scale(image, WIDTH[name])
         lit = tint(image, night_rgb, night_saturation, 1.1) if is_night else tint(image, day_rgb, day_saturation)
-        picture, pad = lie(lit, high, is_night, scale)
+        picture, pad = lie(lit, high, is_night, scale, shade)
         suffix = "-night" if is_night else ""
         picture.save(OUT / f"{name}{suffix}.webp", quality=88, alpha_quality=92, method=6)
     remember_size(name, picture, pad, scale)
@@ -337,11 +339,11 @@ thing("pencil", shade_across(pencil, 1.5, 0.7), 0.4, (1.75, 1.40, 1.04), (1.05, 
 eraser = trim(key_ground(painting("eraser"))).transpose(Image.ROTATE_90)
 thing("eraser", eraser, 0.6, (1.02, 0.81, 0.59), night=eraser.transpose(Image.FLIP_LEFT_RIGHT))
 
-thing("cube", stacked_cube(), 1.9, (0.64, 0.52, 0.38), (0.95, 0.95, 0.95), 0.78, 0.62)
+thing("cube", stacked_cube(), 1.9, (0.64, 0.52, 0.38), (0.95, 0.95, 0.95), 0.78, 0.62, shade=ON_BLACK)
 thing("tram", Image.open(ART / "tram.webp").convert("RGBA"), 0.8, (0.76, 0.64, 0.48))
 controller = tint(trim(key_ground(painting("controller"), 7, 5)), (1, 1, 1), 1.0, 0.86)
 thing("controller", controller, 1.5, (1.08, 0.88, 0.70))
 thing("speaker", plain_speaker(), 1.5, (1.5, 1.2, 0.9), (1.16, 1.14, 1.12))
-thing("plant", trim(key(painting("plant"))), 3.0, FAR)
+thing("plant", trim(key(painting("plant"))), 3.0, FAR, shade=ON_BLACK)
 make_lamp(-14, 3.2)
 write_sizes()
