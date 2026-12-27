@@ -36,6 +36,30 @@ test.describe('the globe', () => {
     expect(problems).toEqual([]);
   });
 
+  test('a page in a frame that hides and shows again has no error, and its globe is back', async ({ page }) => {
+    const problems = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    await page.goto('/');
+    await page.evaluate(() => {
+      document.body.innerHTML =
+        '<iframe src="/?framed#project-meanwhile" style="width: 1500px; height: 800px"></iframe>';
+    });
+    const canvas = page.frameLocator('iframe').locator('#project-meanwhile .detail canvas').first();
+    await canvas.scrollIntoViewIfNeeded();
+    const isPainted = () =>
+      canvas.evaluate((ball) => {
+        const { data } = ball.getContext('2d').getImageData(0, 0, ball.width, ball.height);
+        return data.some((value) => value > 0);
+      });
+    await expect.poll(isPainted).toBe(true);
+    const setDisplay = (value) => page.locator('iframe').evaluate((frame, to) => (frame.style.display = to), value);
+    await setDisplay('none');
+    await page.waitForTimeout(300);
+    await setDisplay('block');
+    await expect.poll(isPainted).toBe(true);
+    expect(problems).toEqual([]);
+  });
+
   test('another city shows its own clock at the same moment', async ({ page }) => {
     const { detail } = await openDetail(page, 'meanwhile');
     const sydney = detail.getByRole('button', { name: 'Sydney' });
