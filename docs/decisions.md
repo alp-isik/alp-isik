@@ -85,6 +85,6 @@ What the site does on purpose, and why.
 - **No framework and no build step.** It is two pages, so plain files are the simplest thing that works.
 - **Without its script the black print shows everything but the projects**, and says where their code is.
 - **Without its script the album still shows Hello**, with the mail and the links: also when the script breaks at its start or takes longer than 6 seconds. The rest needs the script, so it stays away.
-- **It is live on GitHub Pages.** The site is only files, so it needs no server of its own.
+- **It is live on GitHub Pages.** The site is only files, so it needs no server of its own. The repo has the name `alp-isik.github.io`, so every other project with a page shows under this address too: `alp.isik.no/meanwhile`. So no folder of `site/` may have the name of a project.
 - **All pages of the album are in one HTML file**, so a screen reader and a search engine find every word.
 - **The pictures of the book and the desk come from scripts.** Never edit one by hand: change the script or the painting, and run it again.

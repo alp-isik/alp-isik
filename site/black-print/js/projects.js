@@ -25,7 +25,7 @@ export const projects = [
     picture: 'black-print/img/meanwhile/globe-day.webp',
     pictureText: 'The Earth from space: day over America, clouds, and small blue dots for the live cameras',
     screen: { width: 1080, height: 748 },
-    links: { live: 'https://alp-isik.github.io/meanwhile/', code: 'https://github.com/alp-isik/meanwhile' },
+    links: { live: 'https://alp.isik.no/meanwhile/', code: 'https://github.com/alp-isik/meanwhile' },
     commit: '4c6b238a7ce0e0d9fa3b108c92d53ce275e6ee61',
     layers: [
       {
