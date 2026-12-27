@@ -85,6 +85,41 @@ function makeSection(project, onStart) {
   return { element, drawing, action };
 }
 
+// Each drawing opens by itself once, when its top is well inside the window, and with less motion at once. On a phone it
+// waits for a tap, so the page stays short. A press on an action ends the waiting: the action opens it, after its result.
+function openInView(drawings) {
+  const opener = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        opener.unobserve(target);
+        const { open, isWaiting } = drawings.find(({ element }) => element === target);
+        const wait = Math.max(WAIT_MS, readyAt - performance.now());
+        setTimeout(() => isWaiting() && open(), wait);
+      }
+    },
+    { rootMargin: '0px 0px -52% 0px' },
+  );
+  const watch = () => {
+    opener.disconnect();
+    if (PHONE.matches) return;
+    for (const drawing of drawings.filter(({ isWaiting }) => isWaiting())) {
+      if (prefersCalm()) drawing.open();
+      else opener.observe(drawing.element);
+    }
+  };
+  watch();
+  PHONE.addEventListener('change', watch);
+}
+
+// The lines between the layers follow the size of the drawing.
+function drawAgainOnResize(drawings) {
+  const sizes = new ResizeObserver((entries) => {
+    for (const { target } of entries) drawings.find(({ element }) => element === target).draw();
+  });
+  for (const { element } of drawings) sizes.observe(element);
+}
+
 export function showProjects(list, names, projects) {
   let running = null;
   // Only one action runs at a time.
@@ -96,48 +131,21 @@ export function showProjects(list, names, projects) {
   list.replaceChildren(...sections.map(({ element }) => element));
   names.append(...projects.map(({ id, name }) => make('li', {}, make('a', { href: `#project-${id}` }, name))));
 
-  const drawings = new Map(sections.map(({ drawing }) => [drawing.element, drawing]));
-  // Each drawing opens by itself once, when its top is well inside the window, and with less motion at once. On a phone it
-  // waits for a tap, so the page stays short. A press on an action ends the waiting: the action opens it, after its result.
-  const opener = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        opener.unobserve(target);
-        const { open, isWaiting } = drawings.get(target);
-        const wait = Math.max(WAIT_MS, readyAt - performance.now());
-        setTimeout(() => isWaiting() && open(), wait);
-      }
-    },
-    { rootMargin: '0px 0px -52% 0px' },
-  );
-  const watch = () => {
-    opener.disconnect();
-    if (PHONE.matches) return;
-    for (const { drawing } of sections.filter(({ drawing }) => drawing.isWaiting())) {
-      if (prefersCalm()) drawing.open();
-      else opener.observe(drawing.element);
-    }
-  };
-  watch();
   // Out of view an action waits, so it does not go on where nobody sees it.
   const pauser = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
       if (isIntersecting) continue;
       const { action } = sections.find(({ element }) => element === target);
-      if (action && action === running) {
-        followsAction = false;
-        action.pause();
-      }
+      if (!action || action !== running) continue;
+      followsAction = false;
+      action.pause();
     }
   });
   for (const { element } of sections) pauser.observe(element);
-  PHONE.addEventListener('change', watch);
 
-  const sizes = new ResizeObserver((entries) => {
-    for (const { target } of entries) drawings.get(target).draw();
-  });
-  for (const { drawing } of sections) sizes.observe(drawing.element);
+  const drawings = sections.map(({ drawing }) => drawing);
+  openInView(drawings);
+  drawAgainOnResize(drawings);
   // The browser looked for the section in the address before it was there.
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
