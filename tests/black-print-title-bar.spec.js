@@ -1,0 +1,144 @@
+// The bar with the name: the title block grows small when it has scrolled away, and is whole again at the top.
+import { expect, test } from '@playwright/test';
+
+const SIZES = [
+  ['desktop', { width: 1440, height: 900 }, 56],
+  ['phone', { width: 390, height: 844 }, 52],
+  ['narrow phone', { width: 320, height: 640 }, 52],
+  ['laptop at 200%', { width: 720, height: 540 }, 56],
+];
+const CONTACT = ['alp@isik.no', 'CV', 'GitHub', 'LinkedIn'];
+
+const getBlock = (page) => page.locator('.title-block');
+const getName = (page) => page.getByRole('heading', { level: 1 }).getByRole('link', { name: 'Alp Işık' });
+const getContact = (page) => page.locator('.contact').getByRole('link');
+const readTop = (locator) => locator.evaluate((element) => element.getBoundingClientRect().top);
+
+async function openAt(page, viewport, place) {
+  await page.setViewportSize(viewport);
+  await page.goto('/');
+  await expect(page.locator('.project')).toHaveCount(3);
+  await page.evaluate((top) => scrollTo(0, top), place);
+}
+
+for (const [name, viewport, bar] of SIZES) {
+  test(`on a ${name} the name and the contact stay at the top, side by side`, async ({ page }) => {
+    await openAt(page, viewport, 0);
+    await expect(getName(page)).toHaveCount(0); // at the top the name leads nowhere
+    await page.evaluate(() => scrollTo(0, 2000));
+
+    await expect(getContact(page)).toHaveText(CONTACT);
+    let end = 0;
+    for (const link of [getName(page), ...(await getContact(page).all())]) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+      const { x, y, width, height } = await link.boundingBox();
+      expect(x).toBeGreaterThanOrEqual(end);
+      expect(y + height).toBeLessThanOrEqual(bar);
+      expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+      end = x + width;
+    }
+    expect(end).toBeLessThanOrEqual(viewport.width);
+  });
+
+  test(`on a ${name} the page does not move when the bar comes and goes`, async ({ page }) => {
+    await openAt(page, viewport, 0);
+    const list = page.locator('#projects');
+    const readPlace = () => list.evaluate((element) => element.getBoundingClientRect().top + scrollY);
+    const place = await readPlace();
+    await page.evaluate(() => scrollTo(0, 2000));
+    await expect(getBlock(page)).toHaveAttribute('data-small');
+    expect(await readPlace()).toBeCloseTo(place, 0);
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(getBlock(page)).not.toHaveAttribute('data-small');
+    expect(await readPlace()).toBeCloseTo(place, 0);
+  });
+}
+
+test('a press on the name goes to the top', async ({ page }) => {
+  await openAt(page, SIZES[0][1], 2000);
+  await getName(page).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(getBlock(page)).not.toHaveAttribute('data-small');
+});
+
+test('the name and each way to reach him are there once', async ({ page }) => {
+  await openAt(page, SIZES[0][1], 2000);
+  await expect(getBlock(page)).toHaveAttribute('data-small');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(getBlock(page).getByRole('link')).toHaveText(['Alp Işık', ...CONTACT, 'Photo album']);
+});
+
+for (const [name, viewport] of SIZES.slice(0, 2)) {
+  test(`on a ${name} what has the focus is never under the bar`, async ({ page }) => {
+    await openAt(page, viewport, 0);
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await page.locator('footer a').focus();
+    // Backwards, so each next one comes in from the top.
+    for (let step = 0; step < 45; step++) {
+      await page.keyboard.press('Shift+Tab');
+      const covered = await page.evaluate(() => {
+        const element = document.activeElement;
+        const block = document.querySelector('.title-block');
+        const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+        const isUnder = element.getBoundingClientRect().top < bar - 1;
+        return 'small' in block.dataset && isUnder && !element.closest('.who, .contact') && element.outerHTML;
+      });
+      expect(covered).toBe(false);
+    }
+  });
+}
+
+test('the switch of looks can still be reached with the keyboard from the bar', async ({ page }) => {
+  await openAt(page, SIZES[1][1], 2000);
+  await page.locator('.contact a').last().focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Photo album' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Photo album' })).toBeInViewport({ ratio: 1 });
+  await expect(getBlock(page)).not.toHaveAttribute('data-small');
+});
+
+test('on a phone the bar of an action stays under the bar with the name', async ({ page }) => {
+  await openAt(page, SIZES[1][1], 0);
+  const project = page.locator('#project-meanwhile');
+  await project.getByRole('button', { name: 'Turn to the night side' }).click();
+  await expect(project.locator('.count')).toHaveText('2 of 5', { timeout: 10_000 });
+  await project.getByRole('button', { name: 'Next step' }).click();
+  await expect(getBlock(page)).toHaveAttribute('data-small');
+  await expect.poll(() => readTop(project.locator('.action'))).toBeGreaterThanOrEqual(52);
+});
+
+test('the box with the code lies over the bar', async ({ page }) => {
+  await openAt(page, SIZES[0][1], 0);
+  await page.locator('#project-chorelog').scrollIntoViewIfNeeded();
+  await page.locator('#project-chorelog .has-code').last().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  const isOver = await page
+    .locator('.contact a')
+    .last()
+    .evaluate((link) => {
+      const { x, y, width, height } = link.getBoundingClientRect();
+      return document.elementFromPoint(x + width / 2, y + height / 2).closest('dialog') !== null;
+    });
+  expect(isOver).toBe(true);
+});
+
+test('a phone on its side gets no bar, and turned up again it has one', async ({ page }) => {
+  await openAt(page, { width: 844, height: 390 }, 2000);
+  await expect(page.locator('.contact')).not.toBeInViewport();
+  await expect(getName(page)).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(getName(page)).toBeInViewport();
+});
+
+test('on paper the block is whole', async ({ page }) => {
+  await openAt(page, SIZES[0][1], 2000);
+  await expect(getBlock(page)).toHaveAttribute('data-small');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.contact')).toHaveCSS('position', 'static');
+  await expect(page.locator('.photo')).toHaveCSS('position', 'static');
+});
+
+test('the photo album has no bar', async ({ page }) => {
+  await page.goto('/album/');
+  await expect(page.locator('.title-block')).toHaveCount(0);
+});

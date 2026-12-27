@@ -26,6 +26,10 @@ What the site does on purpose, and why.
 - **One line divides the page into its parts**, with the same room above and below it. It is brighter than the lines inside a project.
 - **How I got here is a road with a thing from each stop**, the same five things as in the photo album. They say what each time was before anybody reads a word, and they tie the two looks together. The last stop is free: that is the job I look for. The years stand there as words: a line to scale takes work to read.
 - **It is dark by day too.** A blueprint has one color of paper.
+- **The name and the contact stay at the top.** When the title block has scrolled away, it grows small: a bar with the photo, the name, the mail, the CV, GitHub and LinkedIn. So it is always clear whose page this is, and the contact is one click away. The whole block would take a third of the window.
+  - They are the same elements as in the block, moved by CSS (`title-bar.css`), not a copy: a screen reader and the Tab key meet each one once. The block keeps its height, so the page does not move.
+  - `--bar` is the height of the bar. `scroll-padding-top` uses it, so a link and the focus never stop under it. A new thing that sticks to the top starts at `var(--bar)`.
+  - On a phone the buttons are icons, so all four fit from 320 px. A window that is lower than 480 px, such as a phone on its side, gets no bar.
 
 ### Its details
 

@@ -9,7 +9,7 @@ import { prefersCalm } from './motion.js';
 import { circle, cutLine, line, paint, readCorners, toPoint } from './shapes.js';
 
 export const PHONE = matchMedia('(max-width: 999px)');
-// The bar of the action covers this much at the top of a phone, in pixels.
+// The bar of the action covers this much of a phone, under the bar with the name (css/title-bar.css), in pixels.
 const BAR = 150;
 // How far left of the layers the way of an action runs on a phone, in pixels.
 const BESIDE = 8;
@@ -351,7 +351,8 @@ export function makeDrawing(project, { onClose, onHand }) {
     // Brings a layer into view when it is not.
     show(index) {
       const { top, bottom } = panes[index].getBoundingClientRect();
-      const isInView = top >= (PHONE.matches ? BAR : 0) && bottom <= innerHeight;
+      const titleBar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+      const isInView = top >= titleBar + (PHONE.matches ? BAR : 0) && bottom <= innerHeight;
       if (!isInView) panes[index].scrollIntoView({ block: 'center', behavior: prefersCalm() ? 'auto' : 'smooth' });
     },
   };

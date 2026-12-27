@@ -124,16 +124,23 @@ test('/black-print/ leads to the front page, also to one of its projects', async
   await expect(page.getByRole('heading', { name: 'ChoreLog', exact: true })).toBeInViewport();
 });
 
-test('a link to a project lands on its name', async ({ page }) => {
-  await page.goto('/');
-  for (const name of ['ChoreLog', 'Pull the Lever']) {
-    await page.evaluate(() => scrollTo(0, 0));
-    await page.getByRole('navigation', { name: 'Projects' }).getByRole('link', { name }).click();
-    const top = () => page.locator('.project h3', { hasText: name }).evaluate((one) => one.getBoundingClientRect().top);
-    await expect.poll(top).toBeLessThan(60);
-    expect(await top()).toBeGreaterThan(0);
-  }
-});
+// The bar with his name covers this much at the top, in pixels (black-print/css/title-bar.css).
+const BAR = 56;
+
+for (const [size, viewport] of SIZES) {
+  test(`a link to a project lands on its name, right under the bar, on a ${size}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    for (const name of ['ChoreLog', 'Pull the Lever']) {
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.getByRole('navigation', { name: 'Projects' }).getByRole('link', { name }).click();
+      const top = () =>
+        page.locator('.project h3', { hasText: name }).evaluate((one) => one.getBoundingClientRect().top);
+      await expect.poll(top).toBeLessThan(BAR + 60);
+      expect(await top()).toBeGreaterThan(BAR);
+    }
+  });
+}
 
 test('the files that others may have saved are still there', async ({ request }) => {
   for (const [file, type] of [
