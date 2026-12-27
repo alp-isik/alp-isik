@@ -5,7 +5,7 @@ What the site does on purpose, and why.
 ## Two looks
 
 - **The black print is the front page, the photo album is one click away.** The black print shows how the apps work inside, and that is what a developer looks for. The album shows the same projects as a story.
-- **The way to the other look is easy to see from every page.** On the desk of the album lies a sheet of black print, with a drawing that comes apart and a button with its name. A phone and a tablet have no room for it: there a strip of the same paper lies on the first page, over the postcard. On the black print the way back is a button next to the ways to reach me. Why: nobody found the small grey link that both looks had before.
+- **The way to the other look is easy to see from every page.** On the desk of the album lies a sheet of black print, with a drawing that comes apart and a button with its name. Its arrow stands before the name and points left, so it reads as the way back. A phone and a tablet have no room for it: there a strip of the same paper lies on the first page, over the postcard. On the black print the way back is a button next to the ways to reach me. Why: nobody found the small grey link that both looks had before.
 - **Old addresses still work.** The album stood at `/` first, so `/#lever` opens that page of the album. The black print stood at `/black-print/` for a short time, so that leads to the front page.
 - **Each look has its own files, and both show the same films and pictures.** A fact that stands in both must be the same: `tests/two-looks.spec.js` compares them.
 

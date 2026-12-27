@@ -1712,7 +1712,6 @@ h1 > img {
 }
 .black-strip > .arrow {
   height: 1.3rem;
-  margin-left: auto;
 }
 /* Without album.js there is no desk: then the strip lies beside the postcard, where only its words fit */
 @media (min-width: 1100px) and (min-height: 600px) {
