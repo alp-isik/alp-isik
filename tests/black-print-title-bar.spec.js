@@ -54,6 +54,19 @@ for (const [name, viewport, bar] of SIZES) {
   });
 }
 
+test('a stop right where the bar comes does not keep it small', async ({ page }) => {
+  // At this width the edge is a whole pixel, so a scroll can stop on it.
+  await openAt(page, { width: 1920, height: 900 }, 0);
+  const edge = await getBlock(page).evaluate((block) => block.getBoundingClientRect().bottom - 48);
+  expect(edge).toBe(Math.round(edge));
+  await page.evaluate(() => scrollTo(0, 2000));
+  await expect(getBlock(page)).toHaveAttribute('data-small');
+  await page.evaluate((place) => scrollTo(0, place), edge);
+  await page.waitForTimeout(200);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(getBlock(page)).not.toHaveAttribute('data-small');
+});
+
 test('a press on the name goes to the top', async ({ page }) => {
   await openAt(page, SIZES[0][1], 2000);
   await getName(page).click();

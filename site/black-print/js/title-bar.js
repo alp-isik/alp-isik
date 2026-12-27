@@ -10,7 +10,8 @@ function fit(how) {
   // First the whole block, to measure it in the window as it is now
   block.removeAttribute('data-small');
   const { bottom, height } = block.getBoundingClientRect();
-  const isSmall = bottom <= LEFT && !LOW.matches;
+  // Exactly at the edge the observer still counts the block as in view and does not call again, so there it is whole.
+  const isSmall = bottom < LEFT && !LOW.matches;
   if (isSmall) {
     block.style.setProperty('--held', `${height}px`);
     block.dataset.small = how;
