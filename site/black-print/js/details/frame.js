@@ -7,7 +7,7 @@ import { makeGlobe } from './globe.js';
 
 const DETAILS = { globe: makeGlobe, 'double-log': makeDoubleLog, drive: makeDrive };
 
-// The scale of a ruler with its handle, like the one under the layers. gaps: from one long tick to the next, small: the
+// The scale of a ruler with its handle, like the one over the layers. gaps: from one long tick to the next, small: the
 // short steps in each. words: what stands under the long ticks.
 export function makeScale({ name, max, gaps, small, words }) {
   const slider = make('input', { type: 'range', min: 0, max, step: 'any', value: 0, 'aria-label': name });

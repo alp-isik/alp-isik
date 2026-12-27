@@ -63,10 +63,15 @@ export function makeDoubleLog() {
     for (const one of [look, save, find]) one.classList.toggle('is-on', one === part);
   }
 
+  function getLabel() {
+    if (isBusy) return 'Sending…';
+    return waiting ? 'Try again' : 'Log a chore';
+  }
+
   function showPhone(text) {
     told.textContent = text;
     kept.replaceChildren(...(waiting ? ['keeps the id ', make('code', {}, shorten(waiting))] : []));
-    log.textContent = isBusy ? 'Sending…' : waiting ? 'Try again' : 'Log a chore';
+    log.textContent = getLabel();
     log.setAttribute('aria-disabled', isBusy);
   }
 

@@ -46,8 +46,8 @@ function makeLater({ film, picture }) {
 }
 
 // panes: the layers of the drawing. onStart brings the screen of the app into view. onOpen takes the layers apart before the
-// light sets off, and gives false when they were closed on the way. onMove draws the lines again,
-// onLight(index, at) puts one layer in the light, and says in which one the action is.
+// light sets off, and gives false when they were closed on the way. onMove draws the lines again. onLight(lit, at) puts the
+// layer `lit` in the light, and says in which one the action is.
 export function makeAction(project, panes, { onStart, onOpen, onMove, onLight }) {
   const { name, steps } = project.action;
   const widest = [name, 'Once more'].sort((a, b) => b.length - a.length)[0];
@@ -87,8 +87,14 @@ export function makeAction(project, panes, { onStart, onOpen, onMove, onLight })
   // The layer that is in the light now. While the screen shows the result, all of them are: null.
   const getLayer = () => (current <= 0 || isLast() ? null : steps[current].layer - 1);
 
+  function getLabel() {
+    if (isRunning) return 'Pause';
+    if (current < 0) return name;
+    return isLast() ? 'Once more' : 'Go on';
+  }
+
   function showButtons() {
-    label.textContent = isRunning ? 'Pause' : current < 0 ? name : isLast() ? 'Once more' : 'Go on';
+    label.textContent = getLabel();
     // A button that is really disabled would lose the keyboard focus.
     back.setAttribute('aria-disabled', current <= 0);
     next.setAttribute('aria-disabled', isLast());
