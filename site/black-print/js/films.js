@@ -2,6 +2,7 @@
 import { prefersCalm } from './motion.js';
 
 const button = document.querySelector('#films');
+const [pauseWords, playWords] = button.children;
 const inView = new Set();
 let isPlaying = !prefersCalm();
 
@@ -11,7 +12,8 @@ export function updateFilms() {
       film.play().catch(() => {}); // the browser may refuse: the picture stays
     else film.pause();
   }
-  button.textContent = isPlaying ? 'Pause the videos' : 'Play the videos';
+  pauseWords.hidden = !isPlaying;
+  playWords.hidden = isPlaying;
 }
 
 const watcher = new IntersectionObserver((entries) => {

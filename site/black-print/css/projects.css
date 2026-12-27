@@ -12,8 +12,20 @@
   padding: 8px 0;
 }
 
+/* Both words of the button lie in one cell, so it keeps the width of the longer one. */
 .projects-head .quiet {
+  display: inline-grid;
+  justify-items: end;
   margin-left: auto;
+}
+
+.projects-head .quiet span {
+  grid-area: 1 / 1;
+}
+
+.projects-head .quiet [hidden] {
+  display: inline;
+  visibility: hidden;
 }
 
 /* The list has its room while its script loads. When it does not come in 3 seconds, or never, the page says so. */

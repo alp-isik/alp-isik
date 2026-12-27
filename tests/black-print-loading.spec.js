@@ -58,3 +58,15 @@ test('without its script the page shows each project as text, in the words of it
     }
   }
 });
+
+test('the button of the videos keeps its place and its width when its words change', async ({ page }) => {
+  await page.goto('/');
+  const button = page.locator('#films');
+  await expect(button).toHaveAccessibleName('Pause the videos');
+  const before = await button.boundingBox();
+  await button.click();
+  await expect(button).toHaveAccessibleName('Play the videos');
+  const after = await button.boundingBox();
+  expect(after.x).toBeCloseTo(before.x, 1);
+  expect(after.width).toBeCloseTo(before.width, 1);
+});
