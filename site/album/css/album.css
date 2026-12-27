@@ -46,6 +46,14 @@
   font-display: swap;
 }
 
+/* The words on the sheet of black print */
+@font-face {
+  font-family: 'Jost';
+  src: url(../../black-print/fonts/jost-latin.woff2);
+  font-weight: 200 500;
+  font-display: swap;
+}
+
 /* ---- The colors, the sizes and the pictures of the book, by day and at night ---- */
 :root {
   --book: 'Fraunces', serif;
@@ -1564,41 +1572,165 @@ h1 > img {
   outline-color: #14436e;
 }
 
-/* The switch of looks, next to the ways to reach him, as on the black print. In the book it stands beside the postcard */
-.looks {
+/* ---- The black print, the other look of the site ----
+   On a desk it is a real sheet beside the book. Where there is no desk, a strip of the same paper lies on the first page.
+   Paper, dots and lines are those of black-print/css/page.css. At night they are in the light of the lamp. */
+.black-sheet,
+.black-strip {
+  --paper: #0c0e11;
+  --sheet-ink: #eef2f4;
+  --line: #cfdae1;
+  --line-soft: rgb(207 218 225 / 42%);
+  --dot: rgb(190 212 225 / 38%);
+  --frame: rgb(190 212 225 / 17%);
+  --pane: rgb(14 17 20 / 88%);
+  --part: #101418;
+  color: var(--sheet-ink);
+  font-family: 'Jost', sans-serif;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  forced-color-adjust: none;
+}
+[data-theme='night'] :is(.black-sheet, .black-strip) {
+  --paper: #0b0907;
+  --sheet-ink: #e9d3ae;
+  --line: #c2ac88;
+  --line-soft: rgb(194 172 136 / 42%);
+  --dot: rgb(214 180 128 / 34%);
+  --frame: rgb(214 180 128 / 16%);
+  --pane: rgb(15 12 9 / 88%);
+  --part: #15110c;
+}
+:is(.black-sheet, .black-strip) svg {
+  display: block;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+:is(.black-sheet, .black-strip) svg * {
+  vector-effect: non-scaling-stroke;
+}
+:is(.words > svg, .black-strip > .arrow) {
+  stroke: currentcolor;
+  stroke-width: 1.5px;
+}
+/* Paper is thin: its shadow is short, and its edge catches the light. The desk is brighter where the light comes from */
+.black-sheet {
+  background:
+    linear-gradient(calc(135deg * var(--cast)), rgb(255 246 230 / 0.1), rgb(255 246 230 / 0.02) 60%, transparent),
+    var(--paper);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.16),
+    calc(0.03 * var(--cm) * var(--cast)) calc(0.05 * var(--cm)) calc(0.08 * var(--cm)) rgb(44 22 6 / 0.6),
+    calc(0.12 * var(--cm) * var(--cast)) calc(0.2 * var(--cm)) calc(0.36 * var(--cm)) rgb(44 22 6 / 0.45);
+  transition: translate 0.2s ease-out;
+}
+.black-sheet > svg {
+  width: 100%;
+  height: 100%;
+}
+.black-sheet .dots,
+.black-sheet .frame {
+  stroke: none;
+}
+.black-sheet pattern circle {
+  fill: var(--dot);
+  stroke: none;
+}
+.black-sheet .frame {
+  stroke: var(--frame);
+}
+.black-sheet .assembly {
+  stroke-opacity: 0.55;
+  stroke-dasharray: 5 4;
+}
+.black-sheet .pane {
+  fill: var(--pane);
+}
+.black-sheet .part {
+  fill: var(--part);
+  stroke: var(--line-soft);
+}
+.black-sheet .soft {
+  stroke: var(--line-soft);
+}
+/* A button of the black print, always on the part that the open book leaves free */
+.words {
   position: absolute;
-  bottom: 2.4rem;
-  left: 25.3rem;
-  color: var(--plain);
-  font-size: 1.08rem;
-  line-height: 1.2;
-}
-.looks ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.looks li > * {
+  left: calc(1.4 * var(--cm));
+  bottom: calc(1.4 * var(--cm));
   display: flex;
   align-items: center;
-  min-height: 2.2rem;
-  color: inherit;
-  white-space: nowrap;
+  justify-content: space-between;
+  width: calc(8.6 * var(--cm));
+  height: calc(2.1 * var(--cm));
+  padding: 0 calc(0.5 * var(--cm));
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: calc(1.2 * var(--cm));
 }
-.looks a {
-  text-underline-offset: 0.25em;
-  text-decoration-thickness: 1px;
+.words > svg {
+  width: calc(1.1 * var(--cm));
 }
-.looks a:hover {
-  color: var(--ink);
-  text-decoration-thickness: 2px;
+@media (hover: hover) {
+  .black-sheet:hover {
+    translate: 0 -0.16rem;
+  }
+  .black-sheet:hover > .words {
+    background: var(--sheet-ink);
+    color: var(--paper);
+  }
 }
-.looks [aria-current]::before {
-  content: '';
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.4rem;
-  background: currentcolor;
+/* The book lies over the sheet, so the ring goes around the words */
+.black-sheet:focus-visible > .words {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.black-strip {
+  display: none;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line-soft);
+  background:
+    radial-gradient(circle, var(--dot) 0.7px, transparent 1.2px) 0 0 / 0.75rem 0.75rem,
+    var(--paper);
+  box-shadow: calc(0.1rem * var(--cast)) 0.15rem 0.4rem rgb(0 0 0 / 0.7);
+  font-size: 1.3rem;
+}
+.black-strip > svg {
+  height: 2.2rem;
+}
+.black-strip > svg > * {
+  fill: var(--paper);
+}
+.black-strip > span {
+  padding: 0.2rem 0.3rem;
+  background: var(--paper); /* no dots behind the words */
+}
+.black-strip > .arrow {
+  height: 1.3rem;
+  margin-left: auto;
+}
+/* Without album.js there is no desk: then the strip lies beside the postcard, where only its words fit */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .black-strip {
+    position: absolute;
+    bottom: 2.6rem;
+    left: 25rem;
+    gap: 0.3rem;
+    height: 2.6rem;
+    padding: 0 0.4rem;
+    font-size: 1.1rem;
+  }
+  .black-strip > svg:not(.arrow) {
+    display: none;
+  }
+  [data-no-script]:not([data-loading]) .black-strip {
+    display: flex;
+  }
 }
 
 /* ---- About me ---- */
@@ -1850,7 +1982,7 @@ button.thing:active > img:first-child {
   outline: none;
 }
 /* The lamp and the speaker lie partly outside of the window, so their ring goes around the switch */
-.thing:not(:has(.switch)):focus-visible::after,
+.thing:not(:has(.switch), .black-sheet):focus-visible::after,
 .thing:focus-visible > .switch::after {
   content: '';
   position: absolute;
@@ -1876,6 +2008,8 @@ button.thing:active > img:first-child {
   --cup: calc(1.9 * var(--cm));
   --cup-top: calc(var(--top) + 16.9rem - 7.65 * var(--cm)); /* in line with the middle tab */
   --pens: calc(3.7 * var(--cm));
+  /* The cube on it stands next to the tabs of the left pages, and the window never cuts the sheet off */
+  --print: max(0.7rem, 50% - var(--book-w) / 2 - 5.4rem - 7 * var(--cm));
 }
 .lamp {
   left: calc(var(--right) - 1.3 * var(--cm));
@@ -1894,9 +2028,13 @@ button.thing:active > img:first-child {
   top: calc((var(--top) - 4.4 * var(--cm)) / 2);
 }
 .cube {
-  /* next to the tabs of the left pages, and never cut off by the window */
-  left: max(0.7rem, 50% - var(--book-w) / 2 - 5.4rem - 6.5 * var(--cm));
+  left: calc(var(--print) + 0.5 * var(--cm)); /* on the corner of the black print, along its thin frame */
   top: calc(var(--top) + 4.6rem + 2.2 * var(--cm));
+}
+.black-sheet {
+  /* The cube holds it down, and it ends just above the controller. The open book lies on its right side */
+  left: var(--print);
+  bottom: calc(var(--rest) / 2 + 5.8 * var(--cm));
 }
 .controller {
   right: calc(var(--left) + 1 * var(--cm));
@@ -2593,8 +2731,11 @@ button.thing:active > img:first-child {
     gap: 1.3rem;
   }
   .photo {
-    width: 11.6rem;
+    width: 10.2rem;
     padding: 0.55rem 0.55rem 2.2rem;
+  }
+  h1 {
+    max-width: 13.4rem; /* never taller than the photo: the strip under it needs the room */
   }
   .hello .claim {
     font-size: 1.45rem;
@@ -2609,17 +2750,15 @@ button.thing:active > img:first-child {
     aspect-ratio: auto;
     min-height: 12.6rem;
   }
-  .looks {
-    position: static;
-    margin: -0.4rem 0 0;
-    font-size: 1.12rem;
-  }
-  .looks ul {
+  .black-strip {
     display: flex;
-    gap: 1.6rem;
+    flex: none;
+    align-self: stretch;
+    height: max(44px, 2.9rem);
+    margin: 0.6rem 0 0.75rem;
   }
-  .looks li > * {
-    min-height: max(44px, 2.75rem);
+  .black-sheet {
+    display: none;
   }
   .note {
     font-size: 1.35rem;
@@ -2788,7 +2927,13 @@ button.thing:active > img:first-child {
 /* A short phone: all of Hello on one screen */
 @media (max-width: 1099px) and (max-height: 740px) and (orientation: portrait) {
   .photo {
-    width: 9.2rem;
+    width: 8.1rem;
+  }
+  h1 {
+    max-width: 10.9rem;
+  }
+  .black-strip {
+    margin: 0.4rem 0 0.5rem;
   }
   .hi {
     margin-top: -0.7rem;
@@ -2805,12 +2950,12 @@ button.thing:active > img:first-child {
     width: 3.6rem !important;
   }
 }
-/* The shortest phones: a smaller photo leaves the switch of looks its room */
+/* The shortest phones: a smaller photo leaves the strip of black print its room */
 @media (max-width: 599px) and (max-height: 660px) {
   .photo {
-    width: 8.2rem;
+    width: 7.2rem;
   }
   h1 {
-    max-width: 10.5rem;
+    max-width: 9.6rem;
   }
 }

@@ -1,4 +1,4 @@
-// The two looks of the site: the switch goes both ways, they say the same facts, and old addresses still work.
+// The two looks of the site: each one leads to the other, they say the same facts, and old addresses still work.
 import { expect, test } from '@playwright/test';
 
 const SIZES = [
@@ -24,7 +24,7 @@ const isReady = (page) => page.waitForFunction(() => !('loading' in document.doc
 const getLooks = (page) => page.getByRole('navigation', { name: 'Look of this page' });
 
 for (const [name, viewport] of SIZES) {
-  test(`the switch goes to the album and back on a ${name}`, async ({ page, baseURL }) => {
+  test(`the black print leads to the album and back on a ${name}`, async ({ page, baseURL }) => {
     const problems = watch(page, baseURL);
     await page.setViewportSize(viewport);
     await page.goto('/');
@@ -35,10 +35,10 @@ for (const [name, viewport] of SIZES) {
     await expect(page).toHaveURL(/\/album\/(#.*)?$/);
     await page.goto('/album/#hello');
     await isReady(page);
-    await expect(getLooks(page).getByRole('listitem')).toHaveText(['Black print', 'Photo album']);
-    await expect(getLooks(page).locator('[aria-current]')).toHaveText('Photo album');
-    const back = getLooks(page).getByRole('link', { name: 'Black print' });
-    await expect(back).toBeInViewport({ ratio: 1 });
+    // One way at a time: the sheet on the desk, or the strip on the page of a phone.
+    const back = page.getByRole('link', { name: 'Black print' });
+    await expect(back).toHaveCount(1);
+    await expect(back).toBeInViewport();
     await back.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('/');
@@ -47,30 +47,52 @@ for (const [name, viewport] of SIZES) {
   });
 }
 
-test('in the album the switch lies on free paper', async ({ page }) => {
+test('without a desk, the strip of black print lies on free paper', async ({ page }) => {
   for (const viewport of [
     ...[320, 360, 390, 412].map((width) => ({ width, height: 640 })),
-    ...[600, 657, 900, 1080].map((height) => ({ width: 1440, height })),
-    { width: 1100, height: 700 },
-    { width: 768, height: 1024 },
+    ...[
+      [390, 844],
+      [768, 1024],
+      [1024, 768],
+    ].map(([width, height]) => ({ width, height })),
   ]) {
     await page.setViewportSize(viewport);
     await page.goto('/album/#hello');
     await isReady(page);
-    const covered = await page.evaluate(() => {
-      const spread = document.querySelector('#hello');
-      const paper = spread.querySelector('.page.left').getBoundingClientRect();
-      const words = [...spread.querySelectorAll('.looks li > *')].map((one) => {
-        const range = document.createRange();
-        range.selectNodeContents(one);
-        return range.getBoundingClientRect();
-      });
-      const others = [...spread.querySelectorAll('.photo, .who, .postcard')].map((one) => one.getBoundingClientRect());
-      const touches = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-      return words.some((word) => word.right > paper.right || others.some((other) => touches(word, other)));
-    });
+    const [strip, ...others] = await Promise.all(
+      ['.black-strip', '.photo', '.who', '.postcard'].map((name) => page.locator(`#hello ${name}`).boundingBox()),
+    );
+    const covered = others.some((other) => strip.y < other.y + other.height && other.y < strip.y + strip.height);
     expect(covered, `${viewport.width} x ${viewport.height}`).toBe(false);
+    expect(strip.height).toBeGreaterThanOrEqual(44);
   }
+});
+
+test('the sheet of black print has its real size, and a click on its words opens it from every page', async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 1100, height: 620 },
+    { width: 1440, height: 900 },
+    { width: 1920, height: 1080 },
+    { width: 2560, height: 1080 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const id of ['cover', 'meanwhile', 'end']) {
+      await page.goto('about:blank');
+      await page.goto(`/album/#${id}`);
+      await isReady(page);
+      const sheet = await page.locator('.black-sheet').boundingBox();
+      const latte = await page.locator('.latte').boundingBox();
+      expect(sheet.width / latte.width).toBeCloseTo(14.8 / 15, 2); // an A5 next to a saucer of 15 cm
+      // Nothing lies on the words: each end of them takes the click.
+      const words = page.locator('.black-sheet .words');
+      const { width, height } = await words.boundingBox();
+      for (const x of [2, width - 2]) await words.click({ trial: true, position: { x, y: height / 2 } });
+    }
+  }
+  await page.locator('.black-sheet .words').click();
+  await expect(page).toHaveURL('/');
 });
 
 test('both looks say the same facts', async ({ page }) => {

@@ -62,6 +62,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 16px;
+  margin-top: 10px;
   color: var(--muted);
   font-size: 1rem;
 }
@@ -82,9 +83,19 @@
   text-decoration: none;
 }
 
+/* The way to the other look is a button, with the album drawn on it */
 .looks a {
-  text-decoration: underline;
-  text-decoration-color: var(--line-soft);
+  padding: 0 12px;
+  border: 1px solid var(--line-button);
+  color: var(--ink);
+}
+
+.looks svg {
+  flex: none;
+  width: 18px;
+  margin-right: 8px;
+  fill: none;
+  stroke: currentcolor;
 }
 
 .looks [aria-current]::before {
@@ -97,7 +108,7 @@
 
 @media (hover: hover) {
   .looks a:hover {
-    color: var(--ink);
+    border-color: var(--line);
   }
 }
 
@@ -150,6 +161,17 @@
   }
 }
 
+/* A phone: the whole switch in one line */
+@media (max-width: 479px) {
+  .look,
+  .looks {
+    column-gap: 14px;
+  }
+  .looks svg {
+    display: none;
+  }
+}
+
 /* A low window, such as a small laptop: less air, so the first picture starts in the first view */
 @media (min-width: 1100px) and (max-height: 759px) {
   .paper {
@@ -168,6 +190,9 @@
   }
   .reach {
     padding-block: 8px 0;
+  }
+  .look {
+    margin-top: 6px;
   }
   .looks,
   .looks > li > * {

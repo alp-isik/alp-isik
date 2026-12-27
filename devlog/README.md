@@ -28,7 +28,7 @@ The album shows what my projects look like, but not how they work. So the front 
 
 The layers were the hard part. First they lay under each other, then flat next to each other, and both were hard to read. Now they are one stack, turned to the side, and a slider pulls it apart. Each project also has one thing to play with, with the rules of the real app: a globe with the real sun, a wire to cut while a chore is on its way, and a lever for the tram.
 
-The album is still there. A small switch goes from one look to the other.
+The album is still there. A sheet of black print lies on its desk and leads to the new look, and a button leads back.
 
 ![One tap on its way through the layers of ChoreLog](2026-12-25-black-print.webp)
 

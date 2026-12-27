@@ -165,4 +165,4 @@ Under the postcard on the first page: tap the page to turn it.
 
 ## Names for a screen reader
 
-The things on the desk: Night, Sound, Push the toy tram, Pick up the puzzle cube, Warm the latte up. The book: Page back, Next page, Stop the film, Play the film. The cube: Puzzle cube, The cube, Close.
+The things on the desk: Black print, Night, Sound, Push the toy tram, Pick up the puzzle cube, Warm the latte up. The book: Page back, Next page, Stop the film, Play the film. The cube: Puzzle cube, The cube, Close.
