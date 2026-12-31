@@ -174,13 +174,18 @@ a {
 }
 
 /* A live app shows its own icon */
-.button[href*='//alp.isik.no/meanwhile/']::before {
+.button[href*='//alp.isik.no/meanwhile/']::before,
+.button[href*='//alp.isik.no/chef-sloth/']::before {
   content: '';
   flex: none;
   width: 24px;
   height: 24px;
   margin: 0 8px 0 -4px;
   background: url('../icons/meanwhile.png') center / contain no-repeat;
+}
+
+.button[href*='//alp.isik.no/chef-sloth/']::before {
+  background-image: url('../icons/chef-sloth.png');
 }
 
 /* The minus of an open button is the plus without its line down */

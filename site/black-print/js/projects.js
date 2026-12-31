@@ -389,17 +389,13 @@ export function fitsLaziness(recipe, lazy) {
         draw: 'path',
         parts: ['readRecipes', 'parseRecipe', 'checkRecipe', 'pageHead'],
         code: {
-          part: 'checkRecipe',
-          file: 'build/checkRecipe.js',
-          from: 85,
-          why: 'Nobody here knows what is in every brand. So when a recipe says that it is free of something, the build stops, and says what to write instead.',
-          text: `function checkAbout({ fields: { about } }, addProblem) {
-  const [claim] = about?.value.match(CLAIM) ?? []
-  if (claim) {
-    addProblem(
-      about.line,
-      \`Never say what a recipe is free of ("\${claim}"). Say what is in it, such as "with coconut drink".\`,
-    )
+          part: 'readRecipes',
+          file: 'build/readRecipes.js',
+          from: 112,
+          why: 'The build looks through all recipes first, and then stops once, with every mistake in one list: the file, and what to change.',
+          text: `function stopAt(problems) {
+  if (problems.length > 0) {
+    throw new Error(\`Fix the recipes first:\\n\\n\${problems.join('\\n')}\\n\`)
   }
 }`,
         },
