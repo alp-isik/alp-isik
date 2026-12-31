@@ -118,7 +118,8 @@ export const projects = [
   {
     id: 'chorelog',
     name: 'ChoreLog',
-    about: 'A phone app for the chores at home. One tap logs a chore, you earn points, and everyone sees who did what.',
+    about:
+      'An app for the chores at home, on a phone or a computer. One tap logs a chore, you earn points, and everyone sees who did what.',
     film: 'films/chorelog/list-night.mp4',
     picture: 'img/chorelog/list-night.webp',
     pictureText: 'The list of chores on a phone, with a round button to log each one',
@@ -129,7 +130,7 @@ export const projects = [
     layers: [
       {
         name: 'What you see',
-        text: 'A phone app with light and dark mode. One tap logs a chore, with Undo right there.',
+        text: 'One app for the phone and the computer, in light and dark mode. One tap logs a chore, with Undo right there.',
         tools: ['React', 'Tailwind CSS'],
       },
       {
@@ -137,7 +138,7 @@ export const projects = [
         text: 'Keeps each log on the phone until the server has it, also after a reload.',
         tools: ['React Router', 'Vite'],
         draw: 'parts',
-        parts: ['Chores', 'Points', 'Stats', 'People'],
+        parts: ['Chores', 'Points', 'History', 'People'],
       },
       {
         name: 'The server',
@@ -187,7 +188,7 @@ async function findSentLog(currentUser, taskId, requestId) {
       title: 'A chore is never logged twice',
       text: 'Lose the signal, then log a chore. It is saved, but the phone never hears it. Press “Try again”: the phone sends the same id, and the chore counts once.',
     },
-    proof: { label: 'Tested', text: 'with more than 400 tests of the server, on a real database' },
+    proof: { label: 'Tested', text: 'with more than 700 tests of the server, on a real database' },
     action: {
       name: 'Log a chore',
       steps: [
@@ -205,7 +206,7 @@ async function findSentLog(currentUser, taskId, requestId) {
         },
         { layer: 3, part: 'routes', text: 'The server finds the way for this address.' },
         { layer: 3, part: 'middleware', text: 'Are you logged in, and in a household? If not, it ends here.' },
-        { layer: 3, part: 'controllers', text: 'Takes what you sent, and hands it on.', code: 'completeTask' },
+        { layer: 3, part: 'controllers', text: 'Takes what you sent, and hands it on.', code: 'logCompletion' },
         {
           layer: 3,
           part: 'services',

@@ -7,7 +7,7 @@ I'm looking for a position as a full-stack developer. I build web apps with Reac
 - **[Pull the Lever](https://github.com/alp-isik/pull-the-lever)**: a game of trolley problems. See how many players chose the same.
 - **[Chef Sloth](https://alp.isik.no/chef-sloth/)**: a small app with easy recipes, for the phone in the kitchen. Open it live.
 
-Portfolio: [alp.isik.no](https://alp.isik.no) | Contact: [alp@isik.no](mailto:alp@isik.no) | [LinkedIn](https://www.linkedin.com/in/alp-isik)
+Portfolio: [alp.isik.no](https://alp.isik.no) ([how it is built](https://github.com/alp-isik/alp-isik/blob/main/docs/README.md)) | Contact: [alp@isik.no](mailto:alp@isik.no) | [LinkedIn](https://www.linkedin.com/in/alp-isik)
 
 ## Projects
 
@@ -15,7 +15,7 @@ Portfolio: [alp.isik.no](https://alp.isik.no) | Contact: [alp@isik.no](mailto:al
 
 <a href="https://alp.isik.no/meanwhile/"><img src="https://raw.githubusercontent.com/alp-isik/meanwhile/main/docs/globe.webp" alt="Meanwhile: the Earth with its clouds, day on one side and night on the other, and a light blue dot for each live camera" width="640"></a>
 
-A calm window on the entire world, like a screensaver. A globe shows the Earth as it is now, with day and night, the city lights and the latest clouds. Each dot is a live camera with its local time and weather: volcanoes in Hawaii, the Alps, the coast of Japan, the South Pole. Plain JavaScript and three.js. The browser gets the weather and most pictures from open sources itself, and one small Cloudflare Worker keeps the secret key for the webcams of Windy.
+A calm window on the entire world, like a screensaver. A globe shows the Earth as it is now, with day and night, the city lights and the latest clouds. Each dot is a live camera with its local time and weather: volcanoes in Hawaii, the Alps, the coast of Japan, the South Pole. Plain JavaScript and three.js. The browser gets the weather and most pictures from public sources itself, and one small Cloudflare Worker keeps the secret key for the webcams of Windy.
 
 [Open it live](https://alp.isik.no/meanwhile/) · [Code](https://github.com/alp-isik/meanwhile)
 
@@ -35,7 +35,7 @@ A chore tracker for a phone and a computer, for any household: a family, a coupl
 
 <a href="https://github.com/alp-isik/pull-the-lever"><img src="https://raw.githubusercontent.com/alp-isik/pull-the-lever/main/docs/screenshots/play.webp" alt="Pull the Lever: the trolley took the side track, and 81% of the demo votes made the same choice" width="640"></a>
 
-A game of trolley problems. Pick a track, then see how many players made the same choice. A React and Tailwind CSS front end on an Express API with Sequelize and SQLite. Players need no account: a cookie keeps their votes.
+A game of trolley problems. Pick a track, then see how many players made the same choice. A React and Tailwind CSS front end on an Express API with Sequelize and SQLite. Players need no account: a cookie keeps their votes. The votes in the picture are demo votes.
 
 [Code](https://github.com/alp-isik/pull-the-lever) · No live demo yet.
 
