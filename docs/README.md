@@ -8,7 +8,7 @@ My portfolio, in two looks. Each one shows the way to the other: a sheet of blac
 
 ![The name, the links, what I work with, and the first project, whose layers stand apart in the middle of the drawing paper](black-print.webp)
 
-**The photo album**, at [alp.isik.no/album](https://alp.isik.no/album/), lies shut on a desk and opens by itself. You turn its pages to see the same projects, with pictures and short films of the real apps. The desk follows your system: daylight from a window, or a lamp at night.
+**The photo album**, at [alp.isik.no/album](https://alp.isik.no/album/), lies shut on a desk and opens by itself. You turn its pages to see three of the same projects, with pictures and short films of the real apps. The desk follows your system: daylight from a window, or a lamp at night.
 
 ![The open album on a desk, with a photo, a postcard and three projects](album.webp)
 

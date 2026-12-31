@@ -4,32 +4,36 @@ The texts of the two looks, and where their facts can be checked: the README of 
 
 # The black print
 
-Its words stand in `site/index.html`, and those of the projects in `site/black-print/js/projects.js`. The school, the links and the line about each project are the same as in the album (`tests/two-looks.spec.js` checks it). This is only here:
+Its words stand in `site/index.html`, and those of the projects in `site/black-print/js/projects.js`. The school, the links and the line about each project are the same as in the album (`tests/two-looks.spec.js` checks it). Chef Sloth stands only here. This is only here:
 
-| Words                                                                                                                                    | Where it comes from                                |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| With an A on average in year 1                                                                                                           | about me                                           |
-| Pick a look: Black print, Photo album. In the album only the two names                                                                   |                                                    |
-| Pause the videos, Play the videos                                                                                                        |                                                    |
-| Before an action: Press the button, then see what the app does with it, step by step.                                                    |                                                    |
-| The slider of the layers: Assembled, Exploded. On a phone a button: See its layers                                                       |                                                    |
-| The layers, their parts and the steps of each action                                                                                     | the code of each app, at `commit` in `projects.js` |
-| Pull the Lever, What you see: I designed the pictures, and AI painted them.                                                              | about me                                           |
-| **Try it:** Day and night, right now                                                                                                     | `src/globe/sky/sun.js` in Meanwhile                |
-| **Try it:** A chore is never logged twice. Buttons: Lose the signal, Fix the signal                                                      | `backend/services/completion.js` in ChoreLog       |
-| **Try it:** The tram plans its whole drive                                                                                               | `timing.js` of the scene in Pull the Lever         |
-| ChoreLog: So who took out the trash? Now there is proof.                                                                                 | the app: everyone sees who did what                |
-| Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                                          | dilemma 10 of the game                             |
-| Measured: the first maps weigh 40 KB together. The fine ones weigh 640 KB, and come after them.                                          | the files in `public/globe` of Meanwhile           |
-| Tested: with more than 700 tests of the server, on a real database                                                                       | profile, README of ChoreLog                        |
-| Tested: with 100 players who vote at once: no vote is lost                                                                               | README of Pull the Lever                           |
-| **How I got here**                                                                                                                       |                                                    |
-| Journalism, 2017 - 2021. A bachelor’s degree in Kastamonu, Turkey, with an Erasmus exchange in Poland.                                   | about me                                           |
-| Cabin crew, 2021 - 2022. First the call center of Turkish Airlines, then 100+ flights with SunExpress. I still know where the exits are. | CV                                                 |
-| Learning Norwegian, 2023 - 2024. A new country and a new language. I speak it at level B2 now.                                           | about me                                           |
-| Starbucks, since 2024. Barista. I also tried a staffing plan for my store for one month, made with a Node.js script.                     | about me                                           |
-| Noroff, 2025 - 2027. Back-end development.                                                                                               | about me                                           |
-| This spot is free, next. For my first job as a developer.                                                                                |                                                    |
+| Words                                                                                                                                    | Where it comes from                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| With an A on average in year 1                                                                                                           | about me                                                         |
+| Pick a look: Black print, Photo album. In the album only the two names                                                                   |                                                                  |
+| Pause the videos, Play the videos                                                                                                        |                                                                  |
+| Before an action: Press the button, then see what the app does with it, step by step.                                                    |                                                                  |
+| The slider of the layers: Assembled, Exploded. On a phone a button: See its layers                                                       |                                                                  |
+| The layers, their parts and the steps of each action                                                                                     | the code of each app, at `commit` in `projects.js`               |
+| Pull the Lever, What you see: I designed the pictures, and AI painted them.                                                              | about me                                                         |
+| **Try it:** Day and night, right now                                                                                                     | `src/globe/sky/sun.js` in Meanwhile                              |
+| **Try it:** A chore is never logged twice. Buttons: Lose the signal, Fix the signal                                                      | `backend/services/completion.js` in ChoreLog                     |
+| **Try it:** The tram plans its whole drive                                                                                               | `timing.js` of the scene in Pull the Lever                       |
+| Chef Sloth, What you see: The photos of the food are AI-generated.                                                                       | the foot of each page of Chef Sloth                              |
+| ChoreLog: So who took out the trash? Now there is proof.                                                                                 | the app: everyone sees who did what                              |
+| Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                                          | dilemma 10 of the game                                           |
+| Chef Sloth: How lazy are you today? The sloth does not judge.                                                                            | the slider of the app                                            |
+| Chef Sloth: 110 recipes become 26                                                                                                        | the numbers in its film, at `commit` in `projects.js`            |
+| Measured: the first maps weigh 40 KB together. The fine ones weigh 640 KB, and come after them.                                          | the files in `public/globe` of Meanwhile                         |
+| Tested: with more than 700 tests of the server, on a real database                                                                       | profile, README of ChoreLog                                      |
+| Tested: with 100 players who vote at once: no vote is lost                                                                               | README of Pull the Lever                                         |
+| Tested: with each of the 19 allergies, on every page: no recipe is without its sign                                                      | `src/allergens.js` and `src/allergyPaths.test.jsx` in Chef Sloth |
+| **How I got here**                                                                                                                       |                                                                  |
+| Journalism, 2017 - 2021. A bachelor’s degree in Kastamonu, Turkey, with an Erasmus exchange in Poland.                                   | about me                                                         |
+| Cabin crew, 2021 - 2022. First the call center of Turkish Airlines, then 100+ flights with SunExpress. I still know where the exits are. | CV                                                               |
+| Learning Norwegian, 2023 - 2024. A new country and a new language. I speak it at level B2 now.                                           | about me                                                         |
+| Starbucks, since 2024. Barista. I also tried a staffing plan for my store for one month, made with a Node.js script.                     | about me                                                         |
+| Noroff, 2025 - 2027. Back-end development.                                                                                               | about me                                                         |
+| This spot is free, next. For my first job as a developer.                                                                                |                                                                  |
 
 The page for a wrong address: There is no page here. The address may have a typing mistake. See my projects, Photo album.
 
@@ -122,24 +126,25 @@ Hello, Meanwhile, ChoreLog, Pull the Lever, About me. On a phone: Hello, Meanwhi
 
 ## About me
 
-| Words                                                                                                                   | Where it comes from |
-| ----------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| I came to coding the long way: journalism, then cabin crew, then coffee. All three taught me to ask until I understand. |                     |
-| Labels: Turkish native, English C2, Norwegian B2 spoken                                                                 |                     |
-| **How I got here**                                                                                                      |                     |
-| Journalism, 2017 - 2021. A bachelor's degree in Kastamonu, Turkey.                                                      |                     |
-| Cabin crew, 2022. 100+ flights with SunExpress. I still know where the exits are.                                       |                     |
-| Oslo. A new country, and a new language to learn.                                                                       |                     |
-| Starbucks, since 2024. Barista. I also tried a staffing plan for my store for one month, made with a Node.js script.    |                     |
-| Noroff, since 2025. Back-end development. Year 1: an A on average.                                                      |                     |
-| **What I work with**                                                                                                    | profile             |
-| Back end: Node.js, Express, REST APIs, Sequelize, MySQL, SQLite, JWT                                                    | profile             |
-| Front end: React, React Router, Tailwind CSS, Vite                                                                      | profile             |
-| Tests: Jest, Supertest, Vitest, Playwright                                                                              | profile, README     |
-| Tools: Docker, Docker Compose, GitHub Actions, AI tools                                                                 | profile             |
-| **The next photo**                                                                                                      |                     |
-| I finish at Noroff in June 2027. This spot is free for what comes next.                                                 |                     |
-| In the empty corners: my first day as a developer                                                                       |                     |
+| Words                                                                                                                   | Where it comes from                                              |
+| ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| I came to coding the long way: journalism, then cabin crew, then coffee. All three taught me to ask until I understand. |                                                                  |
+| Labels: Turkish native, English C2, Norwegian B2 spoken                                                                 |                                                                  |
+| Tested: with each of the 19 allergies, on every page: no recipe is without its sign                                     | `src/allergens.js` and `src/allergyPaths.test.jsx` in Chef Sloth |
+| **How I got here**                                                                                                      |                                                                  |
+| Journalism, 2017 - 2021. A bachelor's degree in Kastamonu, Turkey.                                                      |                                                                  |
+| Cabin crew, 2022. 100+ flights with SunExpress. I still know where the exits are.                                       |                                                                  |
+| Oslo. A new country, and a new language to learn.                                                                       |                                                                  |
+| Starbucks, since 2024. Barista. I also tried a staffing plan for my store for one month, made with a Node.js script.    |                                                                  |
+| Noroff, since 2025. Back-end development. Year 1: an A on average.                                                      |                                                                  |
+| **What I work with**                                                                                                    | profile                                                          |
+| Back end: Node.js, Express, REST APIs, Sequelize, MySQL, SQLite, JWT                                                    | profile                                                          |
+| Front end: React, React Router, Tailwind CSS, Vite                                                                      | profile                                                          |
+| Tests: Jest, Supertest, Vitest, Playwright                                                                              | profile, README                                                  |
+| Tools: Docker, Docker Compose, GitHub Actions, AI tools                                                                 | profile                                                          |
+| **The next photo**                                                                                                      |                                                                  |
+| I finish at Noroff in June 2027. This spot is free for what comes next.                                                 |                                                                  |
+| In the empty corners: my first day as a developer                                                                       |                                                                  |
 
 ## The back cover
 

@@ -4,7 +4,7 @@ What the site does on purpose, and why.
 
 ## Two looks
 
-- **The black print is the front page, the photo album is one click away.** The black print shows how the apps work inside, and that is what a developer looks for. The album shows the same projects as a story.
+- **The black print is the front page, the photo album is one click away.** The black print shows how the apps work inside, and that is what a developer looks for. The album shows the same projects as a story, but not Chef Sloth yet.
 - **The way to the other look is easy to see from every page.** On the desk of the album lies a sheet of black print, with a drawing that comes apart and a button with its name. Its arrow stands before the name and points left, so it reads as the way back. A phone and a tablet have no room for it: there a strip of the same paper lies on the first page, over the postcard. On the black print the way back is a button next to the ways to reach me. Why: nobody found the small grey link that both looks had before.
 - **Old addresses still work.** The album stood at `/` first, so `/#lever` opens that page of the album. The black print stood at `/black-print/` for a short time, so that leads to the front page.
 - **Each look has its own files, and both show the same films and pictures.** A fact that stands in both must be the same: `tests/two-looks.spec.js` compares them.
@@ -20,7 +20,7 @@ What the site does on purpose, and why.
 - **A stand-in font with the widths of Jost** shows until Jost is here (`page.css`). With a plain fallback, everything under the name moved 74 px on a phone.
 - **Only the way to the current step has a line.** It leaves a part on the side of the next layer, and goes behind the layers in between, so it crosses no words.
 - **Each open stack stands exactly in the middle of its paper**, with the same room left and right. The apps have different shapes, so without this each drawing leans to another side (`--start` in `drawing.css`).
-- **A joke stands next to what it is about**, and each one only once on this page: the exits at cabin crew, the trash at ChoreLog, the ex's car at Pull the Lever. A line that needs something from further down the page to make sense does not go at the top.
+- **A joke stands next to what it is about**, and each one only once on this page: the exits at cabin crew, the trash at ChoreLog, the ex's car at Pull the Lever, the sloth at Chef Sloth. A line that needs something from further down the page to make sense does not go at the top.
 - **The layers come apart one after the other**, and the slider always comes to rest at a whole layer. It is one plain line at the top, and only the texts stand under the layers. Under the drawing, with ticks, it crossed the lines to the texts and looked like a second scale. There is one view of it for everybody: a drag does not turn it.
 - **On a phone the layers stand below each other**, and stay closed until a tap: the page is long enough.
 - **One line divides the page into its parts**, with the same room above and below it. It is brighter than the lines inside a project.
@@ -39,6 +39,8 @@ What the site does on purpose, and why.
 - **Only the answer can get lost, not the log on its way there.** A log that never arrives is the easy case: nothing was saved.
 - **A detail out of view draws nothing.**
 - **The films of Meanwhile show only its globe, both at the same moment:** day in America, night in Europe. The pictures of the cameras belong to their owners, so none is in a film. The app runs with its saved answers, so a new film looks the same.
+
+- **The film of Chef Sloth is only of the night:** the page is always dark, and the album does not show the app.
 
 ## The book of the album
 
