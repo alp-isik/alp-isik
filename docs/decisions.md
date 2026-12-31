@@ -37,6 +37,7 @@ What the site does on purpose, and why.
 - **On the globe the city stays in view and the light moves over it.** In the app the light is always the one of now, and only the globe turns. Here the hour can move, and the line between day and night must cross the city when the sun crosses the horizon in the picture next to it.
 - **The land is one bit for each dot** (3 KB), from the world map of Postcard Earth, an older app of mine, whose coasts are from Natural Earth (public domain): `scripts/globe/make-land.py`.
 - **Only the answer can get lost, not the log on its way there.** A log that never arrives is the easy case: nothing was saved.
+- **The recipe of the servings is a real one, with its real line numbers.** The mistake is the one a cook makes: the curly brackets are gone, so a number in a step would stay the same. Then there is no page, and no servings to change, as in the app.
 - **A detail out of view draws nothing.**
 - **The films of Meanwhile show only its globe, both at the same moment:** day in America, night in Europe. The pictures of the cameras belong to their owners, so none is in a film. The app runs with its saved answers, so a new film looks the same.
 

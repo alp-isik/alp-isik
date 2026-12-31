@@ -18,6 +18,8 @@ Its words stand in `site/index.html`, and those of the projects in `site/black-p
 | **Try it:** Day and night, right now                                                                                                     | `src/globe/sky/sun.js` in Meanwhile                              |
 | **Try it:** A chore is never logged twice. Buttons: Lose the signal, Fix the signal                                                      | `backend/services/completion.js` in ChoreLog                     |
 | **Try it:** The tram plans its whole drive                                                                                               | `timing.js` of the scene in Pull the Lever                       |
+| **Try it:** One file for any number of servings. Buttons: Remove the curly brackets, Put them back                                       | `src/amounts/amounts.js` in Chef Sloth                           |
+| The build stops: the words of the app                                                                                                    | `build/checkRecipe.js` in Chef Sloth                             |
 | Chef Sloth, What you see: The photos of the food are AI-generated.                                                                       | the foot of each page of Chef Sloth                              |
 | ChoreLog: So who took out the trash? Now there is proof.                                                                                 | the app: everyone sees who did what                              |
 | Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                                          | dilemma 10 of the game                                           |

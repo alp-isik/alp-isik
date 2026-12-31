@@ -4,8 +4,9 @@ import { make } from '../make.js';
 import { makeDoubleLog } from './double-log.js';
 import { makeDrive } from './drive.js';
 import { makeGlobe } from './globe.js';
+import { makeServings } from './servings.js';
 
-const DETAILS = { globe: makeGlobe, 'double-log': makeDoubleLog, drive: makeDrive };
+const DETAILS = { globe: makeGlobe, 'double-log': makeDoubleLog, drive: makeDrive, servings: makeServings };
 
 // The scale of a ruler with its handle, like the one over the layers. gaps: from one long tick to the next, small: the
 // short steps in each. words: what stands under the long ticks.

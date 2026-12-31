@@ -1,0 +1,157 @@
+/* The file and the page that it becomes, next to each other. On a phone they stand below each other. The boxes, the line
+   between them and the line of words under them are those of the double log. */
+.detail-paper.servings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(4 * var(--unit)) minmax(0, 1fr);
+  padding: calc(1.5 * var(--unit)) calc(var(--edge) * var(--unit)) calc(0.8 * var(--unit));
+}
+
+.servings code,
+.file-line,
+.file-name {
+  font:
+    0.9375rem/1.5 ui-monospace,
+    'Cascadia Mono',
+    Consolas,
+    monospace;
+}
+
+.servings h5 {
+  margin-bottom: 8px;
+}
+
+.file-name {
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+/* The number of the line, and its text. The room at both sides is for the light on it. */
+.file-line {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  margin: 0 -8px;
+  padding: 4px 8px;
+}
+
+.file-line > span {
+  color: var(--muted);
+}
+
+/* The room of the step with its brackets, so nothing moves up when they are gone */
+.file-line[data-room]::after {
+  content: attr(data-room);
+  grid-area: 1 / 2;
+  visibility: hidden;
+}
+
+.file-line[data-room] > code {
+  grid-area: 1 / 2;
+}
+
+.file-line.is-on,
+.file-line.is-on > span {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.file .button {
+  align-self: start;
+  width: 15rem;
+  margin-top: auto;
+}
+
+/* The page and the words of the build lie in one cell, so the box has room for both from the start */
+.made {
+  display: grid;
+  flex: 1;
+}
+
+.made > * {
+  grid-area: 1 / 1;
+}
+
+.made [data-away] {
+  visibility: hidden;
+}
+
+.servings-now {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.servings .detail-ruler {
+  margin: 0 8px 12px;
+}
+
+.servings .scale-words span {
+  background: #0e1114; /* the paper of the box */
+}
+
+.page-made ul {
+  padding: 0;
+  list-style: none;
+}
+
+.page-made {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-made b {
+  font-weight: 500;
+}
+
+.page-made li,
+.page-made p:last-child {
+  color: var(--muted);
+}
+
+.page-made li b,
+.page-made p:last-child b {
+  color: var(--ink);
+}
+
+.step-name {
+  margin-top: 12px;
+}
+
+.step-name span {
+  color: var(--muted);
+}
+
+/* Room for the longest amounts, so nothing under the step moves */
+.page-made p:last-child {
+  min-height: 3em;
+}
+
+.build-stops code {
+  display: block;
+}
+
+.stop-title {
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+@media (max-width: 999px) {
+  .detail-paper.servings {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .file .button {
+    margin-top: 12px;
+  }
+  .servings .story {
+    order: 0;
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .page-made p:last-child {
+    min-height: 4.5em;
+  }
+}

@@ -408,6 +408,11 @@ export function fitsLaziness(recipe, lazy) {
         parts: ['recipes', 'pictures', 'foodAllergens'],
       },
     ],
+    detail: {
+      kind: 'servings',
+      title: 'One file for any number of servings',
+      text: 'A recipe is a plain text file. Change the servings: the file stays the same, and the amounts change in the list and in the step.',
+    },
     hardPart: {
       problem: 'An allergen can hide: in a sauce from a jar, in a step, or in another recipe that this one uses.',
       answer:
