@@ -21,7 +21,8 @@ function fit(how) {
   else name.removeAttribute('href');
 }
 
-new IntersectionObserver(() => fit('comes'), { rootMargin: `-${LEFT}px 0px 0px` }).observe(block);
+// Without the root, a browser skips the margin when this page stands in a frame of another site.
+new IntersectionObserver(() => fit('comes'), { root: document, rootMargin: `-${LEFT}px 0px 0px` }).observe(block);
 
 // Only the width changes the height of the block. A phone also changes the height of the window at each scroll.
 let width = innerWidth;
