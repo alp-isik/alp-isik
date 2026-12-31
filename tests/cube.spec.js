@@ -262,7 +262,8 @@ const tilesOnDesk = (page) =>
   page.evaluate(async () => {
     const button = document.querySelector('.cube');
     const img = button.querySelector('img');
-    await img.decode();
+    // The page can put in a new picture while this one is read: then the new one counts.
+    await img.decode().catch(() => img.decode());
     const canvas = document.createElement('canvas');
     [canvas.width, canvas.height] = [img.naturalWidth, img.naturalHeight];
     const pen = canvas.getContext('2d');

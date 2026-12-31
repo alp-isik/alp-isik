@@ -189,6 +189,9 @@ for (const [id, action, [from, to]] of [
   });
 }
 
+// The widest code font of a computer: that of a Mac, 0.62em for each letter. Windows and Linux have a narrower one.
+const WIDE_FONT = ".code pre { font-family: 'Courier New', monospace; letter-spacing: 0.02em; }";
+
 test('no line of code is cut off on a laptop or on a phone', async ({ page }) => {
   for (const viewport of [
     { width: 1366, height: 657 },
@@ -196,6 +199,7 @@ test('no line of code is cut off on a laptop or on a phone', async ({ page }) =>
   ]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
+    await page.addStyleTag({ content: WIDE_FONT });
     for (const id of IDS) {
       const project = getProject(page, id);
       await project.getByRole('button', { name: /^(Exploded|See its layers)/ }).click();
