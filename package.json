@@ -15,6 +15,7 @@
     "test": "playwright test",
     "film:meanwhile": "node --env-file=.env scripts/films/meanwhile.js",
     "film:apps": "node --env-file=.env scripts/films/apps.js",
+    "films:old": "node scripts/films/old.js",
     "gold": "node scripts/pictures/gold.js"
   },
   "devDependencies": {

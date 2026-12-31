@@ -7,6 +7,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { encodeOnce, ffmpeg, RAW } from './encode.js';
+import { saveFilmed } from './filmed.js';
 
 const THEMES = [
   ['day', 'light'],
@@ -190,3 +191,4 @@ mkdirSync(RAW, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', args: ['--force-device-scale-factor=2'] });
 for (const name of names) await APPS[name](browser);
 await browser.close();
+saveFilmed(names);

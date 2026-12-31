@@ -66,6 +66,9 @@ npm test
 
 The tests use the Chrome on your computer.
 
+- `tests/readme.spec.js`, a part of `npm test`: the front page shows the same projects as the [README of the profile](../README.md), with the same links and numbers. It says what to add, and where.
+- `npm run films:old` only warns: it counts how often the look of each app changed since its film. The repos of the apps lie next to this one, or in the folder of the variable `APPS_FOLDER`.
+
 ## Go live
 
 A push to `main` that changes `site/` puts it on GitHub Pages ([deploy.yml](../.github/workflows/deploy.yml)).

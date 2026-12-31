@@ -8,6 +8,7 @@ import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { encodeLoop, ffmpeg, RAW } from './encode.js';
+import { saveFilmed } from './filmed.js';
 
 const FPS = 24;
 const SECONDS = 9;
@@ -75,3 +76,5 @@ for (const folder of [RAW, PICTURES]) mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu'] });
 await Promise.all(names.map((name) => make(browser, name)));
 await browser.close();
+// One film of two would make the other one look new.
+if (all.every((name) => names.includes(name))) saveFilmed(['meanwhile']);
