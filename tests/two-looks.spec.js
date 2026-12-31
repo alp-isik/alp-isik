@@ -42,7 +42,7 @@ for (const [name, viewport] of SIZES) {
     await back.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL('/');
-    await expect(page.locator('.project')).toHaveCount(3);
+    await expect(page.locator('.project')).toHaveCount(4);
     expect(problems).toEqual([]);
   });
 }
@@ -95,6 +95,9 @@ test('the sheet of black print has its real size, and a click on its words opens
   await expect(page).toHaveURL('/');
 });
 
+// The album has no page of Chef Sloth yet, so only the first three projects stand in both looks.
+const IN_BOTH = 3;
+
 test('both looks say the same facts', async ({ page }) => {
   const read = async (locator) => (await locator.textContent()).replace(/\s+/g, ' ').replaceAll('‑', '-').trim();
   const readLinks = (selector) =>
@@ -102,11 +105,11 @@ test('both looks say the same facts', async ({ page }) => {
   const isCode = 'a[href*="github.com/alp-isik/"]';
 
   await page.goto('/');
-  await expect(page.locator('.project')).toHaveCount(3);
+  await expect(page.locator('.project')).toHaveCount(4);
   const school = await read(page.locator('.looking'));
   const contact = await readLinks('.contact a');
-  const code = await readLinks(`.project-head ${isCode}`);
-  const names = await page.locator('.project h3').allTextContents();
+  const code = await readLinks(`.project:nth-child(-n + ${IN_BOTH}) .project-head ${isCode}`);
+  const names = (await page.locator('.project h3').allTextContents()).slice(0, IN_BOTH);
   const about = await page.locator('.project-head .about').allTextContents();
 
   await page.goto('/album/#hello');
@@ -153,7 +156,7 @@ for (const [size, viewport] of SIZES) {
   test(`a link to a project lands on its name, right under the bar, on a ${size}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    for (const name of ['ChoreLog', 'Pull the Lever']) {
+    for (const name of ['ChoreLog', 'Pull the Lever', 'Chef Sloth']) {
       await page.evaluate(() => scrollTo(0, 0));
       await page.getByRole('navigation', { name: 'Projects' }).getByRole('link', { name }).click();
       const top = () =>

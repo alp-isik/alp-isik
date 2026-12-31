@@ -17,7 +17,7 @@ const readTop = (locator) => locator.evaluate((element) => element.getBoundingCl
 async function openAt(page, viewport, place) {
   await page.setViewportSize(viewport);
   await page.goto('/');
-  await expect(page.locator('.project')).toHaveCount(3);
+  await expect(page.locator('.project')).toHaveCount(4);
   await page.evaluate((top) => scrollTo(0, top), place);
 }
 

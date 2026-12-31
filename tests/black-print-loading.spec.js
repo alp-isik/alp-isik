@@ -25,7 +25,7 @@ for (const [name, width, height] of [
       }).observe({ type: 'layout-shift', buffered: true });
     });
     await page.goto('/');
-    await expect(page.locator('.project')).toHaveCount(3);
+    await expect(page.locator('.project')).toHaveCount(4);
     await page.evaluate(() => document.fonts.ready);
     // Two frames later the jump is counted.
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));

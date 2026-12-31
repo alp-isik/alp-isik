@@ -7,7 +7,7 @@ const SIZES = [
   ['small laptop', { width: 1366, height: 657 }],
   ['phone', { width: 390, height: 844 }],
 ];
-const IDS = ['meanwhile', 'chorelog', 'pull-the-lever'];
+const IDS = ['meanwhile', 'chorelog', 'pull-the-lever', 'chef-sloth'];
 const getProject = (page, id) => page.locator(`#project-${id}`);
 const getDrawing = (project) => project.locator('.drawing');
 const pressNight = (project) => project.getByRole('button', { name: 'Turn to the night side' }).click();
@@ -168,10 +168,11 @@ test('a press on "Assembled" ends the action and brings the day back', async ({ 
   await expect.poll(async () => Number(await getAmount(project))).toBe(0);
 });
 
-// The film holds at its result, in seconds: the points, and what the others would do.
+// The film holds at its result, in seconds: the points, what the others would do, and the short list.
 for (const [id, action, [from, to]] of [
   ['chorelog', 'Log a chore', [2.9, 3.4]],
   ['pull-the-lever', 'Vote once', [3.9, 4.4]],
+  ['chef-sloth', 'Slide the sloth', [4.3, 4.8]],
 ]) {
   test(`${id}: the film shows the whole result first, and holds it`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -224,6 +225,7 @@ const pressAction = (project, name) => project.locator('.action').getByRole('but
 for (const [id, action, result] of [
   ['chorelog', 'Log a chore', 3],
   ['pull-the-lever', 'Vote once', 4],
+  ['chef-sloth', 'Slide the sloth', 4.4],
 ]) {
   test(`${id}: with less motion the picture of the result shows too`, async ({ page }) => {
     const project = await openAt(page, id, { reducedMotion: 'reduce' });
