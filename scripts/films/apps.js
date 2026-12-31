@@ -1,8 +1,10 @@
-// Films ChoreLog and Pull the Lever while somebody uses them, and takes the pictures of both:
-// npm run film:apps [chorelog] [pull-the-lever]
-// Both apps run on this computer with their demo data (see .env.example). The raw films and pictures go to raw/,
-// the films to site/films.
+// Films ChoreLog, Pull the Lever and Chef Sloth while somebody uses them, and takes their pictures:
+// npm run film:apps [chorelog] [pull-the-lever] [chef-sloth]
+// The apps run on this computer, the first two with their demo data (see .env.example). The raw films and pictures go to
+// raw/, the films to site/films. Only the black print shows Chef Sloth, so its picture goes straight to site/img.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { encodeOnce, ffmpeg, RAW } from './encode.js';
 
@@ -10,6 +12,7 @@ const THEMES = [
   ['day', 'light'],
   ['night', 'dark'],
 ];
+const PICTURES = fileURLToPath(new URL('../../site/img/', import.meta.url));
 const TRAMS = ['oslo', 'istanbul', 'lisbon', 'melbourne', 'countryside'];
 
 // Films in real time, from the frames that Chrome paints.
@@ -27,10 +30,11 @@ async function record(page, name, seconds, act) {
   await session.send('Page.startScreencast', { format: 'jpeg', quality: 96, everyNthFrame: 1 });
   await act();
   await page.waitForTimeout(seconds * 1000);
+  const end = Date.now() / 1000; // Chrome paints nothing while the page stands still: the last frame stays until here
   await session.send('Page.stopScreencast');
 
   const lines = frames.map(({ file, time }, i) => {
-    const next = frames[i + 1]?.time ?? time + 0.05;
+    const next = frames[i + 1]?.time ?? end;
     return `file '${file}'\nduration ${(next - time).toFixed(4)}`;
   });
   writeFileSync(`${folder}/list.txt`, `${lines.join('\n')}\nfile '${frames.at(-1).file}'\n`);
@@ -134,7 +138,51 @@ async function filmLever(browser) {
   }
 }
 
-const APPS = { chorelog: filmChorelog, 'pull-the-lever': filmLever };
+// The sloth goes all the way to the right, with a short rest at 15 minutes, and the list gets shorter at each stop. Only at
+// night: the black print is always dark.
+async function filmSloth(browser) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 742 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: 'dark',
+  });
+  const page = await context.newPage();
+  // Each stop once before the film, so every photo is there when the list changes.
+  for (const minutes of ['25', '20', '15', '10', '5', '']) {
+    await page.goto(`${process.env.SLOTH_URL}/?lazy=${minutes}`);
+    await page.waitForLoadState('networkidle');
+  }
+  const slider = await page.getByRole('slider', { name: 'How lazy are you today?' }).boundingBox();
+  const middle = slider.y + slider.height / 2;
+  const half = slider.height / 2; // the sloth is as wide as the slider is high
+  const placeOf = (share) => slider.x + half + share * (slider.width - 2 * half);
+  const slide = async (from, to) => {
+    for (let step = 1; step <= 30; step++) {
+      const share = step / 30;
+      const eased = share * share * (3 - 2 * share);
+      await page.mouse.move(placeOf(from + (to - from) * eased), middle);
+      await page.waitForTimeout(30);
+    }
+  };
+  await record(page, 'sloth-slider-night', 3.6, async () => {
+    await page.waitForTimeout(1200);
+    await page.mouse.move(placeOf(0), middle);
+    await page.mouse.down();
+    await slide(0, 0.6);
+    await page.waitForTimeout(500);
+    await slide(0.6, 1);
+    await page.mouse.up();
+  });
+  await context.close();
+  encodeOnce('sloth-slider-night', 'chef-sloth/slider-night', { seconds: 7, crf: 28 });
+  const picture = `${PICTURES}chef-sloth/slider-night.webp`;
+  mkdirSync(dirname(picture), { recursive: true });
+  ffmpeg('-i', `${RAW}sloth-slider-night.png`, '-c:v', 'libwebp', '-quality', '86', picture);
+}
+
+const APPS = { chorelog: filmChorelog, 'pull-the-lever': filmLever, 'chef-sloth': filmSloth };
 const names = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(APPS);
 if (names.some((name) => !APPS[name])) throw new Error(`The names are: ${Object.keys(APPS).join(', ')}`);
 
