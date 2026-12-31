@@ -10,5 +10,9 @@
   "pull-the-lever": {
     "commit": "4a5465ec74393d403a3d6321960f7e046fa34f62",
     "day": "2026-12-23"
+  },
+  "chef-sloth": {
+    "commit": "84f05a65961ff06667ea55efd0d27b708be52e82",
+    "day": "2026-12-31"
   }
 }
