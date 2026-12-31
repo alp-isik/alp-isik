@@ -88,7 +88,7 @@ What the site does on purpose, and why.
 - **It is live on GitHub Pages.** The site is only files, so it needs no server of its own.
 - **Every project with a page stands in a folder of this address:** `alp.isik.no/meanwhile/`. The domain stands on this repo, so its deploy brings the files of each app too (`scripts/apps/`). Why not an address of its own for each app: one address to remember, one certificate, and what a browser kept for an app stays. So no folder of `site/` may have the name of a project.
 - **Each app builds and checks itself in its own repo.** The deploy here takes the last files that went online there, from the page of that repo at `alp-isik.github.io/<app>/built.tar.gz`. Why: an app that fails its checks cannot hold the site back, no token is needed, and that file never runs out, as the saved files of a run do. An app that does not answer stops the deploy, and the site online stays whole.
-- **A new app:** its repo packs its files as Meanwhile does (`deploy-pages.yml` there), its paths work under `/<app>/`, and its name goes into `scripts/apps/list.js`.
+- **A new app:** its repo packs its files as Meanwhile does (`deploy-pages.yml` there), its paths work under `/<app>/`, and its name goes into `scripts/apps/list.js`, and into `site/404.html` when it has a 404 page of its own.
 - **`404.html` shows the page that an app has for a wrong address.** GitHub Pages knows only one 404 page for the whole address.
 - **All pages of the album are in one HTML file**, so a screen reader and a search engine find every word.
 - **The pictures of the book and the desk come from scripts.** Never edit one by hand: change the script or the painting, and run it again.

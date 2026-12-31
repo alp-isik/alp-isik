@@ -10,11 +10,12 @@
     <meta name="theme-color" content="#0c0e11" />
     <meta name="robots" content="noindex" />
     <script>
-      // A wrong address inside an app, such as /chef-sloth/no-such-recipe/: the app's own page for it, when it has one.
+      // A wrong address inside an app, such as /chef-sloth/no-such-recipe/: the app's own page for it.
       // GitHub Pages looks only here for a 404.html, not in the folder of the app.
       (() => {
-        const [, app, ...rest] = location.pathname.split('/');
-        if (!app || rest.length === 0) return;
+        const WITH_OWN_PAGE = ['chef-sloth'];
+        const app = location.pathname.split('/')[1];
+        if (!WITH_OWN_PAGE.includes(app)) return;
         const root = document.documentElement;
         root.style.visibility = 'hidden';
         const show = () => (root.style.visibility = '');
