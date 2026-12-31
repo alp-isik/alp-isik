@@ -343,4 +343,120 @@ export function getDistanceAt(route, seconds) {
       ],
     },
   },
+  {
+    id: 'chef-sloth',
+    name: 'Chef Sloth',
+    about:
+      'Easy food, desserts and drinks for little work, on the phone in the kitchen. Slide the sloth to say how lazy you are, and the list gets shorter.',
+    film: 'films/chef-sloth/slider-night.mp4',
+    picture: 'img/chef-sloth/slider-night.webp',
+    pictureText: 'The list of recipes on a phone, with a sloth on a slider that asks how lazy you are',
+    screen: { width: 390, height: 742 },
+    line: 'How lazy are you today? The sloth does not judge.',
+    links: { live: 'https://alp.isik.no/chef-sloth/', code: 'https://github.com/alp-isik/chef-sloth' },
+    commit: '84f05a65961ff06667ea55efd0d27b708be52e82',
+    layers: [
+      {
+        name: 'What you see',
+        text: 'Big photos in the list, and big steps for who is cooking. The photos of the food are AI-generated.',
+        tools: ['React', 'Tailwind CSS'],
+      },
+      {
+        name: 'The logic',
+        text: 'Runs on your phone: what is lazy enough, what you can not eat, and the amounts for more people.',
+        tools: ['JavaScript'],
+        draw: 'parts',
+        parts: ['laziness', 'allergies', 'amounts', 'search', 'shopping list'],
+        code: {
+          part: 'laziness',
+          file: 'src/laziness.js',
+          from: 32,
+          why: 'This decides what stays in the list. Only the time that your hands are busy counts: a pot that cooks alone is no work.',
+          text: `// A recipe that does not say its work shows only when the slider is off.
+export function fitsLaziness(recipe, lazy) {
+  if (lazy === '') {
+    return true
+  }
+  const minutes = workMinutes(recipe)
+  return minutes !== null && minutes <= Number(lazy)
+}`,
+        },
+      },
+      {
+        name: 'The build',
+        text: 'Turns the text files into the pages, so the app needs no server. A recipe with a mistake never goes online.',
+        tools: ['Node.js', 'Vite'],
+        draw: 'path',
+        parts: ['readRecipes', 'parseRecipe', 'checkRecipe', 'pageHead'],
+        code: {
+          part: 'checkRecipe',
+          file: 'build/checkRecipe.js',
+          from: 85,
+          why: 'Nobody here knows what is in every brand. So when a recipe says that it is free of something, the build stops, and says what to write instead.',
+          text: `function checkAbout({ fields: { about } }, addProblem) {
+  const [claim] = about?.value.match(CLAIM) ?? []
+  if (claim) {
+    addProblem(
+      about.line,
+      \`Never say what a recipe is free of ("\${claim}"). Say what is in it, such as "with coconut drink".\`,
+    )
+  }
+}`,
+        },
+      },
+      {
+        name: 'The data',
+        text: 'One text file for each recipe, with its picture, and a table that says which food has which allergen.',
+        tools: ['Markdown'],
+        draw: 'parts',
+        parts: ['recipes', 'pictures', 'foodAllergens'],
+      },
+    ],
+    hardPart: {
+      problem: 'An allergen can hide: in a sauce from a jar, in a step, or in another recipe that this one uses.',
+      answer:
+        'So the build looks up every ingredient, follows the links to other recipes, and stops at a food that it does not know.',
+    },
+    proof: {
+      label: 'Tested',
+      text: 'with each of the 19 allergies, on every page: no recipe is without its sign',
+    },
+    action: {
+      name: 'Slide the sloth',
+      steps: [
+        {
+          layer: 1,
+          at: [0.52, 0.42],
+          text: 'All the way to “5 min”, and 110 recipes become 26. Here is how the list knows.',
+          film: [1, 4.4],
+        },
+        {
+          layer: 4,
+          part: 'recipes',
+          text: 'One line in the file of a recipe says how long your hands are busy.',
+          code: 'work: 5 min',
+        },
+        { layer: 3, part: 'parseRecipe', text: 'The build reads that line, long before you open the app.' },
+        {
+          layer: 3,
+          part: 'checkRecipe',
+          text: 'Is it a number of minutes? If not, nothing goes online.',
+          code: 'checkWork',
+        },
+        {
+          layer: 2,
+          part: 'laziness',
+          text: 'On your phone: 5 minutes or less stays. A drink that names no time counts as 5.',
+          code: 'fitsLaziness',
+        },
+        {
+          layer: 2,
+          part: 'allergies',
+          text: 'Did you pick an allergy? Then a dish that needs that food goes too.',
+          code: 'listFitting',
+        },
+        { layer: 1, at: [0.52, 0.42], text: 'The short list is there at once, and the sloth is asleep.' },
+      ],
+    },
+  },
 ];
