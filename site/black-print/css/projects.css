@@ -1,0 +1,194 @@
+/* The projects: their names on top, and for each one its name, its links and the hard part. The drawing between them is in
+   drawing.css, the bar over it in action.css. */
+.projects {
+  margin-top: 12px;
+}
+
+.projects-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 20px;
+  padding: 8px 0;
+}
+
+/* Both words of the button lie in one cell, so it keeps the width of the longer one. */
+.projects-head .quiet {
+  display: inline-grid;
+  justify-items: end;
+  margin-left: auto;
+}
+
+.projects-head .quiet span {
+  grid-area: 1 / 1;
+}
+
+.projects-head .quiet [hidden] {
+  display: inline;
+  visibility: hidden;
+}
+
+/* The list has its room while its script loads. When it does not come in 3 seconds, or never, the page says so. */
+@media (scripting: enabled) {
+  .without-script {
+    animation: keep-room 3s steps(1);
+  }
+}
+
+@keyframes keep-room {
+  from {
+    min-height: 100vh;
+    visibility: hidden;
+  }
+}
+
+.without-script h3:not(:first-child),
+.without-script p:last-child {
+  margin-top: 24px;
+}
+
+.projects:has(.without-script) .quiet {
+  visibility: hidden;
+}
+
+.project-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+/* The row is there before its names are: an empty word, as tall as a name */
+.project-names:empty::before {
+  content: '\200b';
+  line-height: 40px;
+}
+
+.project-names a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  text-decoration-color: var(--line-soft);
+}
+
+.project-list {
+  container-type: inline-size;
+}
+
+/* A project is 48 units across, with four columns: the first starts at --edge, the last one --span further, and --second is
+   where the second one starts. The layers of the drawing stand --span apart too, but in the middle (css/drawing.css). */
+.project {
+  --unit: calc(100cqw / 48);
+  --edge: 1.25;
+  --span: 32.1;
+  --second: calc((var(--edge) + var(--span) / 3) * var(--unit));
+  --between: calc(0.6 * var(--unit));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  scroll-margin-top: 16px;
+}
+
+/* A link to a project lands on its name, not on the line above it */
+.project + .project {
+  scroll-margin-top: calc(16px - var(--apart));
+}
+
+.project-head {
+  display: grid;
+  grid-template-columns: minmax(max-content, calc(var(--second) - var(--between))) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px var(--between);
+  padding: 12px 0 8px;
+}
+
+.project-head h3 {
+  font-size: 2.25rem;
+}
+
+.project-head p {
+  max-width: 80ch;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.project-head .punchline {
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+
+.inside {
+  scroll-margin: 8px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hard-part {
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--span) / 3 * var(--unit))) minmax(0, 1fr);
+  margin-top: 28px;
+  padding: 20px calc(var(--edge) * var(--unit)) 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.hard-part h4 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.hard-part > p {
+  grid-column: 2 / span 2;
+  max-width: 60ch;
+  padding-right: calc(1.2 * var(--unit));
+  font-size: 1.125rem;
+}
+
+.hard-part > .proof {
+  grid-column: 4;
+  padding-right: 0;
+}
+
+.proof span {
+  display: block;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+@media (max-width: 999px) {
+  .project-head {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 12px;
+  }
+  .links {
+    padding-top: 8px;
+  }
+  .hard-part {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin-top: 24px;
+    padding: 0;
+    border-top: 0;
+  }
+  .hard-part > p,
+  .hard-part > .proof {
+    grid-column: 1;
+    padding-right: 0;
+    font-size: inherit;
+  }
+  .proof span {
+    display: inline;
+    margin-right: 8px;
+  }
+}
+
+@media (max-width: 599px) {
+  .projects-head nav {
+    order: 1;
+    width: 100%;
+  }
+}

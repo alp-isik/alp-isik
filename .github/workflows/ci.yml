@@ -1,0 +1,30 @@
+# The lint, the format check and the tests in Chrome.
+# Only by hand (Actions tab, "Run workflow"): the same checks run on the PC before a push.
+name: CI
+
+on:
+  workflow_dispatch:
+
+# A newer run stops the one before.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The token of a run can only read the repo: no job writes to it.
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test

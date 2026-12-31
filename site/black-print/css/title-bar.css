@@ -1,0 +1,143 @@
+/* The title block grown small: a bar at the top once the block has scrolled away. The photo, the name and the contact are
+   the same elements as in the block, so nothing is there twice. js/title-bar.js sets data-small. */
+:root {
+  --bar: 56px;
+  --bar-photo: 45px;
+  --bar-edge: max(var(--margin), (100% - 1760px) / 2 + var(--margin)); /* the left and right line of the paper */
+}
+
+@media (max-width: 719px) {
+  :root {
+    --bar: 52px;
+    --bar-photo: 40px;
+  }
+}
+
+/* A low window, such as a phone on its side, keeps all its room */
+@media (max-height: 480px) {
+  :root {
+    --bar: 0px;
+  }
+}
+
+/* What a link jumps to, and what has the focus, never stops under the bar */
+html {
+  scroll-padding-top: var(--bar);
+}
+
+.who a {
+  text-decoration: none;
+}
+
+@media screen {
+  .title-block[data-small] {
+    height: var(--held); /* the room of the whole block, so the page does not move */
+  }
+
+  .title-block[data-small]::before,
+  .title-block[data-small] :is(.photo, .who, .contact) {
+    position: fixed;
+    top: 0;
+    z-index: 10; /* over the drawings, and over the bar of an action */
+    height: var(--bar);
+  }
+
+  .title-block[data-small]::before {
+    content: '';
+    inset-inline: 0;
+    border-bottom: 1px solid var(--line-soft);
+    background: var(--paper);
+  }
+
+  .title-block[data-small] .photo {
+    left: var(--bar-edge);
+    width: var(--bar-photo);
+    height: calc(var(--bar) - 1px);
+    min-height: 0;
+  }
+
+  .title-block[data-small] .who {
+    left: calc(var(--bar-edge) + var(--bar-photo));
+    padding: 0 16px;
+    border: 0;
+  }
+
+  .title-block[data-small] h1 {
+    font-size: min(1.75rem, 7vw);
+    white-space: nowrap;
+  }
+
+  .title-block[data-small] .who a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .title-block[data-small] .contact {
+    right: var(--bar-edge);
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+}
+
+/* A phone: the icons say it, and the CV its two letters */
+@media screen and (max-width: 719px) {
+  .title-block[data-small] .who {
+    padding: 0 12px;
+  }
+
+  .title-block[data-small] .contact {
+    gap: 6px;
+  }
+
+  .title-block[data-small] .contact .button {
+    flex: none;
+    width: 44px;
+    padding: 0;
+  }
+
+  .title-block[data-small] .contact .button:not([href$='.pdf']) {
+    font-size: 0;
+  }
+
+  .title-block[data-small] .contact .button::before {
+    margin: 0;
+  }
+
+  .title-block[data-small] .contact .button[href$='.pdf']::before {
+    display: none;
+  }
+}
+
+/* A very narrow phone: the photo stays in the block */
+@media screen and (max-width: 359px) {
+  .title-block[data-small] .photo {
+    position: static;
+  }
+
+  .title-block[data-small] .who {
+    left: var(--bar-edge);
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .title-block[data-small='comes']::before,
+  .title-block[data-small='comes'] :is(.photo, .who, .contact) {
+    animation: bar-in 160ms ease-out;
+  }
+}
+
+@keyframes bar-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* High contrast in Windows takes the color of the icons away, and on a phone they stand there without words */
+@media (forced-colors: active) {
+  .title-block[data-small] .contact .button::before {
+    forced-color-adjust: none;
+  }
+}
