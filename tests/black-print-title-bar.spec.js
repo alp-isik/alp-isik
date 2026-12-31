@@ -91,6 +91,7 @@ for (const [name, viewport] of SIZES.slice(0, 2)) {
       await page.keyboard.press('Shift+Tab');
       const covered = await page.evaluate(() => {
         const element = document.activeElement;
+        if (element === document.body) return false; // past the first link nothing has the focus
         const block = document.querySelector('.title-block');
         const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
         const isUnder = element.getBoundingClientRect().top < bar - 1;
