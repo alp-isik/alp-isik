@@ -23,7 +23,7 @@ A calm window on the entire world, like a screensaver. A globe shows the Earth a
 
 <a href="https://github.com/alp-isik/chorelog"><img src="https://raw.githubusercontent.com/alp-isik/chorelog/main/docs/screenshot.webp" alt="ChoreLog: the Chores page on a phone, with the points of this month in the color of each person and a round check to log each chore, in light and dark mode" width="320"></a> <a href="https://github.com/alp-isik/chorelog"><img src="https://raw.githubusercontent.com/alp-isik/chorelog/main/docs/household.webp" alt="ChoreLog on a phone: the Points page with a podium and streaks in light mode, and the People page with everyone's role in dark mode" width="320"></a>
 
-A chore tracker for phones, for any household: a family, a couple or a shared flat. Members log the chores they do and earn points. Admins set up the chores.
+A chore tracker for a phone and a computer, for any household: a family, a couple or a shared flat. Members log the chores they do and earn points. Admins set up the chores.
 
 - **API:** Express, Sequelize and MySQL, with owner, admin and member roles, invite codes, JWT auth and rate limits.
 - **Front end:** React, React Router and Tailwind CSS, in light and dark mode.
