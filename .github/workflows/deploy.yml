@@ -1,5 +1,9 @@
-# Puts the folder `site` on GitHub Pages, at https://alp.isik.no.
-# It runs on every push to main that changes the site, and by hand: the Actions tab, "Run workflow".
+# Puts the folder `site` and the apps on GitHub Pages, at https://alp.isik.no: each app in a folder of its own, such as /meanwhile/.
+# The apps are built and checked in their own repos. This takes the last files that went online there: scripts/apps/assemble.js.
+# It runs on every push to main that changes the site, by hand (the Actions tab, "Run workflow"), and by the clock, for new files
+# of the apps. Right after a push of an app, start it by hand: it waits for the app.
+# GitHub often starts a run by the clock hours late or leaves it out, so it asks often. With nothing new such a run ends at once.
+# GitHub switches the clock off when a public repo has no activity for 60 days: the Actions tab switches it on again.
 # In Settings > Pages the source must be "GitHub Actions", and the custom domain is set there too.
 name: Deploy to GitHub Pages
 
@@ -8,35 +12,56 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'scripts/apps/**'
       - '.github/workflows/deploy.yml'
+  schedule:
+    - cron: '8,28,48 * * * *'
   workflow_dispatch:
 
 # Each job gets only the rights it needs.
 permissions:
   contents: read
 
-# Only one deploy at a time. A new one stops the one before.
+# Only one deploy at a time. A new one waits, or a run by the clock would stop one that waits for an app.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       pages: read
+    outputs:
+      is-new: ${{ steps.assemble.outputs.is-new }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/setup-node@v7
         with:
-          path: site
+          node-version: 24
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Wait for an app that is on its way online
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/apps/wait.js
+      - name: Put the site and the apps together
+        id: assemble
+        env:
+          LIVE: ${{ github.event_name == 'schedule' && steps.pages.outputs.base_url || '' }}
+        run: node scripts/apps/assemble.js "$RUNNER_TEMP/whole-site" --live="$LIVE"
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.assemble.outputs.is-new == 'true'
+        with:
+          path: ${{ runner.temp }}/whole-site
 
   # A separate job, so the upload is listed before the deploy looks for it.
   deploy:
     needs: upload
+    if: needs.upload.outputs.is-new == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

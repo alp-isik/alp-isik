@@ -1,16 +1,19 @@
-// Serves the folder `site` on this computer only: `npm run dev`. PORT picks another port.
+// Serves the folder `site` on this computer only: `npm run dev`. PORT picks another port, and a folder behind the command
+// (`npm run dev -- <folder>`) serves that one, such as the whole website of scripts/apps/assemble.js.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, sep } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SITE = fileURLToPath(new URL('../site', import.meta.url));
+const SITE = resolve(process.argv[2] ?? fileURLToPath(new URL('../site', import.meta.url)));
 const PORT = Number(process.env.PORT) || 5320;
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -49,8 +52,9 @@ createServer((request, response) => {
 
   const file = findFile(request.url);
   if (!file) {
-    response.writeHead(404, { 'Content-Type': TYPES['.txt'] });
-    response.end('Not found');
+    // As GitHub Pages does it: the page for a wrong address, at that address.
+    response.writeHead(404, { 'Content-Type': TYPES['.html'] });
+    createReadStream(join(SITE, '404.html')).pipe(response);
     return;
   }
 
