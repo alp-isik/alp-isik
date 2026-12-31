@@ -186,11 +186,97 @@ test.describe('the drive of the tram', () => {
   });
 });
 
+test.describe('the servings', () => {
+  const readFile = (detail) => detail.locator('.file-line code').allTextContents();
+  const readList = (detail) => detail.locator('.page-made li').allTextContents();
+  const STEP = '.page-made p:last-child';
+
+  // The answers are those of the app itself, for the same lines.
+  for (const [servings, list, step] of [
+    [2, ['100 g flour', '1 egg', '125 ml milk'], 'Whisk in 1 egg, 125 ml milk and the melted butter.'],
+    [3, ['150 g flour', '1 1/2 eggs', '190 ml milk'], 'Whisk in 1 1/2 eggs, 190 ml milk and the melted butter.'],
+    [8, ['400 g flour', '4 eggs', '500 ml milk'], 'Whisk in 4 eggs, 500 ml milk and the melted butter.'],
+    [12, ['600 g flour', '6 eggs', '750 ml milk'], 'Whisk in 6 eggs, 750 ml milk and the melted butter.'],
+  ]) {
+    test(`${servings} servings change the list and the step, and never the file`, async ({ page }) => {
+      const { detail, problems } = await openDetail(page, 'chef-sloth');
+      const file = await readFile(detail);
+      expect(file).toContain('- 2 egg(s)');
+      await detail.getByRole('slider', { name: 'Servings' }).fill(String(servings));
+      expect(await readList(detail)).toEqual(list);
+      await expect(detail.locator(STEP)).toHaveText(step);
+      expect(await readFile(detail)).toEqual(file);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  test('the arrow keys change the servings one by one, from 2 to 12', async ({ page }) => {
+    const { detail } = await openDetail(page, 'chef-sloth');
+    const slider = detail.getByRole('slider', { name: 'Servings' });
+    await expect(slider).toHaveAttribute('aria-valuetext', '4 servings');
+    await slider.press('ArrowRight');
+    await expect(slider).toHaveAttribute('aria-valuetext', '5 servings');
+    await expect(detail.getByRole('status')).toContainText('2 1/2 eggs in the list and in the step');
+    await slider.press('Home');
+    await expect(slider).toHaveAttribute('aria-valuetext', '2 servings');
+    await slider.press('End');
+    await expect(slider).toHaveAttribute('aria-valuetext', '12 servings');
+  });
+
+  test('without the curly brackets the build stops with the words of the app, until they are back', async ({
+    page,
+  }) => {
+    const { detail } = await openDetail(page, 'chef-sloth');
+    const slider = detail.getByRole('slider', { name: 'Servings' });
+    await slider.fill('6');
+    const file = await readFile(detail);
+    const button = detail.locator('.file button');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(detail.locator('.file-line.is-on')).toContainText('Whisk in 2 egg(s)');
+    await expect(detail.locator('.build-stops code')).toHaveText(
+      'recipes/american-pancakes.md:27 - "2 eggs" does not change with the servings. Write {2}, or write the number as a word when it must stay the same.',
+    );
+    await expect(slider).toBeHidden();
+    await expect(detail.getByRole('status')).toContainText('never goes online');
+
+    await expect(button).toHaveText('Put them back');
+    await page.keyboard.press('Enter');
+    await expect(detail.locator('.build-stops')).toBeHidden();
+    expect(await readFile(detail)).toEqual(file);
+    await expect(detail.locator(STEP)).toContainText('Whisk in 3 eggs');
+  });
+
+  for (const width of [320, 360, 390, 1366]) {
+    test(`nothing jumps on a screen of ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      const { detail } = await openDetail(page, 'chef-sloth');
+      await page.evaluate(() => document.fonts.ready);
+      const slider = detail.getByRole('slider', { name: 'Servings' });
+      const measure = () =>
+        detail.evaluate((element) => {
+          const { top } = element.getBoundingClientRect();
+          const parts = [element, ...element.querySelectorAll('.station, .button, .page-made > *, .story')];
+          return parts.map((part) => Math.round(part.getBoundingClientRect().top - top)).concat(element.offsetHeight);
+        });
+      const before = await measure();
+      for (let servings = 2; servings <= 12; servings += 1) {
+        await slider.fill(String(servings));
+        expect(await measure(), `${servings} servings`).toEqual(before);
+      }
+      const button = detail.locator('.file button');
+      expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await button.click();
+      expect(await measure(), 'the build stops').toEqual(before);
+    });
+  }
+});
+
 for (const width of [320, 390, 700, 1000]) {
   test(`no detail is wider than a screen of ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
-    await expect(page.locator('.detail')).toHaveCount(3);
+    await expect(page.locator('.detail')).toHaveCount(4);
     const wide = await page.locator('.detail').evaluateAll((details) =>
       details.flatMap((detail) => {
         const { left, right } = detail.getBoundingClientRect();
