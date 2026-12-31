@@ -3,22 +3,19 @@
 // The files of an app are the last ones that its own repo put online, so an app that fails its checks stays as it is.
 // An app that does not answer stops this script, and with it the deploy: the website online stays whole.
 // --live: when that website has the newest apps already, nothing is made. GITHUB_OUTPUT then gets is-new=false.
-// APPS_FROM: another place than GitHub Pages, for the tests.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { APPS, PACKED } from './list.js';
+import { APPS, FROM, PACKED } from './list.js';
 
 const SITE = fileURLToPath(new URL('../../site', import.meta.url));
-const FROM = process.env.APPS_FROM || 'https://alp-isik.github.io';
 // Which build of each app the website has. It lies next to the front page.
 const BUILDS = 'builds.json';
 
-// The time in the address: a copy that a server between here and there kept is too old.
 async function ask(address, method = 'GET') {
-  const answer = await fetch(`${address}?${Date.now()}`, { method, signal: AbortSignal.timeout(120_000) });
+  const answer = await fetch(address, { method, signal: AbortSignal.timeout(120_000) });
   if (!answer.ok) throw new Error(`${address} answers ${answer.status}`);
   return answer;
 }
