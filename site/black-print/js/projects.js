@@ -354,7 +354,7 @@ export function getDistanceAt(route, seconds) {
     screen: { width: 390, height: 742 },
     line: 'How lazy are you today? The sloth does not judge.',
     links: { live: 'https://alp.isik.no/chef-sloth/', code: 'https://github.com/alp-isik/chef-sloth' },
-    commit: '84f05a65961ff06667ea55efd0d27b708be52e82',
+    commit: 'f533d764a906df3bd077533201dc899643238d5a',
     layers: [
       {
         name: 'What you see',
