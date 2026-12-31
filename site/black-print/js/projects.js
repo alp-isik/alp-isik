@@ -363,7 +363,7 @@ export function getDistanceAt(route, seconds) {
       },
       {
         name: 'The logic',
-        text: 'Runs on your phone: what is lazy enough, what you can not eat, and the amounts for more people.',
+        text: 'Runs on your phone: what is lazy enough, what you cannot eat, and the amounts for more people.',
         tools: ['JavaScript'],
         draw: 'parts',
         parts: ['laziness', 'allergies', 'amounts', 'search', 'shopping list'],
