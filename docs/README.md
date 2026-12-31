@@ -51,8 +51,8 @@ Then open http://127.0.0.1:5320/.
 | `scripts/films/`    | Films the real apps                                                           |
 | `scripts/globe/`    | Makes the land of the globe from a map                                        |
 | `tests/`            | Goes through both looks in Chrome, and solves the cube                        |
-| `docs/`             | [Decisions](decisions.md) and [the words](words.md)                           |
-| `devlog/`           | [How the site grew](../devlog/README.md)                                      |
+| `docs/`             | [Decisions](decisions.md) and [the words](words.md)                 |
+| `devlog/`           | [How the site grew](../devlog/README.md)                                         |
 
 ## Check it
 
@@ -71,15 +71,15 @@ A push to `main` that changes `site/` puts it on GitHub Pages ([deploy.yml](../.
 
 ## Make the pictures again
 
-| Command                             | Makes                                                     | Needs                                                      |
-| ----------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
-| `python scripts/pictures/desk.py`   | The desk and the things on it                             | Python with Pillow and NumPy                               |
-| `python scripts/pictures/book.py`   | The covers, the pages and the edges of the book           | The same                                                   |
-| `npm run gold`                      | The gold print of the covers. Run `book.py` after it      | Chrome                                                     |
+| Command                             | Makes                                                     | Needs                                                   |
+| ----------------------------------- | --------------------------------------------------------- | ------------------------------------------------------- |
+| `python scripts/pictures/desk.py`   | The desk and the things on it                             | Python with Pillow and NumPy                            |
+| `python scripts/pictures/book.py`   | The covers, the pages and the edges of the book           | The same                                                |
+| `npm run gold`                      | The gold print of the covers. Run `book.py` after it      | Chrome                                                  |
 | `npm run film:meanwhile`            | The films of Meanwhile, and their first pictures          | ffmpeg, and a `.env` as in [.env.example](../.env.example) |
-| `npm run film:apps`                 | The films and pictures of ChoreLog and Pull the Lever     | The same                                                   |
-| `python scripts/globe/make-land.py` | The land of the globe, from an older map of this project  | Python with Pillow                                         |
-| `python scripts/pictures/prints.py` | The prints, from what the two film scripts left in `raw/` | Python with Pillow                                         |
+| `npm run film:apps`                 | The films and pictures of ChoreLog and Pull the Lever     | The same                                                |
+| `python scripts/globe/make-land.py` | The land of the globe, from an older map of this project  | Python with Pillow                                      |
+| `python scripts/pictures/prints.py` | The prints, from what the two film scripts left in `raw/` | Python with Pillow                                      |
 
 The film scripts need the app itself running on your computer. They never call a live service.
 
