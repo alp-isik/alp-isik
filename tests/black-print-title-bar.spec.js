@@ -67,6 +67,23 @@ test('a stop right where the bar comes does not keep it small', async ({ page })
   await expect(getBlock(page)).not.toHaveAttribute('data-small');
 });
 
+test('in a frame of another site the block is whole again at the top too', async ({ page, baseURL }) => {
+  await page.setContent(`<iframe src="${baseURL}" style="width: 1200px; height: 600px"></iframe>`);
+  const frame = await (await page.locator('iframe').elementHandle()).contentFrame();
+  const block = frame.locator('.title-block');
+  await expect(frame.locator('.project').first()).toBeVisible();
+  await frame.evaluate(() => scrollTo(0, 2000));
+  await expect(block).toHaveAttribute('data-small');
+  // As with a mouse wheel: the block comes back bit by bit, not in one jump.
+  const edge = await block.evaluate((element) => element.getBoundingClientRect().bottom + scrollY);
+  for (let place = edge + 30; place > 0; place -= 20) {
+    await frame.evaluate((top) => scrollTo(0, top), place);
+    await page.waitForTimeout(50);
+  }
+  await frame.evaluate(() => scrollTo(0, 0));
+  await expect(block).not.toHaveAttribute('data-small');
+});
+
 test('a press on the name goes to the top', async ({ page }) => {
   await openAt(page, SIZES[0][1], 2000);
   await getName(page).click();
