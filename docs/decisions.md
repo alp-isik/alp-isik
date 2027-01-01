@@ -5,6 +5,7 @@ What the site does on purpose, and why.
 ## Two looks
 
 - **The black print is the front page, the photo album is one click away.** The black print shows how the apps work inside, and that is what a developer looks for. The album shows the same projects as a story.
+- **The second tap of a double tap does nothing on what the first one put there** ([second-tap.js](../site/second-tap.js), for both looks). Why: a double click on "Photo album" pressed the lamp of the album too, and the album stayed in the other light on the next visit. Each tap on the same button counts.
 - **The way to the other look is easy to see from every page.** On the desk of the album lies a sheet of black print, with a drawing that comes apart and a button with its name. Its arrow stands before the name and points left, so it reads as the way back. A phone and a tablet have no room for it: there a strip of the same paper lies on the first page, over the postcard. On the black print the way back is a button next to the ways to reach me. Why: nobody found the small grey link that both looks had before.
 - **Old addresses still work.** The album stood at `/` first, so `/#lever` opens that page of the album. The black print stood at `/black-print/` for a short time, so that leads to the front page.
 - **Each look has its own files, and both show the same films and pictures.** A fact that stands in both must be the same: `tests/two-looks.spec.js` compares them.
@@ -85,6 +86,7 @@ What the site does on purpose, and why.
 - **It opens by itself once per visit**, on the pages with the photo. A click, a key or a scroll ends the opening. With reduced motion, or an address of a page, it does not play. It also waits for the pictures of the cover: on a very slow line the album is open at once.
 - **"Hi, I'm Alp." is a real page of the book**, not only a part of the opening. Back always goes one page back, and the book shuts only after its first page.
 - **Fast presses count from the page that you go to**, not from the one that still loads. Else four presses move one page.
+- **Fast taps turn pages, and never follow a link that comes under the finger on the way.** Why: four taps on the cover went through "Black print" on the third page, out of the album.
 - **The last words are a card on the back cover.** On a phone they are a page.
 - **Every page has a small number at its foot, and the number turns the page.** The corners of the paper lie flat.
 - **A click turns the page only on empty paper**, next to the page numbers and the arrow keys. A drag from the outer edge turns it too. A click on a picture, a caption, a label or a text stays on the page: it should not take the visitor away.

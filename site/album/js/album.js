@@ -6,6 +6,7 @@
 // leaf are the covers. A phone shows one page at a time instead, and there each page is a leaf.
 // leaf.js makes the leaf that moves, films.js runs the films, light.js changes day and night, and desk.js has the things
 // on the desk.
+import '../../second-tap.js';
 import { loadDesk, playSound } from './desk.js';
 import { stopFilm, wakeFilm } from './films.js';
 import { anglesOf, buildLeaf, copyOf, el, moveLeaf, pick, plan, player, rad, TURN } from './leaf.js';
@@ -422,6 +423,32 @@ function keepFocus() {
 // Everything that lies on the paper. On a desktop a click on it does not turn the page.
 const ON_PAPER = 'a, button, img, figure, address, h1, h2, h3, h4, p, .tags li, .kit li, .date, .card-note';
 
+// Fast taps on one spot turn a page each, also when a link of a page on the way comes under the finger.
+const FAST = { ms: 500, pixels: 24 };
+let lastTurn = null; // { way, at, x, y }: the last press that turned a page
+
+function turnByPress(way, { detail, clientX, clientY }) {
+  const isKeyboard = detail === 0;
+  lastTurn = isKeyboard ? null : { way, at: Date.now(), x: clientX, y: clientY };
+  visit(aim + way).then(() => isKeyboard && keepFocus());
+}
+
+function isNextTurn({ detail, target, clientX, clientY }) {
+  if (!lastTurn || detail === 0 || !target.closest('a, button:not([data-turn])')) return false;
+  const isNear = Math.hypot(clientX - lastTurn.x, clientY - lastTurn.y) < FAST.pixels;
+  return isNear && Date.now() - lastTurn.at < FAST.ms;
+}
+addEventListener(
+  'click',
+  (e) => {
+    if (!isNextTurn(e)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    turnByPress(lastTurn.way, e);
+  },
+  true,
+);
+
 document.addEventListener('click', (e) => {
   const isKeyboard = e.detail === 0;
   const link = e.target.closest('a[href^="#"]');
@@ -432,17 +459,17 @@ document.addEventListener('click', (e) => {
     return;
   }
   const turn = e.target.closest('[data-turn]');
-  if (turn) return void visit(aim + Number(turn.dataset.turn)).then(() => isKeyboard && keepFocus());
+  if (turn) return turnByPress(Number(turn.dataset.turn), e);
   if (!e.target.closest('.stage') || String(getSelection())) return;
   // On a phone a tap turns the page, also on a picture: there is hardly any empty paper. Most of the page goes on, its
   // left side goes back.
   if (onePage.matches) {
     const { left, width } = stage.getBoundingClientRect();
-    if (!isZoomed() && !e.target.closest('a, button, .tabs')) visit(aim + (e.clientX > left + width * 0.3 ? 1 : -1));
+    if (!isZoomed() && !e.target.closest('a, button, .tabs')) turnByPress(e.clientX > left + width * 0.3 ? 1 : -1, e);
     return;
   }
   // Empty paper turns the page on that side, as a finger would.
-  if (!e.target.closest(ON_PAPER)) visit(aim + (e.clientX > innerWidth / 2 ? 1 : -1));
+  if (!e.target.closest(ON_PAPER)) turnByPress(e.clientX > innerWidth / 2 ? 1 : -1, e);
 });
 
 // On a phone a page can be longer than the screen: Page Down and Page Up go through it before they turn.
