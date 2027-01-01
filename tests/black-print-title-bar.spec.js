@@ -259,6 +259,17 @@ for (const [size, viewport] of [
   });
 }
 
+test('a jump from the top brings the names right next to the name', async ({ page }) => {
+  // Which part of the bar hears of the jump first differs from load to load.
+  for (let load = 0; load < 12; load++) {
+    await openAt(page, WIDE[0][1], 0);
+    await getNames(page).last().click();
+    await expect(page.locator('[data-in-bar]')).toHaveCount(1);
+    const { right } = await readBox(getName(page));
+    expect((await readBox(getNames(page).first())).left - right).toBeLessThan(50);
+  }
+});
+
 test('a smaller window sends the names out of the bar, and a reload brings them back', async ({ page }) => {
   await openAt(page, WIDE[1][1], 0);
   await scrollToTop(page, 'project-chorelog');

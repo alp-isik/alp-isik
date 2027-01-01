@@ -34,6 +34,8 @@ function fitNames(how) {
   row.removeAttribute('data-in-bar');
   const { bottom, height } = row.getBoundingClientRect();
   if (bottom >= BAR || LOW.matches) return;
+  // After a jump the browser can tell about the row before it tells about the block, and the names measure the bar.
+  if (!block.dataset.small) fitBlock('comes');
   const start = name.getBoundingClientRect().right + AIR;
   row.style.setProperty('--held', `${height}px`);
   row.style.setProperty('--start', `${start}px`);
@@ -42,8 +44,7 @@ function fitNames(how) {
   if (end > contact.getBoundingClientRect().left) row.removeAttribute('data-in-bar');
 }
 
-// Without the root, a browser skips the margin when this page stands in a frame of another site. The block comes first:
-// the names measure the bar.
+// Without the root, a browser skips the margin when this page stands in a frame of another site.
 const watch = (element, edge, onCross) =>
   new IntersectionObserver(onCross, { root: document, rootMargin: `-${edge}px 0px 0px` }).observe(element);
 watch(block, LEFT, () => fitBlock('comes'));
