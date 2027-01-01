@@ -118,24 +118,29 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0 24px;
+  gap: 12px 24px;
   margin-top: calc(0.6 * var(--unit));
   border-top: 1px solid var(--frame);
-  padding-top: 8px;
-  color: var(--muted);
+  padding-top: 14px;
+  font-size: 1.125rem;
 }
 
-.for-developers .quiet {
-  gap: 8px;
-  color: var(--ink);
+/* "Fix the mistake" is the shorter one */
+.for-developers .button {
+  min-width: min(10rem, 100%);
 }
 
+/* What the build says at the left, and the file at the right. On a phone the file stands between the two texts. */
 .recipe-file {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px calc(2 * var(--unit));
+  grid-template-rows: auto 1fr;
+  gap: 12px calc(2 * var(--unit));
   padding: 16px 0;
+}
+
+.recipe-file > :nth-child(2) {
+  grid-area: 1 / 2 / span 2;
 }
 
 .recipe-file[hidden] {
@@ -195,21 +200,31 @@
 /* Both texts lie in one cell, so it has room for the longer one from the start */
 .build-says {
   display: grid;
-  margin-top: 16px;
 }
 
 .build-says > * {
   grid-area: 1 / 1;
 }
 
-.build-says [data-away] {
+.recipe-file [data-away] {
   visibility: hidden;
 }
 
-.build-says code {
+.build-report code {
   display: block;
-  margin-top: 8px;
+  margin-top: 4px;
   color: var(--muted);
+}
+
+.harm {
+  font-size: 1.25rem;
+}
+
+/* Two lines, so nothing under it moves with the number of people */
+@media (max-width: 1399px) {
+  .harm {
+    min-height: 3em;
+  }
 }
 
 @media (max-width: 999px) {
@@ -220,6 +235,15 @@
   .recipe-file {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
+  }
+  .harm {
+    font-size: 1.125rem;
+  }
+  .recipe-file {
+    grid-template-rows: none;
+  }
+  .recipe-file > :nth-child(2) {
+    grid-area: auto;
   }
   .people .detail-ruler {
     margin: 0 8px;

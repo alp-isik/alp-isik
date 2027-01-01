@@ -651,40 +651,54 @@ test.describe('the servings', () => {
     await expect(slider).toHaveAttribute('aria-valuetext', /^12 people/);
   });
 
-  test('the file is closed until its button opens it, and nothing above it moves', async ({ page }) => {
+  test('the file is closed until the first mistake, and its button does not move', async ({ page }) => {
     const { detail } = await openDetail(page, 'chef-sloth');
-    const button = detail.getByRole('button', { name: 'See the file' });
+    const button = detail.getByRole('button');
     const file = detail.locator('.recipe-file');
     await expect(file).toBeHidden();
-    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(button).toHaveText('Make a mistake');
     const before = await button.boundingBox();
-    await button.press('Enter');
-    await expect(file).toBeVisible();
-    await expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(await button.boundingBox()).toEqual(before);
-    await button.press('Enter');
-    await expect(file).toBeHidden();
+    for (const name of ['Fix the mistake', 'Make a mistake']) {
+      await button.press('Enter');
+      await expect(button).toHaveText(name);
+      await expect(file).toBeVisible();
+      expect(await button.boundingBox()).toEqual(before);
+    }
   });
+
+  // The number of eggs is the one of the app, and without the check the step would keep the 2 of the file.
+  for (const [people, harm] of [
+    [2, '2 eggs for 2 people, not 1.'],
+    [3, '2 eggs for 3 people, not 1 1/2.'],
+    [4, '2 eggs for 12 people, not 6.'], // for the 4 of the file, 2 is right
+    [12, '2 eggs for 12 people, not 6.'],
+  ]) {
+    test(`the mistake says what would have gone wrong for ${people} people`, async ({ page }) => {
+      const { detail } = await openDetail(page, 'chef-sloth');
+      await detail.getByRole('button', { name: 'Make a mistake' }).click();
+      await findSlider(detail).fill(String(people));
+      await expect(detail.locator('.harm')).toHaveText(`Without this check: ${harm}`);
+    });
+  }
 
   test('a mistake in the file is caught with the words of the app, and the amounts stay', async ({ page }) => {
     const { detail } = await openDetail(page, 'chef-sloth');
     await findSlider(detail).fill('6');
-    await detail.getByRole('button', { name: 'See the file' }).click();
     const file = await readFile(detail);
-    const button = detail.locator('.recipe-file button');
-    await expect(button).toHaveText('Make a mistake in the file');
+    const button = detail.getByRole('button');
+    await expect(button).toHaveText('Make a mistake');
     await button.focus();
     await page.keyboard.press('Enter');
     await expect(detail.locator('.file-line.is-on')).toContainText('Whisk in 2 egg(s)');
     await expect(detail.getByText('Nothing wrong went online')).toBeVisible();
-    await expect(detail.locator('.build-says code')).toHaveText(
+    await expect(detail.locator('.build-report code')).toHaveText(
       'recipes/american-pancakes.md:27 - "2 eggs" does not change with the servings. Write {2}, or write the number as a word when it must stay the same.',
     );
     await expect(detail.locator(STEP)).toContainText('Whisk in 3 eggs');
 
     await expect(button).toHaveText('Fix the mistake');
     await page.keyboard.press('Enter');
-    await expect(detail.locator('.build-says code')).toBeHidden();
+    await expect(detail.locator('.build-report code')).toBeHidden();
     expect(await readFile(detail)).toEqual(file);
   });
 
@@ -703,16 +717,16 @@ test.describe('the servings', () => {
           ];
           return parts.map((part) => Math.round(part.getBoundingClientRect().top - top)).concat(element.offsetHeight);
         });
-      await detail.getByRole('button', { name: 'See the file' }).click();
+      const button = detail.getByRole('button');
+      await button.click();
       const before = await measure();
       for (let people = 2; people <= 12; people += 1) {
         await slider.fill(String(people));
         expect(await measure(), `${people} people`).toEqual(before);
       }
-      const button = detail.locator('.recipe-file button');
       expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
       await button.click();
-      expect(await measure(), 'the build caught it').toEqual(before);
+      expect(await measure(), 'the mistake is fixed').toEqual(before);
     });
   }
 
