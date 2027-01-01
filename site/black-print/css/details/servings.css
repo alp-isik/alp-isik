@@ -1,5 +1,5 @@
-/* The file and the page that it becomes, next to each other. On a phone they stand below each other. The boxes, the line
-   between them and the line of words under them are those of the double log. */
+/* The file and the page that it becomes, next to each other. On a phone they stand below each other, with a
+   line between them and a line of words under them. */
 .detail-paper.servings {
   display: grid;
   grid-template-columns: minmax(0, 1fr) calc(4 * var(--unit)) minmax(0, 1fr);
@@ -16,8 +16,36 @@
     monospace;
 }
 
-.servings h5 {
+.station {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: #0e1114;
+}
+
+.station h5 {
   margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.link {
+  align-self: center;
+  height: 1px;
+  background: var(--line);
+}
+
+/* One line that says what happens, with its room from the start */
+.story {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 1.75rem;
+  margin-top: calc(0.8 * var(--unit));
+  background: var(--paper);
+  font-size: 1.125rem;
 }
 
 .file-name {
@@ -144,9 +172,18 @@
   .file .button {
     margin-top: 12px;
   }
-  .servings .story {
-    order: 0;
+  .station {
+    min-height: 0;
+  }
+  .link {
+    justify-self: center;
+    width: 1px;
+    height: 32px;
+  }
+  .story {
+    min-height: 5.25rem;
     margin-top: 12px;
+    font-size: 1.0625rem;
   }
 }
 

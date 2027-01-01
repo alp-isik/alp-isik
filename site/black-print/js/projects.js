@@ -185,10 +185,10 @@ async function findSentLog(currentUser, taskId, requestId) {
     ],
     detail: {
       kind: 'double-log',
-      title: 'A chore is never logged twice',
-      text: 'Lose the signal, then log a chore. It is saved, but the phone never hears it. Press “Try again”: the phone sends the same id, and the chore counts once.',
+      title: 'Sent twice, counted once',
+      text: 'The signal drops, so your phone sends the chore again. You still get the points only once.',
+      note: 'Both tries carry the same random id, so the server finds the chore that it already has. Tested with more than 700 tests of the server, on a real database.',
     },
-    proof: { label: 'Tested', text: 'with more than 700 tests of the server, on a real database' },
     action: {
       name: 'Log a chore',
       steps: [
