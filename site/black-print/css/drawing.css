@@ -88,8 +88,7 @@
   height: 0;
 }
 
-.layer-text > *,
-.pane video {
+.layer-text > * {
   transition: opacity 150ms ease-out;
 }
 
@@ -406,7 +405,7 @@
 /* A browser drops a rule with a name that it does not know, so each one has its own */
 .scale input::-webkit-slider-thumb {
   width: var(--handle);
-  height: 24px;
+  height: var(--handle-height, 24px);
   border: 1px solid var(--ink);
   background: linear-gradient(var(--paper), var(--paper)) center / 1px 10px no-repeat var(--ink);
   appearance: none;
@@ -416,7 +415,7 @@
 .scale input::-moz-range-thumb {
   box-sizing: border-box;
   width: var(--handle);
-  height: 24px;
+  height: var(--handle-height, 24px);
   border: 1px solid var(--ink);
   border-radius: 0;
   background: linear-gradient(var(--paper), var(--paper)) center / 1px 10px no-repeat var(--ink);
@@ -529,7 +528,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .drawing,
-  .drawing :is(li, .part, .layer-text, .layer-text > *, .later, video) {
+  .drawing :is(li, .part, .layer-text, .layer-text > *, .later) {
     transition: none !important; /* over each rule for a drawing that moves */
   }
 }

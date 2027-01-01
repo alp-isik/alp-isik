@@ -47,8 +47,10 @@ What the site does on purpose, and why.
   - The paintings are straight, so each car leans along the rail on its own, and the tram bends at its bellows. As one stiff picture, the wheels in the middle stood next to the rail in the curve.
   - The drawing goes along with the tram on a wide screen too, evenly, so a tram that is dragged stays under the hand: with the whole drive in view at once, the tram was too small.
 - **The land is one bit for each dot** (3 KB), from the world map of Postcard Earth, an older app of mine, whose coasts are from Natural Earth (public domain): `scripts/globe/make-land.py`.
-- **Only the answer can get lost, not the log on its way there.** A log that never arrives is the easy case: nothing was saved.
-- **The recipe of the servings is a real one, with its real line numbers.** The mistake is the one a cook makes: the curly brackets are gone, so a number in a step would stay the same. Then there is no page, and no servings to change, as in the app.
+- **The chore that is sent twice is a little story with one button**, and ends with two large numbers: Sent 2, Counted 1. Why: with a table, the ids and a switch for the signal, a visitor did not get it. The id stands in the line under it, for who writes code.
+- **In that story the answer gets lost, not the chore on its way there.** A chore that never arrives is the easy case: nothing was saved.
+- **The recipe starts with how many people eat, not with its file.** The slider is the first thing to touch, and the amounts are the largest thing in the drawing. A sign stands for a fixed amount: 100 g flour, one egg, 125 ml milk. So each row grows by one sign for 2 more people, and half a sign is really half. The words for an amount are those of the app, also "1 1/2 eggs" for 3. Why: with the file next to the page, people skipped the code and saw only small numbers change.
+- **The recipe file is closed, and its mistake is the one a cook makes.** The recipe is a real one, with its real line numbers. Without the curly brackets a number in a step would stay the same, so the build stops. The amounts above stay as they are: what is online is the last good build.
 - **A detail out of view draws nothing.**
 - **The films of Meanwhile show only its globe, both at the same moment:** day in America, night in Europe. The pictures of the cameras belong to their owners, so none is in a film. The app runs with its saved answers, so a new film looks the same.
 

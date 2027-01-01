@@ -1,188 +1,143 @@
-// The detail of ChoreLog: one log on its way from the phone to the table, and an answer that can get lost on the way back.
-// The rules are those of the app: the phone keeps the random id until an answer comes (frontend/src/chores/notLogged.js),
-// and the server looks for the id before it saves (findSentLog in backend/services/completion.js).
+// The detail of ChoreLog, a story in two presses: a chore goes to the server, its answer gets lost, and the phone sends it
+// again. The server has it already, so it counts once.
+// The rules are those of the app: both tries carry the same random id (frontend/src/chores/sendLog.js), and the server looks
+// for that id before it saves (findSentLog in backend/services/completion.js).
 import { make } from '../make.js';
 import { prefersCalm, wait } from '../motion.js';
 
-const REQUEST_MS = 900;
-const ANSWER_MS = 1600;
-const STEP_MS = 750;
-// The table shows the last rows, and has room for them from the start.
-const ROOM = 4;
-const LOSE = 'Lose the signal';
-const [USER_ID, TASK_ID] = [2, 7];
+const FLY_MS = 900;
+const LOOK_MS = 700; // to read what is new before the next thing moves
+const FALL_MS = 800;
+const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
 
-const shorten = (requestId) => `${requestId.slice(0, 8)}…`;
+const makeCard = () =>
+  make('div', { class: 'chore-card' }, make('b', {}, 'Take out the trash'), make('span', {}, '3 pts'));
 
-// 32 random letters and digits, as in frontend/src/api/postOnce.js.
-function newRequestId() {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+function makeCount(name) {
+  const number = make('b', {}, '0');
+  return { element: make('p', { class: 'tally' }, make('span', {}, name), number), number };
 }
 
-function makeWire(name, title) {
-  const packet = make('span', { class: 'packet' });
-  const track = make('div', { class: 'track' }, packet);
-  return {
-    element: make('div', { class: `wire ${name}` }, make('span', { class: 'wire-name' }, title), track),
-    packet,
-  };
-}
-
-// Moves the packet along its wire. at: from 0 at its start to 1 at its end.
-async function send(packet, from, to, ms) {
-  packet.dataset.shown = '';
-  packet.style.setProperty('--at', to);
-  if (prefersCalm()) return wait(ms / 2);
-  await packet.animate({ '--at': [from, to] }, { duration: ms, easing: 'linear' }).finished;
-}
-
-const hide = (packet) => delete packet.dataset.shown;
+// The same words twice, each time one half of them: whole until they come apart.
+const makeAnswer = (words) =>
+  make('div', { class: 'answer' }, ...['left', 'right'].map((side) => make('span', { class: side }, words)));
 
 export function makeDoubleLog() {
-  const rows = []; // the table: { id, requestId }
-  let waiting = null; // the id of a log that got no answer yet
-  let tries = 0; // how often a log arrived at the server
-  let isBusy = false;
-  let isCut = false;
+  let step = 'start'; // start, busy, lost or done
 
-  const log = make('button', { class: 'button main', type: 'button' }, 'Log a chore');
-  const told = make('p', { class: 'told' }, '3 pts');
-  const kept = make('p', { class: 'kept' });
-  const cut = make('button', { class: 'button cut', type: 'button' }, LOSE);
-  const request = makeWire('request', 'log + id');
-  const answer = makeWire('answer', 'answer');
-  const look = make('li', {}, 'Is this id in the table?');
-  const save = make('li', {}, 'No: save it');
-  const find = make('li', {}, 'Yes: use the saved one');
-  const body = make('tbody', {});
-  const count = make('p', { class: 'count-rows' });
-  const status = make('p', { class: 'story', role: 'status' }, 'Nothing is sent yet.');
-
-  function light(part) {
-    for (const one of [look, save, find]) one.classList.toggle('is-on', one === part);
-  }
-
-  function getLabel() {
-    if (isBusy) return 'Sending…';
-    return waiting ? 'Try again' : 'Log a chore';
-  }
-
-  function showPhone(text) {
-    told.textContent = text;
-    kept.replaceChildren(...(waiting ? ['keeps the id ', make('code', {}, shorten(waiting))] : []));
-    log.textContent = getLabel();
-    log.setAttribute('aria-disabled', isBusy);
-  }
-
-  function showTable(lit) {
-    const shown = rows.slice(-ROOM);
-    const cells = Array.from({ length: ROOM }, (_, index) => {
-      const row = shown[index];
-      const values = row ? [row.id, USER_ID, TASK_ID, shorten(row.requestId)] : ['', '', '', ''];
-      return make(
-        'tr',
-        { class: row && row === lit && 'is-on' },
-        ...values.map((value) => make('td', {}, String(value))),
-      );
-    });
-    body.replaceChildren(...cells);
-    const makeCount = (name, number) => make('span', {}, `${name} `, make('b', {}, String(number)));
-    count.replaceChildren(makeCount('Tries', tries), ' ', makeCount('Chores saved', rows.length));
-  }
-
-  // What the server does with a log: it saves an id only once, and answers with the log in both cases.
-  async function receive(requestId) {
-    tries += 1;
-    showTable();
-    light(look);
-    await wait(STEP_MS);
-    const sentLog = rows.find((row) => row.requestId === requestId);
-    if (sentLog) {
-      light(find);
-      showTable(sentLog);
-      status.textContent = 'This id is in the table already. So there is no new row, and the first log goes back.';
-    } else {
-      const row = { id: rows.length + 1, requestId };
-      rows.push(row);
-      light(save);
-      showTable(row);
-      status.textContent = 'The id is new, so the server saves one row, and answers.';
-    }
-    await wait(STEP_MS);
-  }
-
-  // Gives false when the answer got lost: the wire was cut when it came to the middle.
-  async function sendAnswer() {
-    answer.packet.textContent = 'saved';
-    await send(answer.packet, 0, 0.5, ANSWER_MS / 2);
-    if (!isCut) await send(answer.packet, 0.5, 1, ANSWER_MS / 2);
-    const hasArrived = !isCut || answer.packet.style.getPropertyValue('--at') === '1';
-    hide(answer.packet);
-    return hasArrived;
-  }
-
-  async function sendLog() {
-    if (isBusy) return;
-    isBusy = true;
-    const isRetry = waiting !== null;
-    waiting ??= newRequestId();
-    showPhone(isRetry ? 'Sending it again' : 'On its way');
-    status.textContent = isRetry
-      ? 'The app sends the same log again, with the same id.'
-      : 'The app gives this log a random id, and sends it.';
-    request.packet.textContent = shorten(waiting);
-    await send(request.packet, 0, 1, REQUEST_MS);
-    hide(request.packet);
-    await receive(waiting);
-    const hasArrived = await sendAnswer();
-    light(null);
-    showTable();
-    isBusy = false;
-    if (hasArrived) waiting = null;
-    showPhone(hasArrived ? '+3 pts' : 'Not logged: no connection.');
-    status.textContent = hasArrived
-      ? 'The answer is here. This log counts once.'
-      : 'The answer got lost. The chore is saved, but the phone does not know it. Try again.';
-  }
-
-  log.addEventListener('click', sendLog);
-  cut.addEventListener('click', () => {
-    isCut = !isCut;
-    cut.textContent = isCut ? 'Fix the signal' : LOSE;
-    answer.element.toggleAttribute('data-cut', isCut);
-  });
-
-  showPhone('3 pts');
-  showTable();
-
-  const head = make(
-    'tr',
-    {},
-    ...['id', 'userId', 'taskId', 'requestId'].map((name) => make('th', { scope: 'col' }, name)),
+  const button = make('button', { class: 'button main', type: 'button' }, 'Log a chore');
+  const phoneCard = makeCard();
+  const phoneSays = make('p', { class: 'says' });
+  const phone = make(
+    'div',
+    { class: 'device phone' },
+    make('h5', {}, 'Your phone'),
+    make('div', { class: 'slot' }, phoneCard),
+    phoneSays,
+    button,
   );
-  return {
-    parts: [
-      make(
-        'div',
-        { class: 'station phone' },
-        make('h5', {}, 'The phone'),
-        make('p', { class: 'chore' }, 'Take out the trash'),
-        told,
-        kept,
-        log,
-      ),
-      make('div', { class: 'wires' }, request.element, answer.element, cut),
-      make('div', { class: 'station server' }, make('h5', {}, 'The server'), make('ul', {}, look, save, find)),
-      make('div', { class: 'link', 'aria-hidden': 'true' }),
-      make(
-        'div',
-        { class: 'station' },
-        make('h5', {}, 'The table'),
-        make('table', {}, make('thead', {}, head), body),
-        count,
-      ),
-      status,
-    ],
-  };
+  const signal = make('p', { class: 'signal' });
+  const wire = make('div', { class: 'wire' }, make('i', {}), make('i', {}), signal);
+  const slot = make('div', { class: 'slot' });
+  const serverSays = make('p', { class: 'says' });
+  const server = make('div', { class: 'device server' }, make('h5', {}, 'The server'), slot, serverSays);
+  const sent = makeCount('Sent');
+  const counted = makeCount('Counted');
+  const status = make('p', { class: 'for-reader', role: 'status' });
+
+  function setStep(next, label) {
+    step = next;
+    button.textContent = label;
+    button.setAttribute('aria-disabled', step === 'busy');
+    button.classList.toggle('main', step !== 'done');
+  }
+
+  function setSignal(state, words) {
+    wire.dataset.signal = state;
+    signal.textContent = words;
+  }
+
+  function startAgain() {
+    slot.replaceChildren();
+    for (const one of [sent, counted]) one.number.textContent = '0';
+    for (const one of [phoneSays, serverSays, status]) one.textContent = '';
+    setSignal('weak', 'Weak signal');
+  }
+
+  // A copy of the card flies from the phone into the place on the server. A card that is there already lies under it.
+  async function sendCard() {
+    sent.number.textContent = Number(sent.number.textContent) + 1;
+    const card = makeCard();
+    const [from, to] = [phoneCard, slot].map((one) => one.getBoundingClientRect());
+    if (prefersCalm()) {
+      await wait(LOOK_MS);
+      slot.replaceChildren(card);
+      return;
+    }
+    slot.append(card);
+    const start = `translate(${from.x - to.x}px, ${from.y - to.y}px)`;
+    await card.animate({ transform: [start, 'none'] }, { duration: FLY_MS, easing: EASE }).finished;
+    slot.replaceChildren(card);
+  }
+
+  // The answer goes along the wire, from 0 at the server to 1 at the phone.
+  async function sendAnswer(words, end) {
+    const answer = makeAnswer(words);
+    wire.append(answer);
+    if (prefersCalm()) {
+      answer.style.setProperty('--at', 0.5);
+      await wait(FLY_MS);
+    } else {
+      answer.style.setProperty('--at', end);
+      await answer.animate({ '--at': [0, end] }, { duration: FLY_MS * Math.max(end, 0.75), easing: EASE }).finished;
+    }
+    return answer;
+  }
+
+  async function sendFirst() {
+    setStep('busy', 'Sending…');
+    status.textContent = 'Your phone sends the chore.';
+    await sendCard();
+    counted.number.textContent = '1';
+    serverSays.textContent = 'Saved';
+    status.textContent = 'The server saves it, and answers.';
+    await wait(LOOK_MS);
+
+    const answer = await sendAnswer('Saved', 0.5);
+    setSignal('lost', 'Signal lost');
+    answer.classList.add('is-lost');
+    await wait(FALL_MS);
+    answer.remove();
+    phoneSays.textContent = 'Not logged: no connection.';
+    status.textContent = 'The answer gets lost. The phone says: Not logged, no connection.';
+    setStep('lost', 'Try again');
+  }
+
+  async function sendSecond() {
+    setStep('busy', 'Sending…');
+    phoneSays.textContent = '';
+    serverSays.textContent = '';
+    setSignal('back', 'Signal is back');
+    status.textContent = 'Your phone sends the same chore again.';
+    await sendCard();
+    serverSays.textContent = 'Already have it';
+    status.textContent = 'The server already has it, and saves nothing new.';
+    await wait(LOOK_MS);
+
+    const answer = await sendAnswer('Already have it', 1);
+    answer.remove();
+    phoneSays.textContent = '+3 pts';
+    status.textContent = 'The answer arrives: 3 points. Sent 2, counted 1.';
+    setStep('done', 'Play again');
+  }
+
+  button.addEventListener('click', () => {
+    if (step === 'busy') return;
+    if (step === 'lost') return sendSecond();
+    startAgain();
+    sendFirst();
+  });
+  startAgain();
+
+  return { parts: [sent.element, phone, wire, server, counted.element, status] };
 }

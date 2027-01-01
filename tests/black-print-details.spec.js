@@ -174,56 +174,100 @@ test.describe('the globe', () => {
 });
 
 test.describe('the double log', () => {
-  const readCounts = async (detail) => (await detail.locator('.count-rows b').allTextContents()).map(Number);
-  const readIds = (detail) => detail.locator('tbody td:last-child').filter({ hasText: /./ }).allTextContents();
+  const press = (detail, name) => detail.getByRole('button', { name, exact: true }).click();
+  const isReady = (detail, name) => expect(detail.getByRole('button', { name, exact: true })).toBeVisible();
 
-  test('a log with a lost answer is sent again with the same id, and stays one row', async ({ page }) => {
+  async function expectStory(detail, { sent, counted, cards }) {
+    await expect(detail.locator('.tally')).toHaveText([`Sent${sent}`, `Counted${counted}`]);
+    await expect(detail.locator('.server .chore-card')).toHaveCount(cards);
+  }
+
+  async function playToTheEnd(detail, first) {
+    await press(detail, first);
+    await isReady(detail, 'Try again');
+    await expectStory(detail, { sent: 1, counted: 1, cards: 1 });
+    await expect(detail.locator('.phone .says')).toHaveText('Not logged: no connection.');
+    await expect(detail.getByRole('status')).toContainText('The answer gets lost');
+
+    await press(detail, 'Try again');
+    await isReady(detail, 'Play again');
+    await expectStory(detail, { sent: 2, counted: 1, cards: 1 });
+    await expect(detail.locator('.server .says')).toHaveText('Already have it');
+    await expect(detail.locator('.phone .says')).toHaveText('+3 pts');
+    await expect(detail.getByRole('status')).toContainText('Sent 2, counted 1');
+  }
+
+  test('one press and one more: the chore is sent twice and counted once', async ({ page }) => {
     const { detail, problems } = await openDetail(page, 'chorelog');
     const { height } = await detail.boundingBox();
-    await detail.getByRole('button', { name: 'Lose the signal' }).click();
-    await detail.getByRole('button', { name: 'Log a chore' }).click();
-    await expect(detail.getByRole('button', { name: 'Try again' })).toBeVisible();
-    await expect(detail.getByRole('status')).toContainText('The answer got lost');
-    await expect(detail).toContainText('Not logged: no connection.');
-    const kept = await detail.locator('.kept code').textContent();
-    expect(await readCounts(detail)).toEqual([1, 1]);
-    expect(await readIds(detail)).toEqual([kept]);
-
-    await detail.getByRole('button', { name: 'Fix the signal' }).click();
-    await detail.getByRole('button', { name: 'Try again' }).click();
-    await expect(detail).toContainText('+3 pts');
-    expect(await readCounts(detail)).toEqual([2, 1]);
-    expect(await readIds(detail)).toEqual([kept]);
+    await expect(detail.getByRole('button')).toHaveCount(1);
+    await expectStory(detail, { sent: 0, counted: 0, cards: 0 });
+    await playToTheEnd(detail, 'Log a chore');
     // Nothing jumps.
     expect((await detail.boundingBox()).height).toBe(height);
     expect(problems).toEqual([]);
   });
 
-  test('a new log gets a new id and a new row', async ({ page }) => {
+  test('playing again starts from zero, and with less motion nothing flies', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    const { detail } = await openDetail(page, 'chorelog');
-    for (const rows of [1, 2]) {
-      await detail.getByRole('button', { name: 'Log a chore' }).click();
-      await expect(detail.getByRole('status')).toContainText('The answer is here');
-      expect(await readCounts(detail)).toEqual([rows, rows]);
-    }
-    const [first, second] = await readIds(detail);
-    expect(first).not.toBe(second);
+    const { detail, problems } = await openDetail(page, 'chorelog');
+    await page.evaluate(() => {
+      window.moves = 0;
+      const { animate } = Element.prototype;
+      Element.prototype.animate = function count(...settings) {
+        window.moves += 1;
+        return animate.apply(this, settings);
+      };
+    });
+    await playToTheEnd(detail, 'Log a chore');
+    await playToTheEnd(detail, 'Play again');
+    expect(await page.evaluate(() => window.moves)).toBe(0);
+    expect(problems).toEqual([]);
   });
 
-  for (const width of [320, 360, 390, 430]) {
-    test(`the answer passes next to the button on a screen of ${width} px, not over it`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 844 });
+  test('two fast presses send one chore', async ({ page }) => {
+    const { detail } = await openDetail(page, 'chorelog');
+    await detail.getByRole('button').dblclick();
+    await isReady(detail, 'Try again');
+    await expectStory(detail, { sent: 1, counted: 1, cards: 1 });
+    await detail.getByRole('button').dblclick();
+    await isReady(detail, 'Play again');
+    await expectStory(detail, { sent: 2, counted: 1, cards: 1 });
+  });
+
+  for (const [width, height] of [
+    [390, 844],
+    [360, 740],
+    [320, 640],
+  ]) {
+    test(`the whole story is in one view on a phone of ${width} x ${height}, and nothing in it moves`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const { detail } = await openDetail(page, 'chorelog');
-      await detail.getByRole('button', { name: 'Log a chore' }).click();
-      const answer = detail.locator('.answer .packet');
+      await page.evaluate(() => document.fonts.ready);
+      const measure = () =>
+        detail.evaluate((element) => {
+          const { top } = element.getBoundingClientRect();
+          const parts = element.querySelectorAll('.device, .slot, .count, .count b, .button, .detail-note');
+          return [...parts].map((part) => Math.round(part.getBoundingClientRect().top - top));
+        });
+      const before = await measure();
+      const bar = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
+      expect((await detail.locator('.detail-paper').boundingBox()).height).toBeLessThan(height - bar);
+
+      await press(detail, 'Log a chore');
+      await isReady(detail, 'Try again');
+      expect(await measure()).toEqual(before);
+      await press(detail, 'Try again');
+      // The longest answer passes next to the words of the signal, not over them.
+      const answer = detail.locator('.answer');
       await expect(answer).toBeVisible();
-      const [label, button, sheet] = await Promise.all(
-        [answer, detail.locator('.cut'), detail.locator('.detail-paper')].map((one) => one.boundingBox()),
-      );
-      expect(label.x + label.width).toBeLessThan(button.x);
-      expect(button.x + button.width).toBeLessThan(sheet.x + sheet.width);
+      const [label, words] = await Promise.all([answer, detail.locator('.signal')].map((one) => one.boundingBox()));
+      expect(label.x + label.width).toBeLessThan(words.x);
+      await isReady(detail, 'Play again');
+      expect(await measure()).toEqual(before);
     });
   }
 });
@@ -420,87 +464,129 @@ test.describe('the drive of the tram', () => {
 });
 
 test.describe('the servings', () => {
+  const findSlider = (detail) => detail.getByRole('slider', { name: 'How many people eat' });
   const readFile = (detail) => detail.locator('.file-line code').allTextContents();
-  const readList = (detail) => detail.locator('.page-made li').allTextContents();
-  const STEP = '.page-made p:last-child';
+  const readList = (detail) => detail.locator('.amounts p').allTextContents();
+  // For each amount: how many whole signs, and how many half ones.
+  const readSigns = (detail) =>
+    detail
+      .locator('.signs')
+      .evaluateAll((rows) =>
+        rows.map((row) => ['whole', 'half'].map((full) => row.querySelectorAll(`[data-full="${full}"]`).length)),
+      );
+  const STEP = '.recipe-step p:last-child';
 
   // The answers are those of the app itself, for the same lines.
-  for (const [servings, list, step] of [
-    [2, ['100 g flour', '1 egg', '125 ml milk'], 'Whisk in 1 egg, 125 ml milk and the melted butter.'],
-    [3, ['150 g flour', '1 1/2 eggs', '190 ml milk'], 'Whisk in 1 1/2 eggs, 190 ml milk and the melted butter.'],
-    [8, ['400 g flour', '4 eggs', '500 ml milk'], 'Whisk in 4 eggs, 500 ml milk and the melted butter.'],
-    [12, ['600 g flour', '6 eggs', '750 ml milk'], 'Whisk in 6 eggs, 750 ml milk and the melted butter.'],
+  for (const [people, list, step, signs] of [
+    [2, ['100 g flour', '1 egg', '125 ml milk'], 'Whisk in 1 egg, 125 ml milk and the melted butter.', [1, 0]],
+    [
+      3,
+      ['150 g flour', '1 1/2 eggs', '190 ml milk'],
+      'Whisk in 1 1/2 eggs, 190 ml milk and the melted butter.',
+      [1, 1],
+    ],
+    [8, ['400 g flour', '4 eggs', '500 ml milk'], 'Whisk in 4 eggs, 500 ml milk and the melted butter.', [4, 0]],
+    [12, ['600 g flour', '6 eggs', '750 ml milk'], 'Whisk in 6 eggs, 750 ml milk and the melted butter.', [6, 0]],
   ]) {
-    test(`${servings} servings change the list and the step, and never the file`, async ({ page }) => {
+    test(`${people} people change the list, its signs and the step, and never the file`, async ({ page }) => {
       const { detail, problems } = await openDetail(page, 'chef-sloth');
       const file = await readFile(detail);
       expect(file).toContain('- 2 egg(s)');
-      await detail.getByRole('slider', { name: 'Servings' }).fill(String(servings));
+      await findSlider(detail).fill(String(people));
+      await expect(detail.locator('.people p')).toHaveText(`American pancakes for ${people} people`);
       expect(await readList(detail)).toEqual(list);
+      expect(await readSigns(detail)).toEqual([signs, signs, signs]);
       await expect(detail.locator(STEP)).toHaveText(step);
       expect(await readFile(detail)).toEqual(file);
       expect(problems).toEqual([]);
     });
   }
 
-  test('the arrow keys change the servings one by one, from 2 to 12', async ({ page }) => {
+  test('the arrow keys change the people one by one, from 2 to 12, and say the amounts', async ({ page }) => {
     const { detail } = await openDetail(page, 'chef-sloth');
-    const slider = detail.getByRole('slider', { name: 'Servings' });
-    await expect(slider).toHaveAttribute('aria-valuetext', '4 servings');
+    const slider = findSlider(detail);
+    await expect(slider).toHaveAttribute('aria-valuetext', '4 people: 200 g flour, 2 eggs, 250 ml milk');
     await slider.press('ArrowRight');
-    await expect(slider).toHaveAttribute('aria-valuetext', '5 servings');
-    await expect(detail.getByRole('status')).toContainText('2 1/2 eggs in the list and in the step');
+    await expect(slider).toHaveAttribute('aria-valuetext', /^5 people: 250 g flour, 2 1\/2 eggs/);
     await slider.press('Home');
-    await expect(slider).toHaveAttribute('aria-valuetext', '2 servings');
+    await expect(slider).toHaveAttribute('aria-valuetext', /^2 people/);
     await slider.press('End');
-    await expect(slider).toHaveAttribute('aria-valuetext', '12 servings');
+    await expect(slider).toHaveAttribute('aria-valuetext', /^12 people/);
   });
 
-  test('without the curly brackets the build stops with the words of the app, until they are back', async ({
-    page,
-  }) => {
+  test('the file is closed until its button opens it, and nothing above it moves', async ({ page }) => {
     const { detail } = await openDetail(page, 'chef-sloth');
-    const slider = detail.getByRole('slider', { name: 'Servings' });
-    await slider.fill('6');
+    const button = detail.getByRole('button', { name: 'See the file' });
+    const file = detail.locator('.recipe-file');
+    await expect(file).toBeHidden();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    const before = await button.boundingBox();
+    await button.press('Enter');
+    await expect(file).toBeVisible();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(await button.boundingBox()).toEqual(before);
+    await button.press('Enter');
+    await expect(file).toBeHidden();
+  });
+
+  test('a mistake in the file is caught with the words of the app, and the amounts stay', async ({ page }) => {
+    const { detail } = await openDetail(page, 'chef-sloth');
+    await findSlider(detail).fill('6');
+    await detail.getByRole('button', { name: 'See the file' }).click();
     const file = await readFile(detail);
-    const button = detail.locator('.file button');
+    const button = detail.locator('.recipe-file button');
+    await expect(button).toHaveText('Make a mistake in the file');
     await button.focus();
     await page.keyboard.press('Enter');
     await expect(detail.locator('.file-line.is-on')).toContainText('Whisk in 2 egg(s)');
-    await expect(detail.locator('.build-stops code')).toHaveText(
+    await expect(detail.getByText('Nothing wrong went online')).toBeVisible();
+    await expect(detail.locator('.build-says code')).toHaveText(
       'recipes/american-pancakes.md:27 - "2 eggs" does not change with the servings. Write {2}, or write the number as a word when it must stay the same.',
     );
-    await expect(slider).toBeHidden();
-    await expect(detail.getByRole('status')).toContainText('never goes online');
-
-    await expect(button).toHaveText('Put them back');
-    await page.keyboard.press('Enter');
-    await expect(detail.locator('.build-stops')).toBeHidden();
-    expect(await readFile(detail)).toEqual(file);
     await expect(detail.locator(STEP)).toContainText('Whisk in 3 eggs');
+
+    await expect(button).toHaveText('Fix the mistake');
+    await page.keyboard.press('Enter');
+    await expect(detail.locator('.build-says code')).toBeHidden();
+    expect(await readFile(detail)).toEqual(file);
   });
 
-  for (const width of [320, 360, 390, 1366]) {
+  for (const width of [320, 360, 390, 1000, 1366]) {
     test(`nothing jumps on a screen of ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       const { detail } = await openDetail(page, 'chef-sloth');
       await page.evaluate(() => document.fonts.ready);
-      const slider = detail.getByRole('slider', { name: 'Servings' });
+      const slider = findSlider(detail);
       const measure = () =>
         detail.evaluate((element) => {
           const { top } = element.getBoundingClientRect();
-          const parts = [element, ...element.querySelectorAll('.station, .button, .page-made > *, .story')];
+          const parts = [
+            element,
+            ...element.querySelectorAll('.detail-paper > *, .amounts p, .signs, .button, .quiet'),
+          ];
           return parts.map((part) => Math.round(part.getBoundingClientRect().top - top)).concat(element.offsetHeight);
         });
+      await detail.getByRole('button', { name: 'See the file' }).click();
       const before = await measure();
-      for (let servings = 2; servings <= 12; servings += 1) {
-        await slider.fill(String(servings));
-        expect(await measure(), `${servings} servings`).toEqual(before);
+      for (let people = 2; people <= 12; people += 1) {
+        await slider.fill(String(people));
+        expect(await measure(), `${people} people`).toEqual(before);
       }
-      const button = detail.locator('.file button');
+      const button = detail.locator('.recipe-file button');
       expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
       await button.click();
-      expect(await measure(), 'the build stops').toEqual(before);
+      expect(await measure(), 'the build caught it').toEqual(before);
+    });
+  }
+
+  for (const width of [360, 390]) {
+    test(`the people, the slider and all amounts are in one view on a phone of ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      const { detail } = await openDetail(page, 'chef-sloth');
+      const people = await detail.locator('.people').boundingBox();
+      const amounts = await detail.locator('.amounts').boundingBox();
+      // The bar with the name takes its part of the screen, and so does the browser.
+      expect(amounts.y + amounts.height - people.y).toBeLessThan(600);
     });
   }
 });
