@@ -1,10 +1,12 @@
 // The detail of Pull the Lever: the whole drive of the tram, worked out before it starts. The lever picks the track, and
-// the ruler goes through the drive. The rules and the numbers are those of the game: the tracks (scene/geometry.js), the
-// speed (scene/motion/timing.js) and the wheels on the rails (scene/tram/tramPose.js). All lengths are in its pixels.
+// the ruler goes through the drive. The rules and the numbers are those of the game: where the tracks lie
+// (scene/geometry.js), the speed (scene/motion/timing.js) and the wheels on the rails (scene/tram/tramPose.js). Only the
+// curve is longer here, so it is never steeper than the tram is painted. All lengths are in the units of the game.
 import { make } from '../make.js';
 import { prefersCalm } from '../motion.js';
 import { circle, line, paint } from '../shapes.js';
 import { makeScale } from './frame.js';
+import { getViewPoses, makePaintedTram } from './painted-tram.js';
 
 const TRACK_Y = { main: 315, side: 485 };
 const [WAIT_X, STOP_X] = [470, 1972];
@@ -12,32 +14,30 @@ const [WAIT_X, STOP_X] = [470, 1972];
 const BRANCH_X = 692;
 const CURVE = [
   [BRANCH_X, TRACK_Y.main],
-  [BRANCH_X + 195, TRACK_Y.main],
-  [BRANCH_X + 195, TRACK_Y.side],
-  [BRANCH_X + 355, TRACK_Y.side],
+  [BRANCH_X + 380, TRACK_Y.main],
+  [BRANCH_X + 380, TRACK_Y.side],
+  [BRANCH_X + 760, TRACK_Y.side],
 ];
+const CURVE_STEPS = 300;
 const TOP_SPEED = 900; // in a second
 const POWER = 1800; // how much faster it gets in a second, and how it brakes
 const LEVER_SECONDS = 0.4; // the tram waits until the lever is over
-const WHEEL_BASE = 240; // from the last wheel to the first one
-const NEAR_RAIL = 22; // from the middle of the track
+const WHEEL_BASE = 240; // from the back wheels to the front ones
+// The track is seen from above and from the side: what goes away from the viewer looks this much shorter.
+const FLAT = 0.47;
+const NEAR_RAIL = 22; // from the middle of the track, where it goes straight on
+const SHARED_SLEEPERS = 4; // after the turnout, until the two tracks lie apart
+const RAIL_STEP = 10;
+const SLEEPER_END = 36;
 const SAMPLES = 90; // the browser gets this many steps of the drive, and draws what is between them
-const SLEEPER_STEP = 60;
+const [SLEEPER_STEP, SLEEPER_WIDTH] = [60, 22];
 
 const LONGEST = 3; // the ruler, in seconds
 const MOST_TURN = 45; // the top of the picture, for the line of the turn, in degrees
-// What the drawing shows. A narrow one shows only a part of it, and follows the tram, as the camera of the game does.
-const SCENE = { left: 270, width: 1890, top: 162, height: 372 };
-const [NARROW, NARROW_WIDTH] = [700, 1000];
-
-// The tram from its side, from the middle between its wheels. The windows stand where the painted tram has them.
-const WINDOWS = [0.151, 0.252, 0.358, 0.547, 0.649, 0.755].map((share) => (share - 0.5) * 344);
-const TRAM = [
-  'M-168 -16V-112Q-168 -130 -150 -130H146Q160 -130 164 -112L170 -60V-16Z',
-  'M-150 -130L-138 -142H132L146 -130M-168 -50H170M2 -130V-16',
-  'M-52 -142L-20 -157L-46 -170M-62 -170H-30',
-  ...WINDOWS.map((x) => `M${x.toFixed(0)} -106h31v36h-31z`),
-].join('');
+// The drawing shows a part of the tracks, and goes along with the tram, as the camera of the game does.
+const SCENE = { left: 236, right: 2200, top: 150, height: 384 };
+const [WIDE, NARROW] = [1350, 800];
+const NARROW_SCREEN = 700;
 
 function getCurvePoints([a, b, c, d], count) {
   return Array.from({ length: count + 1 }, (_, index) => {
@@ -62,7 +62,7 @@ const WAYS = {
     [WAIT_X, TRACK_Y.main],
     [STOP_X, TRACK_Y.main],
   ]),
-  side: makeWay([[WAIT_X, TRACK_Y.main], ...getCurvePoints(CURVE, 60), [STOP_X, TRACK_Y.side]]),
+  side: makeWay([[WAIT_X, TRACK_Y.main], ...getCurvePoints(CURVE, CURVE_STEPS), [STOP_X, TRACK_Y.side]]),
 };
 
 // The place at a distance. Before its start and past its end the way goes straight on.
@@ -74,15 +74,32 @@ function getPlaceAt({ points, distances }, distance) {
   return [x0 + (x1 - x0) * share, y0 + (y1 - y0) * share];
 }
 
-// Both wheels stay on the rail, so the tram turns as the line between them.
+// The place next to the middle of the track, straight across it on the ground. aside: on a straight track, more is nearer.
+function getPlaceAside(way, distance, aside) {
+  const [x, y] = getPlaceAt(way, distance);
+  const [[x0, y0], [x1, y1]] = [getPlaceAt(way, distance - 6), getPlaceAt(way, distance + 6)];
+  const angle = Math.atan2((y1 - y0) / FLAT, x1 - x0);
+  return [x - (Math.sin(angle) * aside) / FLAT, y + Math.cos(angle) * aside];
+}
+
+// The wheels stay on the near rail, and the tram turns as the line between the first and the last one.
 function getPose(way, distance) {
-  const [frontX, frontY] = getPlaceAt(way, distance + WHEEL_BASE / 2);
-  const [backX, backY] = getPlaceAt(way, distance - WHEEL_BASE / 2);
-  const direction = Math.atan2(frontY - backY, frontX - backX);
-  return {
-    x: (frontX + backX) / 2 - Math.sin(direction) * NEAR_RAIL,
-    y: (frontY + backY) / 2 + Math.cos(direction) * NEAR_RAIL,
-    turn: (direction * 180) / Math.PI,
+  const [frontX, frontY] = getPlaceAside(way, distance + WHEEL_BASE / 2, NEAR_RAIL);
+  const [backX, backY] = getPlaceAside(way, distance - WHEEL_BASE / 2, NEAR_RAIL);
+  const angle = Math.atan2(frontY - backY, frontX - backX);
+  return { x: (frontX + backX) / 2, turn: (angle * 180) / Math.PI };
+}
+
+// Gives how low the near rail of a way is at any x.
+function makeRailReader(way) {
+  const count = Math.ceil(way.length / RAIL_STEP);
+  const points = Array.from({ length: count + 1 }, (_, index) => getPlaceAside(way, index * RAIL_STEP, NEAR_RAIL));
+  return (x) => {
+    const after = points.findIndex((point) => point[0] >= x);
+    if (after === -1) return points.at(-1)[1];
+    if (after === 0) return points[0][1];
+    const [[x0, y0], [x1, y1]] = [points[after - 1], points[after]];
+    return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
   };
 }
 
@@ -92,6 +109,7 @@ const RAMP_DISTANCE = (TOP_SPEED * RAMP_SECONDS) / 2;
 // It speeds up, drives on at its top speed, and brakes the same way.
 function getDrive(side) {
   const way = WAYS[side];
+  const getRailY = makeRailReader(way);
   const delay = side === 'side' ? LEVER_SECONDS : 0;
   const cruiseSeconds = (way.length - 2 * RAMP_DISTANCE) / TOP_SPEED;
   const driveSeconds = 2 * RAMP_SECONDS + cruiseSeconds;
@@ -115,52 +133,65 @@ function getDrive(side) {
     samples,
     getSpeed,
     getPose: (time) => getPose(way, getDistance(time)),
+    getViews: (time) => getViewPoses(getPose(way, getDistance(time)), getRailY),
   };
 }
 
-// Two rails and the sleepers under them, as one path for each.
-function drawTrack(points) {
+const toPath = (places) => `M${places.map((place) => place.map((value) => value.toFixed(1)).join(' ')).join('L')}`;
+
+function makeRails(points) {
   const way = makeWay(points);
-  const across = (distance, aside) => {
-    const [x, y] = getPlaceAt(way, distance);
-    const [[x0, y0], [x1, y1]] = [getPlaceAt(way, distance - 1), getPlaceAt(way, distance + 1)];
-    const angle = Math.atan2(y1 - y0, x1 - x0);
-    return [x - Math.sin(angle) * aside, y + Math.cos(angle) * aside];
-  };
-  const toPath = (places) => `M${places.map((place) => place.map((value) => value.toFixed(1)).join(' ')).join('L')}`;
-  const steps = Array.from({ length: Math.ceil(way.length / 20) + 1 }, (_, index) => Math.min(way.length, index * 20));
-  const sleepers = Array.from(
-    { length: Math.floor(way.length / SLEEPER_STEP) },
-    (_, index) => (index + 0.5) * SLEEPER_STEP,
+  const steps = Array.from({ length: Math.ceil(way.length / RAIL_STEP) + 1 }, (_, index) =>
+    Math.min(way.length, index * RAIL_STEP),
   );
-  return {
-    rails: [-NEAR_RAIL, NEAR_RAIL].map((aside) => toPath(steps.map((step) => across(step, aside)))).join(''),
-    sleepers: sleepers.map((step) => toPath([across(step, -34), across(step, 34)])).join(''),
-  };
-}
-
-function makeTrack(points) {
-  const { rails, sleepers } = drawTrack(points);
+  const getRail = (aside) => toPath(steps.map((step) => getPlaceAside(way, step, aside)));
   return make(
     'g',
-    { class: 'track-line' },
-    make('path', { class: 'sleepers', d: sleepers }),
-    make('path', { d: rails }),
+    { class: 'rails' },
+    make('path', { d: getRail(-NEAR_RAIL) }),
+    make('path', { class: 'near', d: getRail(NEAR_RAIL) }),
   );
+}
+
+// The flat boards under the rails. first: the boards before this one belong to another track.
+function makeSleepers(points, first = 0) {
+  const way = makeWay(points);
+  const boards = Array.from({ length: Math.floor(way.length / SLEEPER_STEP) }, (_, index) => {
+    const [from, to] = [-SLEEPER_WIDTH / 2, SLEEPER_WIDTH / 2].map((side) => (index + 0.5) * SLEEPER_STEP + side);
+    const corners = [
+      [from, -SLEEPER_END],
+      [to, -SLEEPER_END],
+      [to, SLEEPER_END],
+      [from, SLEEPER_END],
+    ];
+    return `${toPath(corners.map(([distance, aside]) => getPlaceAside(way, distance, aside)))}Z`;
+  });
+  return make('path', { class: 'sleepers', d: boards.slice(first).join('') });
 }
 
 export function makeDrive() {
+  // The track before the turnout belongs to both ways, and its last sleepers carry the rails of both.
+  const startX = BRANCH_X - 8 * SLEEPER_STEP;
+  const sharedX = BRANCH_X + SHARED_SLEEPERS * SLEEPER_STEP;
+  const toMain = (from, to) => [from, to].map((x) => [x, TRACK_Y.main]);
+  const sidePoints = [...getCurvePoints(CURVE, CURVE_STEPS), [SCENE.right, TRACK_Y.side]];
+  const shared = [makeSleepers(toMain(startX, sharedX)), makeRails(toMain(startX, BRANCH_X))];
   const tracks = {
-    main: makeTrack([
-      [SCENE.left, TRACK_Y.main],
-      [SCENE.left + SCENE.width, TRACK_Y.main],
-    ]),
-    side: makeTrack([...getCurvePoints(CURVE, 60), [SCENE.left + SCENE.width, TRACK_Y.side]]),
+    main: [makeSleepers(toMain(sharedX, SCENE.right)), makeRails(toMain(BRANCH_X, SCENE.right))],
+    side: [makeSleepers(sidePoints, SHARED_SLEEPERS), makeRails(sidePoints)],
   };
+  shared.forEach((part) => part.toggleAttribute('data-taken', true));
+  const allTracks = [shared, tracks.side, tracks.main];
   const steps = make('path', { class: 'steps-ahead' });
-  const wheels = [-WHEEL_BASE / 2, WHEEL_BASE / 2].map((cx) => make('circle', { class: 'light', cx, cy: 0, r: 13 }));
-  const tram = make('g', { class: 'tram' }, make('path', { d: TRAM }), ...wheels);
-  const scene = make('svg', { class: 'lines scene', 'aria-hidden': 'true' }, tracks.side, tracks.main, steps, tram);
+  const tram = makePaintedTram();
+  const scene = make(
+    'svg',
+    { class: 'lines scene', 'aria-hidden': 'true' },
+    ...allTracks.map(([sleepers]) => sleepers),
+    ...allTracks.map(([, rails]) => rails),
+    steps,
+    tram.element,
+  );
 
   const leverIcon = make(
     'svg',
@@ -192,16 +223,12 @@ export function makeDrive() {
   let isPlaying = false;
 
   function draw() {
-    const pose = drive.getPose(now);
-    const isNarrow = scene.clientWidth < NARROW;
-    const width = isNarrow ? NARROW_WIDTH : SCENE.width;
-    const most = SCENE.left + SCENE.width - width;
-    const left = isNarrow ? Math.min(most, Math.max(SCENE.left, pose.x - width * 0.45)) : SCENE.left;
+    const width = scene.clientWidth < NARROW_SCREEN ? NARROW : WIDE;
+    // It starts and stops as softly as the tram.
+    const way = (drive.getPose(now).x - WAIT_X) / (STOP_X - WAIT_X);
+    const left = SCENE.left + (SCENE.right - SCENE.left - width) * way * way * (3 - 2 * way);
     scene.setAttribute('viewBox', `${left.toFixed(1)} ${SCENE.top} ${width} ${SCENE.height}`);
-    tram.setAttribute(
-      'transform',
-      `translate(${pose.x.toFixed(1)} ${pose.y.toFixed(1)}) rotate(${pose.turn.toFixed(2)})`,
-    );
+    tram.setPoses(drive.getViews(now));
     drawGraph();
   }
 
@@ -269,7 +296,9 @@ export function makeDrive() {
     drive = getDrive(side);
     lever.toggleAttribute('data-pulled', side === 'side');
     leverWord.textContent = side === 'side' ? 'Put it back' : 'Pull the lever';
-    for (const [name, track] of Object.entries(tracks)) track.toggleAttribute('data-taken', name === side);
+    for (const [name, parts] of Object.entries(tracks)) {
+      parts.forEach((part) => part.toggleAttribute('data-taken', name === side));
+    }
     // One dot for each step: where the middle of the tram is then.
     steps.setAttribute('d', drive.samples.map(({ place: [x, y] }) => `M${x.toFixed(1)} ${y.toFixed(1)}h0`).join(''));
   }
@@ -283,6 +312,7 @@ export function makeDrive() {
     setTime(slider.valueAsNumber);
   });
 
+  tram.loadNear(scene);
   setSide('main');
   setTime(0);
 
