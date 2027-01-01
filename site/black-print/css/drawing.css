@@ -88,8 +88,7 @@
   height: 0;
 }
 
-.layer-text > *,
-.pane video {
+.layer-text > * {
   transition: opacity 150ms ease-out;
 }
 
@@ -529,7 +528,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .drawing,
-  .drawing :is(li, .part, .layer-text, .layer-text > *, .later, video) {
+  .drawing :is(li, .part, .layer-text, .layer-text > *, .later) {
     transition: none !important; /* over each rule for a drawing that moves */
   }
 }

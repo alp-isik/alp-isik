@@ -768,13 +768,7 @@ document.addEventListener('click', async (e) => {
   Object.assign(big.dataset, { day: button.dataset.day, night: button.dataset.night });
   big.alt = button.dataset.alt;
   row.parentElement.querySelector('[data-caption]').textContent = button.dataset.name;
-  const box = big.closest('.film');
-  if (box) {
-    stopFilm();
-    box.dataset.film = button.dataset.film;
-  }
   await setPicture(big);
-  wakeFilm();
 });
 
 /* ---- Things on the desk ---- */
