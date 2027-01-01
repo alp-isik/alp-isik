@@ -1,4 +1,4 @@
-/* The tracks over the whole sheet, and under them the lever. */
+/* The tracks over the whole sheet, with the painted tram and its lever. */
 .detail-paper.drive {
   display: grid;
   gap: 20px;
@@ -9,12 +9,13 @@
 
 .drive .view {
   position: relative;
+  container-type: inline-size;
   margin: 0 calc(-1 * var(--side)); /* to both edges of the sheet: the tracks go on */
 }
 
 .drive .scene {
   height: auto;
-  aspect-ratio: 1350 / 384;
+  aspect-ratio: 1350 / 400; /* the same as in drive.js */
   overflow: hidden;
   touch-action: pan-y; /* a finger that goes up or down scrolls the page */
 }
@@ -61,7 +62,7 @@
   opacity: 0.2;
 }
 
-[data-can-drag] .tram {
+:is([data-phase='drive'], [data-phase='stop'], [data-phase='rewind']) .tram {
   pointer-events: auto;
   cursor: grab;
 }
@@ -94,7 +95,7 @@
 /* Over the roof of the tram at its stop */
 .drag-hint {
   position: absolute;
-  top: 27%;
+  top: 26%;
   left: 82%;
   padding: 2px 10px;
   border: 1px solid var(--line-button);
@@ -108,49 +109,110 @@
   content: '\2194\00a0\00a0' / '';
 }
 
-.drive .controls {
-  display: flex;
-  align-items: center;
-  gap: 16px 32px;
-}
-
-.drive .controls p {
+.drive-note {
   color: var(--muted);
   text-wrap: balance;
 }
 
-.lever {
-  gap: 10px;
-  min-width: 200px;
-  min-height: 60px;
-  padding: 0 18px 0 10px;
+/* The lever stands on a plate next to the turnout. Its rods push the blades. */
+.painted-lever .plate {
+  fill: var(--paper);
+  stroke-opacity: 0.5;
 }
 
-.button.lever[aria-disabled='true'] {
-  border-color: var(--muted);
-  background: var(--muted);
+.painted-lever .rods {
+  stroke-width: 2;
+}
+
+.painted-lever .joints {
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.painted-lever .lamp-green {
+  opacity: 0;
+}
+
+.painted-lever .lamp-green[data-on] {
+  opacity: 1;
+}
+
+.painted-lever .touch {
+  stroke: none;
+  touch-action: pan-y;
+}
+
+:is([data-phase='rest'], [data-phase='hold'], [data-phase='stop']) .touch {
+  pointer-events: all;
+  cursor: grab;
+}
+
+[data-phase='hold'] .touch {
+  cursor: grabbing;
+}
+
+[data-phase='stop'] .touch {
+  cursor: pointer;
+}
+
+/* The word stays in one spot of the view: next to the lever, and on a narrow screen under it. While the tram drives there is
+   nothing to press, and only its focus ring stays. */
+.lever-word {
+  position: absolute;
+  top: 87.5%;
+  left: var(--side);
+  width: var(--word);
+  min-height: 44px;
+  padding: 0;
+  border-color: var(--ink);
+  transform: translateY(-50%);
+  transition-duration: 150ms;
+  transition-property: color, background-color, border-color;
+
+  --word: 136px;
+}
+
+/* A line from the word to the lever, which starts at 22% of the view */
+.lever-word:not(.main, [aria-disabled='true'])::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: calc(22cqw - var(--side) - var(--word));
+  height: 1px;
+  background: var(--ink);
+}
+
+.button.lever-word[aria-disabled='true'] {
+  border-color: transparent;
+  background: none;
+  color: transparent;
   cursor: default;
 }
 
-.lever svg {
-  width: 56px;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 2.5;
+/* Until the first pull the lever leans a little now and then. */
+@media (prefers-reduced-motion: no-preference) {
+  .painted-lever .arm {
+    transition: transform 200ms var(--calm);
+  }
+
+  [data-untouched] .arm {
+    animation: lever-lean 3.6s ease-in-out infinite;
+  }
 }
 
-.lever circle {
-  fill: currentcolor;
-}
-
-.lever .stick {
-  transform: rotate(-32deg);
-  transform-origin: 32px 40px;
-  transition: transform 400ms var(--calm);
-}
-
-.lever[data-pulled] .stick {
-  transform: rotate(32deg);
+@keyframes lever-lean {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  72% {
+    transform: rotate(-9deg);
+  }
+  84% {
+    transform: rotate(2deg);
+  }
 }
 
 @media (max-width: 999px) {
@@ -163,24 +225,17 @@
 
 @media (max-width: 799px) {
   .drive .scene {
-    aspect-ratio: 800 / 384;
+    aspect-ratio: 800 / 520;
   }
   .drag-hint {
+    top: 19%;
     left: 71%;
   }
-}
-
-@media (max-width: 599px) {
-  .drive .controls {
-    display: grid;
+  .lever-word {
+    left: 47.4%; /* the middle of the lever */
+    transform: translate(-50%, -50%);
   }
-  .lever {
-    width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lever .stick {
-    transition: none;
+  .lever-word::after {
+    content: none;
   }
 }

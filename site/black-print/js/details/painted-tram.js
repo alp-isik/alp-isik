@@ -25,7 +25,6 @@ const OUTLINES = [
 const getRise = (degrees) => Math.tan((degrees * Math.PI) / 180);
 const OVERLAP = 1; // the cars share this much of the bellows, so no line shows between them
 const BLEND = 0.12; // one painting goes over into the next in this share of the way between them
-const NEAR = '800px';
 
 // Where an angle lies between the slopes: 1.5 is halfway between the second painting and the third.
 function getPosition(angle) {
@@ -112,20 +111,11 @@ export function makePaintedTram() {
         });
       });
     },
-    // The paintings load when the drawing comes near.
-    loadNear(scene) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
-          observer.disconnect();
-          views.forEach(({ cars }, index) => {
-            const file = findFile(`img/pull-the-lever/drive-tram-${VIEWS[index].name}.webp`);
-            for (const { image } of cars) image.setAttribute('href', file);
-          });
-        },
-        { rootMargin: NEAR },
-      );
-      observer.observe(scene);
+    load() {
+      views.forEach(({ cars }, index) => {
+        const file = findFile(`img/pull-the-lever/drive-tram-${VIEWS[index].name}.webp`);
+        for (const { image } of cars) image.setAttribute('href', file);
+      });
     },
   };
 }

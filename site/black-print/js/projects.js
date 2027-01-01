@@ -302,8 +302,8 @@ export function getDistanceAt(route, seconds) {
     ],
     detail: {
       kind: 'drive',
-      title: 'The whole drive, before it starts',
-      text: 'Pull the lever. The game works out every moment first, then the tram drives right through its plan.',
+      title: 'See where the tram will go',
+      text: 'Pull the lever. The white outlines are the plan, and the tram follows them. Then drag the tram yourself.',
     },
     hardPart: {
       problem: 'In my tests, votes at the same moment locked each other and froze the server.',

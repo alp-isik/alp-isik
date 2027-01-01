@@ -17,7 +17,7 @@ Its words stand in `site/index.html`, and those of the projects in `site/black-p
 | Pull the Lever, What you see: I designed the pictures, and AI painted them.                                                              | about me                                                         |
 | **Try it:** Where is it night right now? Buttons: Play one day, Stop, Back to now                                                        | `src/globe/sky/sun.js` in Meanwhile                              |
 | **Try it:** Sent twice. Does it count twice? One button: Log a chore, Try again, Play again                                              | `backend/services/completion.js` in ChoreLog                     |
-| **Try it:** The whole drive, before it starts. Buttons: Pull the lever, Rewind                                                           | `driveFrames.js` and `drive.js` of the scene in Pull the Lever   |
+| **Try it:** See where the tram will go. Buttons: Pull the lever, Rewind                                                                  | `driveFrames.js` and `drive.js` of the scene in Pull the Lever   |
 | **Try it:** Cook for 2 or for 12. Buttons: Make a mistake, Fix the mistake                                                               | `src/amounts/amounts.js` in Chef Sloth                           |
 | The build caught it: then the words of the app                                                                                           | `build/checkRecipe.js` in Chef Sloth                             |
 | Chef Sloth, What you see: The photos of the food are AI-generated.                                                                       | the foot of each page of Chef Sloth                              |
