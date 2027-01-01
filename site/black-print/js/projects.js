@@ -232,7 +232,7 @@ async function findSentLog(currentUser, taskId, requestId) {
     screen: { width: 450, height: 573 },
     line: 'One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.',
     links: { code: 'https://github.com/alp-isik/pull-the-lever' },
-    commit: '4f797d898006f4538b21e9de8ad08f4e197caa83',
+    commit: '3d73c729545d07dc103fce18d38a94a67bc0e81f',
     layers: [
       {
         name: 'What you see',
@@ -248,21 +248,21 @@ async function findSentLog(currentUser, taskId, requestId) {
         code: {
           part: 'motion',
           file: 'client/src/components/scene/motion/timing.js',
-          from: 61,
+          from: 60,
           why: 'The tram speeds up, cruises and brakes with the formulas from physics class.',
           text: `// How far the tram has driven on a route, seconds after it set off.
 export function getDistanceAt(route, seconds) {
-  const { topSpeed, power, rampSeconds, rampDistance, cruiseSeconds, cruiseDistance } =
+  const { topSpeed, rampSeconds, rampDistance, cruiseSeconds, cruiseDistance } =
     getDriveParts(route);
   if (seconds <= rampSeconds) {
-    return (power * seconds * seconds) / 2;
+    return (POWER * seconds * seconds) / 2;
   }
   const cruiseEnd = rampSeconds + cruiseSeconds;
   if (seconds <= cruiseEnd) {
     return rampDistance + topSpeed * (seconds - rampSeconds);
   }
   const braking = Math.min(seconds - cruiseEnd, rampSeconds);
-  return rampDistance + cruiseDistance + topSpeed * braking - (power * braking * braking) / 2;
+  return rampDistance + cruiseDistance + topSpeed * braking - (POWER * braking * braking) / 2;
 }`,
         },
       },
@@ -297,7 +297,7 @@ export function getDistanceAt(route, seconds) {
         text: 'A unique key in the database stops a second vote, also when many people vote at the same moment.',
         tools: ['SQLite', 'Sequelize'],
         draw: 'tables',
-        parts: ['dilemmas', 'options', 'votes', 'suggestions', 'reports'],
+        parts: ['dilemmas', 'options', 'votes', 'messages'],
       },
     ],
     detail: {
