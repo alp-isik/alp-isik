@@ -178,18 +178,24 @@ function paintSides(context, { width, height, radius, right, up, front }, sun) {
   context.textAlign = 'start';
 }
 
-// The city that is picked: a light, with its name next to it, at the left when it would stand too far over the edge of the ball.
-function paintPickedCity(context, { width, height, radius }, [x, y], name, isDay) {
-  fillCircle(context, [x, y], 11, 'rgb(255 255 255 / 30%)');
-  drawRing(context, [x, y], 4.5, '#ffffff');
+// The city that is picked is a light, and the one under the mouse a light ring.
+function paintCityMark(context, middle, isPicked) {
+  fillCircle(context, middle, 11, 'rgb(255 255 255 / 30%)');
+  context.lineWidth = 1;
+  drawRing(context, middle, 4.5, isPicked ? '#ffffff' : PAPER);
+}
+
+// The name next to the city, at the left when it would stand too far over the edge of the ball.
+function paintCityName(context, { width, height, radius }, [x, y], name, isDay) {
   context.font = `500 17px ${FONT}`;
   const length = context.measureText(name).width;
   const isInside = Math.hypot(x + 18 + length - width / 2, y - height / 2) < radius + 14;
   paintWord(context, name, [isInside ? x + 18 : x - 18 - length, y + 6], isDay);
 }
 
-// sunPoint: the point of the Earth where the sun stands straight overhead. picked: one of the cities.
-export function paintBall(canvas, { view, sunPoint, cities, picked }) {
+// sunPoint: the point of the Earth where the sun stands straight overhead. picked and pointed: two of the cities,
+// or none under the mouse.
+export function paintBall(canvas, { view, sunPoint, cities, picked, pointed }) {
   landDots ??= getLandDots();
   grid ??= getGrid();
   const context = canvas.getContext('2d');
@@ -221,6 +227,11 @@ export function paintBall(canvas, { view, sunPoint, cities, picked }) {
   for (const city of cities) {
     if (city !== picked && isFront(toVector(city))) drawRing(context, place(toVector(city)), 3.5, PAPER);
   }
-  const point = toVector(picked);
-  if (isFront(point)) paintPickedCity(context, ball, place(point), picked.name, dot(point, sun) > 0);
+  // The one under the mouse comes last, over the name of a neighbor.
+  for (const city of pointed && pointed !== picked ? [picked, pointed] : [picked]) {
+    const point = toVector(city);
+    if (!isFront(point)) continue;
+    paintCityMark(context, place(point), city === picked);
+    paintCityName(context, ball, place(point), city.name, dot(point, sun) > 0);
+  }
 }

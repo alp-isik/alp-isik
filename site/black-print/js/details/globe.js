@@ -1,5 +1,5 @@
 // The detail of Meanwhile: the globe with the light of this moment, and the way of the sun over one city from midnight to
-// midnight. One button plays 24 hours. A drag turns the globe, and the ruler moves the hour.
+// midnight. One button plays 24 hours. A drag turns the globe, a press on a dot picks its city, and the ruler moves the hour.
 import { make } from '../make.js';
 import { prefersCalm } from '../motion.js';
 import { circle, line, paint } from '../shapes.js';
@@ -15,8 +15,8 @@ const CITIES = [
   { name: 'Paris', latitude: 48.85, longitude: 2.35, timeZone: 'Europe/Paris' },
   { name: 'Istanbul', latitude: 41.01, longitude: 28.95, timeZone: 'Europe/Istanbul' },
   { name: 'Tokyo', latitude: 35.69, longitude: 139.69, timeZone: 'Asia/Tokyo' },
-  { name: 'New York', latitude: 40.71, longitude: -74.01, timeZone: 'America/New_York' },
   { name: 'Sydney', latitude: -33.87, longitude: 151.21, timeZone: 'Australia/Sydney' },
+  { name: 'New York', latitude: 40.71, longitude: -74.01, timeZone: 'America/New_York' }, // the longest name has room at the end
 ];
 // A place in the north stands this far above the middle of the ball. In the south the view goes half the way down.
 const ABOVE_MIDDLE = 35;
@@ -85,6 +85,7 @@ export function makeGlobe() {
   let playing = 0; // the next frame of the day that plays, 0 when none does
   let playedFrom = 0;
   let turnStart = null;
+  let pointed = null; // the city under the mouse
   let drag = null; // of the handle on the ruler
 
   function setTime(time) {
@@ -193,7 +194,7 @@ export function makeGlobe() {
   function draw() {
     // A page in a hidden frame has no size. When it shows again, its new size draws it.
     if (canvas.clientWidth === 0) return;
-    paintBall(canvas, { view, sunPoint: getSunPoint(city, hour, sunDay), cities: CITIES, picked: city });
+    paintBall(canvas, { view, sunPoint: getSunPoint(city, hour, sunDay), cities: CITIES, picked: city, pointed });
     drawSunWay();
   }
 
@@ -243,7 +244,7 @@ export function makeGlobe() {
     requestDraw();
   }
 
-  function pickNearest({ clientX, clientY }) {
+  function findCity({ clientX, clientY }) {
     const { left, top } = canvas.getBoundingClientRect();
     const { place, isFront } = getBall(canvas, view);
     const getDistance = (one) => {
@@ -251,7 +252,15 @@ export function makeGlobe() {
       return Math.hypot(x + left - clientX, y + top - clientY);
     };
     const [nearest] = CITIES.filter((one) => isFront(toVector(one))).sort((a, b) => getDistance(a) - getDistance(b));
-    if (nearest && getDistance(nearest) < NEAR) pickCity(nearest);
+    return nearest && getDistance(nearest) < NEAR ? nearest : null;
+  }
+
+  // A city under the mouse shows its name, and the pointer says that it can be pressed.
+  function pointAt(next) {
+    if (next === pointed) return;
+    pointed = next;
+    canvas.toggleAttribute('data-on-city', Boolean(pointed));
+    requestDraw();
   }
 
   canvas.addEventListener('pointerdown', (event) => {
@@ -259,15 +268,21 @@ export function makeGlobe() {
     stopPlaying();
     cancelAnimationFrame(glide);
     canvas.setPointerCapture(event.pointerId);
+    pointAt(null);
     turnStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, view };
   });
   const isTurning = ({ pointerId }) => turnStart?.pointerId === pointerId;
-  canvas.addEventListener('pointermove', (event) => isTurning(event) && turn(event));
+  canvas.addEventListener('pointermove', (event) => {
+    if (isTurning(event)) return turn(event);
+    if (event.pointerType === 'mouse') pointAt(findCity(event));
+  });
+  canvas.addEventListener('pointerleave', () => pointAt(null));
   canvas.addEventListener('pointerup', (event) => {
     if (!isTurning(event)) return;
     const moved = Math.hypot(event.clientX - turnStart.x, event.clientY - turnStart.y);
     turnStart = null;
-    if (moved < CLICK) pickNearest(event);
+    const pressed = moved < CLICK && findCity(event);
+    if (pressed) pickCity(pressed);
   });
   canvas.addEventListener('pointercancel', (event) => {
     if (isTurning(event)) turnStart = null;
@@ -329,12 +344,12 @@ export function makeGlobe() {
       make(
         'div',
         { class: 'sun-side' },
+        make('ul', { class: 'cities', 'aria-label': 'City' }, ...cityButtons),
         clock,
         make('p', { class: 'says' }, dayOrNight, nextChange),
         make('div', { class: 'buttons' }, play, now),
         make('div', { class: 'graph' }, graph, rise, set),
         ruler,
-        make('ul', { class: 'cities', 'aria-label': 'City' }, ...cityButtons),
       ),
     ],
     draw,

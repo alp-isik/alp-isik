@@ -273,17 +273,86 @@ test.describe('the globe', () => {
     await context.close();
   });
 
+  // After noon the view stands 60 degrees east of Oslo, at 24.91 north and 70.75 east. Istanbul, at 41.01 north and 28.95
+  // east, is here:
+  const findIstanbul = async (canvas) => {
+    const { x, y, width, height } = await canvas.boundingBox();
+    const radius = Math.min(width, height) / 2 - 2;
+    return [x + width / 2 - 0.503 * radius, y + height / 2 - 0.358 * radius];
+  };
+
+  test('a city on the globe shows under the mouse that it can be pressed', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
+    const { detail } = await openDetail(page, 'meanwhile');
+    const canvas = detail.locator('canvas');
+    const [x, y] = await findIstanbul(canvas);
+    await page.mouse.move(x + 200, y + 200);
+    await expect(canvas).toHaveCSS('cursor', 'grab');
+    await page.mouse.move(x, y);
+    await expect(canvas).toHaveCSS('cursor', 'pointer');
+    await page.waitForTimeout(200);
+    const named = await picture(canvas);
+    await page.mouse.move(x + 200, y + 200);
+    await expect(canvas).toHaveCSS('cursor', 'grab');
+    // Its name is gone. Only whether it changed: a whole picture in the report helps nobody.
+    await expect.poll(async () => (await picture(canvas)) === named).toBe(false);
+  });
+
+  test('a finger picks a city on the globe, also 20 px beside its dot, and a finger to the side turns it', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { detail } = await openDetail(page, 'meanwhile');
+    const canvas = detail.locator('canvas');
+    await canvas.evaluate((ball) => ball.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const [x, y] = await findIstanbul(canvas);
+    await page.touchscreen.tap(x + 14, y + 14);
+    await expect(detail.getByRole('button', { name: 'Istanbul' })).toHaveAttribute('aria-pressed', 'true');
+
+    await page.waitForTimeout(200);
+    const before = await picture(canvas);
+    const fingers = await context.newCDPSession(page);
+    const touch = (type, ...touchPoints) => fingers.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await touch('touchStart', { x, y });
+    for (const far of [20, 40, 60, 80]) await touch('touchMove', { x: x + far, y });
+    await touch('touchEnd');
+    await expect.poll(() => picture(canvas)).not.toBe(before);
+    await context.close();
+  });
+
+  for (const [width, height] of [
+    [390, 844],
+    [360, 740],
+  ]) {
+    test(`the globe, the cities, the time and the button are in one view on a phone of ${width} x ${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      const { detail } = await openDetail(page, 'meanwhile');
+      const bar = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
+      const from = await detail.locator(width === 390 ? '.detail-head' : 'canvas').boundingBox();
+      const ruler = await detail.locator('.detail-ruler').boundingBox();
+      expect(ruler.y + ruler.height - from.y).toBeLessThan(height - bar);
+      const cities = await detail.locator('.cities').boundingBox();
+      const clock = await detail.locator('.clock').boundingBox();
+      expect(cities.y + cities.height).toBeLessThanOrEqual(clock.y);
+      for (const button of await detail.locator('.cities button').all()) {
+        const box = await button.boundingBox();
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      }
+    });
+  }
+
   test('a drag turns it, and a click on a point picks that city', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
     const { detail } = await openDetail(page, 'meanwhile');
     const canvas = detail.locator('canvas');
     const { x, y, width, height } = await canvas.boundingBox();
-    const radius = Math.min(width, height) / 2 - 2;
     const middle = [x + width / 2, y + height / 2];
-    // After noon the view stands 60 degrees east of Oslo, at 24.91 north and 70.75 east. Istanbul, at 41.01 north and 28.95
-    // east, is here:
-    const [right, up] = [-0.503, 0.358];
-    await page.mouse.click(middle[0] + right * radius, middle[1] - up * radius);
+    await page.mouse.click(...(await findIstanbul(canvas)));
     await expect(detail.getByRole('button', { name: 'Istanbul' })).toHaveAttribute('aria-pressed', 'true');
 
     await expect.poll(async () => (await picture(canvas)) === (await picture(canvas))).toBe(true);

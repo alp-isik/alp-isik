@@ -13,6 +13,10 @@
   cursor: grab;
 }
 
+.globe canvas[data-on-city] {
+  cursor: pointer;
+}
+
 .globe canvas:active {
   cursor: grabbing;
 }
@@ -24,7 +28,7 @@
 .sun-side {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto minmax(150px, 1fr) auto auto;
+  grid-template-rows: auto auto auto minmax(150px, 1fr) auto;
   gap: 0 16px;
 }
 
@@ -33,7 +37,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 14px;
-  margin-top: 8px;
+  margin-bottom: 8px;
   padding: 0;
   list-style: none;
 }
@@ -81,13 +85,13 @@
 }
 
 .sun-side .says {
-  grid-area: 2 / 1 / auto / -1;
+  grid-area: 3 / 1 / auto / -1;
   font-size: 1.125rem;
 }
 
 /* "Play one day" keeps its place and its width as "Stop" */
 .sun-side .buttons {
-  grid-area: 1 / 2;
+  grid-area: 2 / 2;
   display: flex;
   flex-direction: row-reverse;
   gap: 0 20px;
@@ -164,32 +168,24 @@
   grid-column: 1 / -1;
 }
 
-/* On a phone the globe, the time, the buttons and the ruler are in one view */
+/* On a phone all of it is in one view, and the cities stand right under the globe that they turn */
 @media (max-width: 999px) {
   .detail-paper.globe {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: 12px 24px;
+    gap: 8px;
+    padding: 10px 16px;
   }
   .globe canvas {
-    height: min(100cqw - 50px, 300px);
+    height: min(100cqw - 34px, 250px);
   }
+  /* "Play one day" stands next to the time, and "Back to now" next to the words */
   .sun-side {
-    display: flex;
-    flex-wrap: wrap;
+    grid-template-rows: none;
+    align-items: center;
     gap: 0 8px;
   }
-  .sun-side > * {
-    flex: 0 0 100%;
-  }
-  .sun-side .clock {
-    flex: none;
-  }
-  /* Next to the time, and under it when the text is large */
   .sun-side .says {
-    flex: 1 1 9rem;
-    align-self: center;
-    padding-right: 0;
+    padding-right: 5.75rem;
     font-size: 0.9375rem;
     line-height: 1.3;
   }
@@ -197,17 +193,46 @@
     display: block;
   }
   .sun-side .buttons {
-    flex-flow: row wrap;
-    margin-top: 8px;
+    display: contents;
+  }
+  .sun-side .button {
+    grid-area: 2 / 2;
+    width: min(8.5rem, 44vw);
+  }
+  .sun-side .clock {
+    font-size: min(2.5rem, 13vw); /* large text leaves room for the button */
+  }
+  .sun-side .quiet {
+    grid-area: 3 / 2;
+    justify-self: end;
   }
   .globe .graph {
-    height: 120px;
+    height: 96px;
     min-height: 0;
+    margin: 0 8px;
   }
+  .sun-side .detail-ruler {
+    margin-inline: 8px;
+  }
+  /* Four in a row, and three on a small phone */
   .cities {
-    column-gap: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr));
+    gap: 0;
+    margin-bottom: 0;
   }
   .cities button {
+    gap: 6px;
+    width: 100%;
     min-height: 44px;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+}
+
+/* Three lines, so nothing moves with the words */
+@media (max-width: 359px) {
+  .sun-side .says {
+    min-height: 3.9em;
   }
 }
