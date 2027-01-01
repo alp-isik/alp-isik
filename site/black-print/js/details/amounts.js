@@ -26,7 +26,7 @@ function roundWeight(value) {
 }
 
 // 1.5 is "1 1/2", as a cook says it.
-export function roundToFraction(value) {
+function roundToFraction(value) {
   if (value < 1 / 8) return '1/8';
   const whole = Math.floor(value);
   const rest = value - whole;
