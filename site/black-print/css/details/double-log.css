@@ -348,7 +348,7 @@
   }
   .cut {
     top: calc(50% - 22px);
-    left: calc(36% + 20px);
+    left: calc(36% + 32px); /* clear of the answer, which passes at its left */
     transform: none;
   }
   .link {
@@ -369,5 +369,8 @@
   .double-log :is(th, td) {
     padding-right: 4px;
     font-size: 0.75rem;
+  }
+  .cut {
+    width: 124px; /* it stays on the sheet */
   }
 }
