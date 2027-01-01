@@ -70,7 +70,7 @@ export function makeLever() {
       const tip = `${CRANK.x - along} ${getFarBladeY(rodShare)}`;
       rods.setAttribute('d', `M${tip}L${blades}L${CRANK.x} ${CRANK.y}L${pull}H${PLACE.x + BOX.width / 2 - 4}`);
       joints.setAttribute('d', [blades, `${CRANK.x} ${CRANK.y}`, pull].map((place) => `M${place}h0`).join(''));
-      greenBox.toggleAttribute('data-on', share >= 1);
+      greenBox.toggleAttribute('data-on', share >= 0.5);
     },
     load() {
       const files = [

@@ -156,7 +156,7 @@
 }
 
 /* The word stays in one spot of the view: next to the lever, and on a narrow screen under it. While the tram drives there is
-   nothing to press, and it goes. */
+   nothing to press, and only its focus ring stays. */
 .lever-word {
   position: absolute;
   top: 87.5%;
@@ -166,13 +166,14 @@
   padding: 0;
   border-color: var(--ink);
   transform: translateY(-50%);
-  transition: opacity 150ms;
+  transition-duration: 150ms;
+  transition-property: color, background-color, border-color;
 
   --word: 136px;
 }
 
 /* A line from the word to the lever, which starts at 22% of the view */
-.lever-word:not(.main)::after {
+.lever-word:not(.main, [aria-disabled='true'])::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -182,12 +183,11 @@
   background: var(--ink);
 }
 
-.lever-word[aria-disabled='true'] {
+.button.lever-word[aria-disabled='true'] {
+  border-color: transparent;
+  background: none;
+  color: transparent;
   cursor: default;
-}
-
-.lever-word[aria-disabled='true']:not(:focus-visible) {
-  opacity: 0;
 }
 
 /* Until the first pull the lever leans a little now and then. */

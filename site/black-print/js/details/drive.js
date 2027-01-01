@@ -25,8 +25,8 @@ const SHARED_SLEEPERS = 4; // after the turnout, until the two tracks lie apart
 
 // The plan: this many moments of the drive, each as long after the one before. The last one is the stop.
 const MOMENTS = 9;
-const PLAN_SECONDS = 1.2; // the outlines appear, and the view goes along with them
-const BACK_SECONDS = 0.8; // the view goes back to the tram, before it leaves
+const PLAN_SECONDS = 1.1; // the outlines appear, and the view goes along with them
+const BACK_SECONDS = 0.6; // the view goes back to the tram, before it leaves
 const REWIND_SPEED = 1.3; // as in the game
 
 // The drawing shows a part of the tracks, and goes along with the tram, as the camera of the game does.

@@ -399,7 +399,9 @@ test.describe('the double log', () => {
 test.describe('the drive of the tram', () => {
   const getSlider = (detail) => detail.getByRole('slider', { name: 'The place of the tram' });
   const countAhead = (detail) => detail.locator('.outline[data-planned]:not([data-passed])').count();
-  const waitForStop = (detail) => expect(detail.getByRole('button', { name: 'Rewind' })).toBeVisible();
+  // From the pull to the stop it takes more than 4 seconds.
+  const waitForStop = (detail) =>
+    expect(detail.getByRole('button', { name: 'Rewind' })).toBeVisible({ timeout: 10_000 });
 
   test('the speed is the one of the game', () => {
     // 1800 faster in a second, up to 900: 900 * t * t while it speeds up, and then 900 in a second.
@@ -422,7 +424,7 @@ test.describe('the drive of the tram', () => {
     await waitForStop(detail);
     expect(await countAhead(detail)).toBe(0);
     await expect(getSlider(detail)).toHaveValue('100');
-    await expect(detail.getByText('Drag the tram')).toBeVisible();
+    await expect(detail.getByText('Drag the tram', { exact: true })).toBeVisible();
     // The plan was right: the last outline lies exactly around the tram.
     const paths = await detail
       .locator('.scene')
@@ -564,7 +566,7 @@ test.describe('the drive of the tram', () => {
       expect(value).toBeGreaterThan(30);
       expect(value).toBeLessThan(80);
       expect(await countAhead(detail)).toBeGreaterThan(1);
-      await expect(detail.getByText('Drag the tram')).toBeHidden();
+      await expect(detail.getByText('Drag the tram', { exact: true })).toBeHidden();
       // Past the end it stays at its stop.
       await page.mouse.move(x + 100, y, { steps: 5 });
       await expect(getSlider(detail)).toHaveValue('100');
