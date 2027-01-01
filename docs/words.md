@@ -15,7 +15,7 @@ Its words stand in `site/index.html`, and those of the projects in `site/black-p
 | The slider of the layers: Assembled, Exploded. On a phone a button: See its layers                                                       |                                                                  |
 | The layers, their parts and the steps of each action                                                                                     | the code of each app, at `commit` in `projects.js`               |
 | Pull the Lever, What you see: I designed the pictures, and AI painted them.                                                              | about me                                                         |
-| **Try it:** Day and night, right now                                                                                                     | `src/globe/sky/sun.js` in Meanwhile                              |
+| **Try it:** Where is it night right now? Buttons: Play one day, Stop, Back to now                                                        | `src/globe/sky/sun.js` in Meanwhile                              |
 | **Try it:** Sent twice, counted once. One button: Log a chore, Try again, Play again                                                     | `backend/services/completion.js` in ChoreLog                     |
 | **Try it:** The whole drive, before it starts. Buttons: Pull the lever, Rewind                                                           | `driveFrames.js` and `drive.js` of the scene in Pull the Lever   |
 | **Try it:** Cook for 2 or for 12. Buttons: See the file, Make a mistake in the file, Fix the mistake                                     | `src/amounts/amounts.js` in Chef Sloth                           |

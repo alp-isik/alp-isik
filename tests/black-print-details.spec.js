@@ -30,11 +30,130 @@ test.describe('the globe', () => {
   // The shortest day: the sun gets 90 - 59.91 - 23.44 = 6.65 degrees high in Oslo, at about 12:15.
   test.beforeEach(({ page }) => page.clock.setFixedTime(new Date('2026-12-21T11:15:00Z')));
 
-  test('shows the hour and the height of the sun in Oslo, right now', async ({ page }) => {
-    const { detail, problems } = await openDetail(page, 'meanwhile');
-    await expect(detail.locator('.clock')).toHaveText('12:15');
-    await expect(detail.locator('.height')).toHaveText(/^Sun 6\.[67]° above the horizon$/);
-    expect(problems).toEqual([]);
+  // The times of the sun in Oslo are those of timeanddate.com, give or take a minute.
+  for (const { name, now, clock, says } of [
+    {
+      name: 'a winter night',
+      now: '2026-12-21T00:30:00Z',
+      clock: '01:30',
+      says: /^Night in Oslo\. The sun comes up at 09:1[789]\.$/,
+    },
+    {
+      name: 'a winter day',
+      now: '2026-12-21T11:15:00Z',
+      clock: '12:15',
+      says: /^Day in Oslo\. The sun goes down at 15:1[123]\.$/,
+    },
+    {
+      name: 'a winter evening',
+      now: '2026-12-21T19:00:00Z',
+      clock: '20:00',
+      says: /^Night in Oslo\. The sun comes up at 09:1[789]\.$/,
+    },
+    {
+      name: 'a summer day',
+      now: '2026-06-21T10:00:00Z',
+      clock: '12:00',
+      says: /^Day in Oslo\. The sun goes down at 22:4[345]\.$/,
+    },
+  ]) {
+    test(`says whether it is day in Oslo, and until when: ${name}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(now));
+      const { detail, problems } = await openDetail(page, 'meanwhile');
+      await expect(detail.locator('.clock')).toHaveText(clock);
+      await expect(detail.locator('.says')).toHaveText(says);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  for (const { name, now, says } of [
+    { name: 'winter', now: '2026-12-21T11:15:00Z', says: 'Night in Tromsø. The sun stays down all day.' },
+    { name: 'summer', now: '2026-06-21T22:00:00Z', says: 'Day in Tromsø. The sun stays up all night.' },
+  ]) {
+    test(`a city with no sunrise on that day: ${name}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(now));
+      const { detail } = await openDetail(page, 'meanwhile');
+      await detail.getByRole('button', { name: 'Tromsø' }).click();
+      await expect(detail.locator('.says')).toHaveText(says);
+      await expect(detail.locator('.rise')).toBeHidden();
+      await expect(detail.locator('.set')).toBeHidden();
+    });
+  }
+
+  for (const hour of [0, 3, 6, 9, 12, 15, 18, 21]) {
+    test(`both day and night are in the first picture, at ${hour}:30 UTC`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(Date.UTC(2026, 11, 21, hour, 30)));
+      const { detail } = await openDetail(page, 'meanwhile');
+      // How much of the ball has the color of daylight.
+      const getDaylight = () =>
+        detail.locator('canvas').evaluate((ball) => {
+          const { data } = ball.getContext('2d').getImageData(0, 0, ball.width, ball.height);
+          let day = 0;
+          for (let at = 0; at < data.length; at += 4) day += data[at] === 0x43 && data[at + 1] === 0x4a;
+          return day / (Math.PI * (Math.min(ball.width, ball.height) / 2) ** 2);
+        });
+      await expect.poll(getDaylight).toBeGreaterThan(0.15);
+      expect(await getDaylight()).toBeLessThan(0.75);
+    });
+  }
+
+  test.describe('"Play one day"', () => {
+    const play = (detail) => detail.getByRole('button', { name: 'Play one day' });
+    const stop = (detail) => detail.getByRole('button', { name: 'Stop' });
+
+    test('runs through 24 hours, and ends at now', async ({ page }) => {
+      const { detail, problems } = await openDetail(page, 'meanwhile');
+      const clock = detail.locator('.clock');
+      const { height } = await detail.boundingBox();
+      await play(detail).click();
+      await expect(clock).toHaveText(/^2[0-3]:/);
+      await expect(detail.locator('.says')).toHaveText(/^Night in Oslo/);
+      await expect(clock).toHaveText(/^0[0-8]:/);
+      await expect(play(detail)).toBeVisible({ timeout: 8000 });
+      await expect(clock).toHaveText('12:15');
+      await expect(detail.getByRole('button', { name: 'Back to now' })).toBeHidden();
+      expect((await detail.boundingBox()).height).toBe(height);
+      expect(problems).toEqual([]);
+    });
+
+    test('a second press stops it there, and "Back to now" ends that', async ({ page }) => {
+      const { detail } = await openDetail(page, 'meanwhile');
+      const clock = detail.locator('.clock');
+      await play(detail).click();
+      await expect(clock).toHaveText(/^1[5-9]:/);
+      await stop(detail).click();
+      const stopped = await clock.textContent();
+      await page.waitForTimeout(200);
+      await expect(clock).toHaveText(stopped);
+      await detail.getByRole('button', { name: 'Back to now' }).click();
+      await expect(clock).toHaveText('12:15');
+      await expect(play(detail)).toBeFocused();
+    });
+
+    for (const [name, takeOver] of [
+      ['the ruler', (detail) => detail.getByRole('slider').press('ArrowRight')],
+      ['the globe', (detail) => detail.locator('canvas').click({ position: { x: 300, y: 430 } })],
+      ['a city', (detail) => detail.getByRole('button', { name: 'Tokyo' }).click()],
+    ]) {
+      test(`a hand on ${name} takes over`, async ({ page }) => {
+        const { detail } = await openDetail(page, 'meanwhile');
+        await play(detail).click();
+        await expect(stop(detail)).toBeVisible();
+        await takeOver(detail);
+        await expect(play(detail)).toBeVisible({ timeout: 1000 });
+      });
+    }
+
+    test('out of view it ends, and with less motion it goes in steps', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const { detail } = await openDetail(page, 'meanwhile');
+      const clock = detail.locator('.clock');
+      await play(detail).click();
+      await expect(clock).toHaveText('15:15');
+      await expect(clock).toHaveText('18:15');
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await expect(clock).toHaveText('12:15', { timeout: 1000 });
+    });
   });
 
   test('a page in a frame that hides and shows again has no error, and its globe is back', async ({ page }) => {
@@ -67,7 +186,7 @@ test.describe('the globe', () => {
     await sydney.click();
     await expect(sydney).toHaveAttribute('aria-pressed', 'true');
     await expect(detail.locator('.clock')).toHaveText('22:15');
-    await expect(detail.locator('.height')).toContainText('below the horizon');
+    await expect(detail.locator('.says')).toContainText('Night in Sydney. The sun comes up at 05:4');
   });
 
   test('the ruler moves the hour, and "Back to now" brings it back', async ({ page }) => {
@@ -75,18 +194,17 @@ test.describe('the globe', () => {
     const slider = detail.getByRole('slider', { name: 'The hour of the day' });
     await drag(page, slider, 0);
     await expect(detail.locator('.clock')).toHaveText('00:00');
-    await expect(slider).toHaveAttribute('aria-valuetext', /^00:00 in Oslo, the sun is 5\d\.\d° below the horizon$/);
+    await expect(slider).toHaveAttribute('aria-valuetext', /^00:00\. Night in Oslo\. The sun comes up at 09:1\d\.$/);
     await detail.getByRole('button', { name: 'Back to now' }).click();
     await expect(detail.locator('.clock')).toHaveText('12:15');
   });
 
   test('a drag over the end of the day goes on at its start, as often as you like, and back', async ({ page }) => {
+    // At noon, one day is as long as the line of the ruler.
+    await page.clock.setFixedTime(new Date('2026-12-21T11:00:00Z'));
     const { detail } = await openDetail(page, 'meanwhile');
     const slider = detail.getByRole('slider', { name: 'The hour of the day' });
     const clock = detail.locator('.clock');
-    // At noon, one day is as long as the line of the ruler.
-    await page.clock.setFixedTime(new Date('2026-12-21T11:00:00Z'));
-    await detail.getByRole('button', { name: 'Back to now' }).click();
     await expect(clock).toHaveText('12:00');
     const { x, y, width } = await detail.locator('.scale').boundingBox();
     const moveTo = (hour) => page.mouse.move(x + (hour / 24) * width, y + 22, { steps: 12 });
@@ -118,13 +236,17 @@ test.describe('the globe', () => {
     await slider.press('End');
     await expect(slider).toHaveValue('24');
     await expect(clock).toHaveText('00:00');
-    const sunAtTheEnd = await detail.locator('.height').textContent();
+    const sun = detail.locator('.graph .ring').last();
+    const { width } = await detail.locator('.graph').boundingBox();
+    await expect.poll(async () => Math.round(await sun.getAttribute('cx'))).toBe(Math.round(width));
+    const heightAtTheEnd = await sun.getAttribute('cy');
     await slider.press('ArrowRight');
     await expect(clock).toHaveText(/^00:[1-5]\d$/);
     await slider.press('Home');
     await expect(slider).toHaveValue('0');
     await expect(clock).toHaveText('00:00');
-    await expect(detail.locator('.height')).toHaveText(sunAtTheEnd);
+    await expect(sun).toHaveAttribute('cx', '0');
+    await expect(sun).toHaveAttribute('cy', heightAtTheEnd);
     await slider.press('ArrowLeft');
     await expect(clock).toHaveText(/^23:[0-5]\d$/);
   });
@@ -152,13 +274,15 @@ test.describe('the globe', () => {
   });
 
   test('a drag turns it, and a click on a point picks that city', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
     const { detail } = await openDetail(page, 'meanwhile');
     const canvas = detail.locator('canvas');
     const { x, y, width, height } = await canvas.boundingBox();
     const radius = Math.min(width, height) / 2 - 2;
     const middle = [x + width / 2, y + height / 2];
-    // The middle of the view is at 24.91 north and 10.75 east. Istanbul, at 41.01 north and 28.95 east, is here:
-    const [right, up] = [0.236, 0.293];
+    // After noon the view stands 60 degrees east of Oslo, at 24.91 north and 70.75 east. Istanbul, at 41.01 north and 28.95
+    // east, is here:
+    const [right, up] = [-0.503, 0.358];
     await page.mouse.click(middle[0] + right * radius, middle[1] - up * radius);
     await expect(detail.getByRole('button', { name: 'Istanbul' })).toHaveAttribute('aria-pressed', 'true');
 
