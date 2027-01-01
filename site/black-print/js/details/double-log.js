@@ -15,7 +15,7 @@ const makeCard = () =>
 
 function makeCount(name) {
   const number = make('b', {}, '0');
-  return { element: make('p', { class: 'count' }, make('span', {}, name), number), number };
+  return { element: make('p', { class: 'tally' }, make('span', {}, name), number), number };
 }
 
 // The same words twice, each time one half of them: whole until they come apart.

@@ -191,7 +191,7 @@
 }
 
 /* The two numbers that say it all */
-.count {
+.tally {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -202,15 +202,15 @@
   line-height: 1.2;
 }
 
-.count:nth-last-child(2) {
+.tally:nth-last-child(2) {
   align-items: flex-end;
 }
 
-.count span {
+.tally span {
   background: var(--paper);
 }
 
-.count b {
+.tally b {
   color: var(--ink);
   font-size: 9rem;
   font-weight: 300;
@@ -286,20 +286,20 @@
       0 100px,
       0 0;
   }
-  .count,
-  .count:nth-last-child(2) {
+  .tally,
+  .tally:nth-last-child(2) {
     grid-column: 2;
     align-items: center;
     height: auto;
     font-size: 1.25rem;
   }
-  .count:first-child {
+  .tally:first-child {
     grid-row: 1;
   }
-  .count:nth-last-child(2) {
+  .tally:nth-last-child(2) {
     grid-row: 3;
   }
-  .count b {
+  .tally b {
     font-size: 7rem;
   }
   /* The wire goes down, with room for its words at the right of the answer */
