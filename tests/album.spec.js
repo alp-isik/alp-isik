@@ -136,6 +136,24 @@ test('a page that lies down looks the same as while it turned, and every caption
   }
 });
 
+test('every caption fits its picture on a small phone too', async ({ page }) => {
+  for (const [width, height] of [
+    [320, 568],
+    [360, 560],
+    [375, 700],
+    [393, 659],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await start(page, '/album/#hello');
+    await page.evaluate(() => document.fonts.ready);
+    // On Hello the room to press "Live" goes past the words, so only captions of plain text count.
+    const cut = await page
+      .locator('.page figcaption:not(:has(*))')
+      .evaluateAll((list) => list.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent.trim()));
+    expect(cut, `${width} x ${height}`).toEqual([]);
+  }
+});
+
 test('the browser Back button returns to the page before', async ({ page }) => {
   await page.setViewportSize(WIDE);
   await start(page);
