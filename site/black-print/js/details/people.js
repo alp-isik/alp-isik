@@ -19,16 +19,16 @@ const TOUCHDOWN = 0.75; // after this share of the flight they touch the ground,
 const HOP = 0.12;
 const LYING_SCALE = 1.17; // who lies on the ground is seen in full length
 
-// x: where they are tied. to: where they land, next to the stop of the tram, and how far they are turned there.
+// x: where they are tied, all behind the turnout, and the one next to the middle of the five. to: where they land, next to the stop of the tram, and how far they are turned there.
 const PEOPLE = {
   main: [
-    { x: 1006, to: [1538, 190, -4] },
-    { x: 1089, to: [1668, 187, 3] },
-    { x: 1172, to: [1472, 247, 4] },
-    { x: 1255, to: [1600, 244, -3] },
-    { x: 1338, to: [1728, 248, 2] },
+    { x: 1160, to: [1538, 190, -4] },
+    { x: 1230, to: [1668, 187, 3] },
+    { x: 1300, to: [1472, 247, 4] },
+    { x: 1370, to: [1600, 244, -3] },
+    { x: 1440, to: [1728, 248, 2] },
   ],
-  side: [{ x: 1340, to: [1640, 398, -5] }],
+  side: [{ x: 1300, to: [1640, 390, -5] }],
 };
 
 const getArc = (share) => 4 * share * (1 - share);

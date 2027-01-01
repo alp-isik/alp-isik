@@ -1,17 +1,19 @@
 // The math of the two drives of Pull the Lever, straight on and down the side track: where the tram is at each moment and how
-// it is turned, from the lever to its stop. The rules and the numbers are those of the game: where the tracks lie (scene/geometry.js), the speed
-// (scene/motion/timing.js) and the wheels on the rails (scene/tram/tramPose.js). Only the curve is longer here, so it is
-// never steeper than the tram is painted. All lengths are in the units of the game.
+// it is turned, from the lever to its stop. The rules and the numbers are those of the game: where the tram waits and the turnout starts
+// (scene/geometry.js), the speed (scene/motion/timing.js) and the wheels on the rails (scene/tram/tramPose.js). Only the
+// curve is a bit longer here, and the side track a bit nearer, so the curve is never steeper than the tram is painted.
+// All lengths are in the units of the game.
 
-export const TRACK_Y = { main: 315, side: 485 };
+export const TRACK_Y = { main: 315, side: 465 };
 export const [WAIT_X, STOP_X] = [470, 1972];
-// The side track leaves the main track here, on a curve: start, two control points, end.
+// The side track leaves the main track here, on a curve: start, two control points, end. Its middle is almost straight, so
+// it is short and still not steep.
 export const BRANCH_X = 692;
 const CURVE = [
   [BRANCH_X, TRACK_Y.main],
-  [BRANCH_X + 380, TRACK_Y.main],
-  [BRANCH_X + 380, TRACK_Y.side],
-  [BRANCH_X + 760, TRACK_Y.side],
+  [BRANCH_X + 150, TRACK_Y.main],
+  [BRANCH_X + 310, TRACK_Y.side],
+  [BRANCH_X + 460, TRACK_Y.side],
 ];
 const CURVE_STEPS = 300;
 const TOP_SPEED = 900; // in a second

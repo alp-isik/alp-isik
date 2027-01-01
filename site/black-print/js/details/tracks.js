@@ -7,7 +7,7 @@ export const SLEEPER_STEP = 60;
 const SLEEPER_WIDTH = 22;
 const SLEEPER_END = 36;
 // The blades turn around their heel. The open one lies this far from its rail at the tip.
-const HEEL_X = BRANCH_X + 190;
+const HEEL_X = BRANCH_X + 120;
 export const BLADE_GAP = 16;
 
 const toPath = (places) => `M${places.map((place) => place.map((value) => value.toFixed(1)).join(' ')).join('L')}`;
