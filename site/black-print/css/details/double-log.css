@@ -65,7 +65,8 @@
   border-radius: 8px;
 }
 
-.phone [aria-disabled='true'] {
+/* Also under the mouse, which is still there after the press */
+.phone .button[aria-disabled='true'] {
   border-color: var(--line-soft);
   background: var(--paper-raised);
   color: var(--ink);

@@ -349,6 +349,18 @@ test.describe('the double log', () => {
     expect(problems).toEqual([]);
   });
 
+  test('the button that sends stays easy to read under the mouse', async ({ page }) => {
+    const { detail } = await openDetail(page, 'chorelog');
+    const button = detail.getByRole('button');
+    for (const name of ['Log a chore', 'Try again']) {
+      await isReady(detail, name);
+      await button.click(); // the mouse stays on it
+      await expect(button).toHaveText('Sending…');
+      await expect(button).toHaveCSS('color', 'rgb(238, 242, 244)');
+      await expect(button).toHaveCSS('background-color', 'rgb(20, 24, 28)');
+    }
+  });
+
   test('two fast presses send one chore', async ({ page }) => {
     const { detail } = await openDetail(page, 'chorelog');
     await detail.getByRole('button').dblclick();
