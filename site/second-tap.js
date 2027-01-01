@@ -1,12 +1,10 @@
 // For both looks. The second tap of a double tap is meant for what stood there at the first one. When that one opened a page or
 // jumped down, something else is under the finger now: a double click on "Photo album" also pressed the lamp of the album. So
-// a quick next tap inside the place of the link or button that was pressed does nothing when something else is there. All
-// other taps go through at once, also each one on the same button.
+// a quick next tap inside the place of the link that was pressed does nothing when something else is there. All other taps go
+// through at once, also each one on a button.
 // The time and the place decide, and not event.detail: an iPhone can say 1 for each tap.
 // It loads before the other scripts of a page, so it hears each tap first.
 
-// A page of the album that turns has its own rule (album/js/album.js).
-const PRESSABLE = 'a, button:not([data-turn])';
 const SOON_MS = 500;
 const LONGEST_MS = 2000; // who still taps after this time wants what is there now
 const KEY = 'last-press';
@@ -30,7 +28,7 @@ function keepPress({ place, firstAt, lastAt }) {
   }
 }
 
-// The last press that went through: { part, place, firstAt, lastAt }. One from the page before has no part.
+// The last press of a link that went through, or null after another press: { part, place, firstAt, lastAt }. One from the page before has no part.
 let last = readPress();
 let press = null; // the one that goes on now
 let isStopped = false;
@@ -53,7 +51,7 @@ const listen = (type, hear) => addEventListener(type, hear, { capture: true });
 
 listen('pointerdown', (event) => {
   if (!event.isPrimary) return;
-  const part = event.target.closest(PRESSABLE);
+  const part = event.target.closest('a');
   isStopped = isSecondTap(part, event);
   if (isStopped) {
     last.lastAt = Date.now();
