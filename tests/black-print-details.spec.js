@@ -1,6 +1,6 @@
 // The details of the black print: one hard thing of each project, drawn from the rules of the real app, to play with.
 import { expect, test } from '@playwright/test';
-import { DRIVE_LENGTH, DRIVE_SECONDS, getDistanceAt, getSecondsAt } from '../site/black-print/js/details/tram-way.js';
+import { ROUTES } from '../site/black-print/js/details/tram-way.js';
 
 test.use({ viewport: { width: 1600, height: 900 } });
 
@@ -480,57 +480,147 @@ test.describe('the double log', () => {
 
 test.describe('the drive of the tram', () => {
   const getSlider = (detail) => detail.getByRole('slider', { name: 'The place of the tram' });
+  const getAnswer = (detail, name) => detail.getByRole('button', { name });
   const countAhead = (detail) => detail.locator('.outline[data-planned]:not([data-passed])').count();
   // From the pull to the stop it takes more than 4 seconds.
   const waitForStop = (detail) =>
     expect(detail.getByRole('button', { name: 'Rewind' })).toBeVisible({ timeout: 10_000 });
 
   test('the speed is the one of the game', () => {
-    // 1800 faster in a second, up to 900: 900 * t * t while it speeds up, and then 900 in a second.
-    expect([0, 0.25, 0.5, 1].map(getDistanceAt)).toEqual([0, 56.25, 225, 675]);
-    expect(getDistanceAt(DRIVE_SECONDS)).toBe(DRIVE_LENGTH);
-    for (const seconds of [0.1, 0.5, 1.2, DRIVE_SECONDS - 0.1]) {
-      expect(getSecondsAt(getDistanceAt(seconds))).toBeCloseTo(seconds, 6);
+    for (const { length, seconds, getDistanceAt, getSecondsAt } of Object.values(ROUTES)) {
+      // 1800 faster in a second, up to 900: 900 * t * t while it speeds up, and then 900 in a second.
+      expect([0, 0.25, 0.5, 1].map(getDistanceAt)).toEqual([0, 56.25, 225, 675]);
+      expect(getDistanceAt(seconds)).toBe(length);
+      for (const now of [0.1, 0.5, 1.2, seconds - 0.1]) {
+        expect(getSecondsAt(getDistanceAt(now))).toBeCloseTo(now, 6);
+      }
     }
-  });
-
-  test('a pull shows the whole plan, and only then the tram drives through it', async ({ page }) => {
-    const { detail, problems } = await openDetail(page, 'pull-the-lever');
-    const { height } = await detail.boundingBox();
-    expect(await countAhead(detail)).toBe(0);
-    await expect(getSlider(detail)).toBeDisabled();
-    await detail.getByRole('button', { name: 'Pull the lever' }).click();
-    await expect.poll(() => countAhead(detail)).toBe(9);
-    await expect(getSlider(detail)).toHaveValue('0');
-    await expect.poll(async () => (await countAhead(detail)) < 9).toBe(true);
-    await waitForStop(detail);
-    expect(await countAhead(detail)).toBe(0);
-    await expect(getSlider(detail)).toHaveValue('100');
-    await expect(detail.getByText('Drag the tram', { exact: true })).toBeVisible();
-    // The plan was right: the last outline lies exactly around the tram.
-    const paths = await detail
-      .locator('.scene')
-      .evaluate((scene) =>
-        ['[data-planned]', '.tram-focus'].map((one) => scene.querySelector(`path${one}`).getAttribute('d')),
-      );
-    expect(paths[0]).toBe(paths[1]);
-    expect((await detail.boundingBox()).height).toBe(height);
-    expect(problems).toEqual([]);
-  });
-
-  test('more presses while it drives change nothing', async ({ page }) => {
-    const { detail } = await openDetail(page, 'pull-the-lever');
-    await detail.getByRole('button', { name: 'Pull the lever' }).dblclick();
-    await expect.poll(() => countAhead(detail)).toBe(9);
-    await detail.getByRole('button', { name: 'Pull the lever' }).click();
-    await waitForStop(detail);
-    await expect(getSlider(detail)).toHaveValue('100');
   });
 
   const getTakenRails = (detail) =>
     detail.locator('.rails').evaluateAll((rails) => rails.map((rail) => rail.hasAttribute('data-taken')));
   const getLeverTurn = (detail) =>
     detail.locator('.arm > g').evaluate((arm) => Number(arm.getAttribute('transform').match(/-?[\d.]+/)[0]));
+
+  // How many people on each track are still tied to it: who is hit lies turned.
+  const countTied = (detail) =>
+    detail.locator('.tied-person').evaluateAll((people) => {
+      const isTied = people.map((person) => person.getAttribute('transform').includes('rotate(0.0)'));
+      return [isTied.slice(0, 5), isTied.slice(5)].map((track) => track.filter(Boolean).length);
+    });
+
+  for (const { answer, tied, says } of [
+    { answer: 'Leave it kills 5 people', tied: [0, 1], says: 'Five people are gone. The lever is fine.' },
+    { answer: 'Pull it kills 1 person', tied: [5, 0], says: 'One person is gone. Five go home.' },
+  ]) {
+    test(`"${answer}": the whole plan, then the drive through it, and "Rewind" brings all back`, async ({ page }) => {
+      const { detail, problems } = await openDetail(page, 'pull-the-lever');
+      const { height } = await detail.boundingBox();
+      const status = detail.getByRole('status');
+      const [lever, rails] = [await getLeverTurn(detail), await getTakenRails(detail)];
+      expect(await countAhead(detail)).toBe(0);
+      expect(await countTied(detail)).toEqual([5, 1]);
+      await expect(getSlider(detail)).toBeDisabled();
+      await getAnswer(detail, answer).click();
+      await detail.evaluate(async (element) => {
+        const isWholePlan = () =>
+          element.querySelectorAll('.outline[data-planned]:not([data-passed])').length === 9 &&
+          element.querySelector('input').value === '0';
+        while (!isWholePlan()) await new Promise(requestAnimationFrame);
+      });
+      await expect(status).toHaveText(''); // the answers still stand there
+      await waitForStop(detail);
+      expect(await countAhead(detail)).toBe(0);
+      await expect(getSlider(detail)).toHaveValue('100');
+      await expect(detail.getByText('Drag the tram', { exact: true })).toBeVisible();
+      await expect(status).toHaveText(says);
+      expect(await countTied(detail)).toEqual(tied);
+      // The plan was right: the last outline lies exactly around the tram.
+      const paths = await detail
+        .locator('.scene')
+        .evaluate((scene) =>
+          ['[data-planned]', '.tram-focus'].map((one) => scene.querySelector(`path${one}`).getAttribute('d')),
+        );
+      expect(paths[0]).toBe(paths[1]);
+      expect((await detail.boundingBox()).height).toBe(height);
+
+      await detail.getByRole('button', { name: 'Rewind' }).click();
+      await expect(getAnswer(detail, 'Leave it')).toBeVisible();
+      await expect(getAnswer(detail, 'Leave it')).toHaveAttribute('aria-disabled', 'false');
+      await expect(status).toHaveText('');
+      expect(await countTied(detail)).toEqual([5, 1]);
+      expect(await getLeverTurn(detail)).toBe(lever);
+      expect(await getTakenRails(detail)).toEqual(rails);
+      await expect(getSlider(detail)).toHaveValue('0');
+      await expect(getSlider(detail)).toBeDisabled();
+      await expect(detail.locator('.outline[data-planned]')).toHaveCount(0);
+      await expect(detail.locator('.scene')).toHaveAttribute('viewBox', '236.0 150 1350 400');
+      expect((await detail.boundingBox()).height).toBe(height);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  for (const width of [320, 390]) {
+    test(`the lever, both answers and the tram are in the first picture, and nothing moves, at ${width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      const { detail } = await openDetail(page, 'pull-the-lever');
+      await detail.evaluate((element) => element.scrollIntoView({ block: 'end', behavior: 'instant' }));
+      for (const part of ['.painted-lever .touch', '.tram-view >> nth=0', '.pick >> nth=0', '.pick >> nth=1'])
+        await expect(detail.locator(part), part).toBeInViewport({ ratio: 0.9 });
+      // The first of the five stands at the edge. Their paintings are one file, so the box of one person is too large to measure.
+      const edge = await detail.locator('.tied-person').evaluateAll(([person]) => {
+        const halfPerson = 29;
+        const { right } = person.ownerSVGElement.getBoundingClientRect();
+        return right - new DOMPoint(halfPerson, 0).matrixTransform(person.getScreenCTM()).x;
+      });
+      expect(edge).toBeGreaterThanOrEqual(0);
+      // After the drive nothing under it moves.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const { height } = await detail.boundingBox();
+      for (const name of ['Leave it', 'Pull it']) {
+        await getAnswer(detail, name).click();
+        expect((await detail.boundingBox()).height).toBe(height);
+        await detail.getByRole('button', { name: 'Rewind' }).click();
+      }
+    });
+  }
+
+  test('the keys go from the answer to "Rewind" and back', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { detail } = await openDetail(page, 'pull-the-lever');
+    await getAnswer(detail, 'Leave it').press('Enter');
+    await expect(detail.getByRole('button', { name: 'Rewind' })).toBeFocused();
+    await expect(detail.getByRole('status')).toHaveText('Five people are gone. The lever is fine.');
+    await page.keyboard.press('Enter');
+    await expect(getAnswer(detail, 'Leave it')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Space');
+    await expect(detail.getByRole('status')).toHaveText('One person is gone. Five go home.');
+  });
+
+  test('who drags the tram back sees the people stand up', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { detail } = await openDetail(page, 'pull-the-lever');
+    await getAnswer(detail, 'Leave it').click();
+    expect(await countTied(detail)).toEqual([0, 1]);
+    await getSlider(detail).fill('10');
+    expect(await countTied(detail)).toEqual([5, 1]);
+    await expect(detail.getByRole('status')).toHaveText('');
+  });
+
+  test('more presses on both answers while it drives change nothing', async ({ page }) => {
+    const { detail } = await openDetail(page, 'pull-the-lever');
+    for (let press = 0; press < 5; press += 1) {
+      await getAnswer(detail, 'Pull it').click({ force: true });
+      await getAnswer(detail, 'Leave it').click({ force: true });
+    }
+    await expect.poll(() => countAhead(detail)).toBe(9);
+    await waitForStop(detail);
+    await expect(getSlider(detail)).toHaveValue('100');
+    await expect(detail.getByRole('status')).toHaveText('One person is gone. Five go home.');
+  });
 
   // Takes the knob of the lever, and moves it by this share of the width of its touch area.
   async function grabLever(page, detail, share) {
@@ -575,18 +665,18 @@ test.describe('the drive of the tram', () => {
     await waitForStop(detail);
     expect(await getTakenRails(detail)).not.toEqual(straight);
     await detail.getByRole('button', { name: 'Rewind' }).press('Enter');
-    await expect(detail.getByRole('button', { name: 'Pull the lever' })).toBeFocused();
+    await expect(getAnswer(detail, 'Pull it')).toBeVisible();
     expect(await getLeverTurn(detail)).toBe(atRest);
     expect(await getTakenRails(detail)).toEqual(straight);
   });
 
-  test('the lever moves by itself only until the first pull, and never with less motion', async ({ page }) => {
+  test('the lever moves by itself only until the first answer, and never with less motion', async ({ page }) => {
     const { detail } = await openDetail(page, 'pull-the-lever');
     const countLeans = () => detail.locator('.arm').evaluate((arm) => arm.getAnimations().length);
     expect(await countLeans()).toBe(1);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(await countLeans()).toBe(0);
-    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    await getAnswer(detail, 'Pull it').click();
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     expect(await countLeans()).toBe(0);
   });
@@ -594,7 +684,7 @@ test.describe('the drive of the tram', () => {
   test('the front of the tram stays in the picture while the plan shows on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const { detail } = await openDetail(page, 'pull-the-lever');
-    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    await getAnswer(detail, 'Pull it').click();
     const seen = await detail.locator('.scene').evaluate(async (scene) => {
       const view = scene.parentElement;
       const rights = [];
@@ -607,22 +697,10 @@ test.describe('the drive of the tram', () => {
     expect(seen).toBeGreaterThan(40);
   });
 
-  test('"Rewind" drives the tram back, and everything is as before', async ({ page }) => {
-    const { detail } = await openDetail(page, 'pull-the-lever');
-    await detail.getByRole('button', { name: 'Pull the lever' }).click();
-    await waitForStop(detail);
-    await detail.getByRole('button', { name: 'Rewind' }).click();
-    await expect(detail.getByRole('button', { name: 'Pull the lever' })).toBeVisible();
-    await expect(getSlider(detail)).toHaveValue('0');
-    await expect(getSlider(detail)).toBeDisabled();
-    await expect(detail.locator('.outline[data-planned]')).toHaveCount(0);
-    await expect(detail.locator('.scene')).toHaveAttribute('viewBox', '236.0 150 1350 400');
-  });
-
   for (const moment of ['plan', 'drive']) {
     test(`a ${moment} that the visitor scrolls away from is over when they come back`, async ({ page }) => {
       const { detail } = await openDetail(page, 'pull-the-lever');
-      await detail.getByRole('button', { name: 'Pull the lever' }).click();
+      await getAnswer(detail, 'Pull it').click();
       if (moment === 'drive') await expect(getSlider(detail)).toBeEnabled();
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
       await waitForStop(detail);
@@ -635,12 +713,9 @@ test.describe('the drive of the tram', () => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const { detail } = await openDetail(page, 'pull-the-lever');
-      await detail.getByRole('button', { name: 'Pull the lever' }).click();
+      await getAnswer(detail, 'Pull it').click();
       const scene = await detail.locator('.scene').boundingBox();
-      const [x, y] = [
-        scene.x + scene.width * (width === 390 ? 0.7 : 0.82),
-        scene.y + scene.height * (width === 390 ? 0.55 : 0.72),
-      ];
+      const [x, y] = [scene.x + scene.width * (width === 390 ? 0.7 : 0.82), scene.y + scene.height * 0.72];
       await page.mouse.move(x, y);
       await page.mouse.down();
       await page.mouse.move(x - scene.width * 0.2, y, { steps: 5 });
@@ -661,7 +736,7 @@ test.describe('the drive of the tram', () => {
   test('the arrow keys move the tram', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const { detail } = await openDetail(page, 'pull-the-lever');
-    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    await getAnswer(detail, 'Pull it').click();
     const slider = getSlider(detail);
     await slider.focus();
     await page.keyboard.press('ArrowLeft');
@@ -720,7 +795,7 @@ test.describe('the drive of the tram', () => {
     };
     await check();
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    await getAnswer(detail, 'Pull it').click();
     for (const percent of [0, 20, 30, 35, 40, 45, 55, 60, 70, 100]) {
       await slider.fill(String(percent));
       await check();
@@ -730,23 +805,23 @@ test.describe('the drive of the tram', () => {
     expect([views[0], views.at(-1)]).toEqual([0, 0]);
   });
 
-  test('the paintings of the tram load only when the drawing comes near', async ({ page }) => {
+  test('the paintings of the tram and the people load only when the drawing comes near', async ({ page }) => {
     const paintings = [];
     page.on('response', (response) => {
-      if (response.url().includes('/drive-tram-')) paintings.push(response.status());
+      if (/\/drive-(tram|people)/.test(response.url())) paintings.push(response.status());
     });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     expect(paintings).toEqual([]);
     await page.locator('#project-pull-the-lever .scene').scrollIntoViewIfNeeded();
-    await expect.poll(() => paintings.length).toBeGreaterThanOrEqual(4);
+    await expect.poll(() => paintings.length).toBeGreaterThanOrEqual(5);
     expect(paintings.every((status) => status === 200)).toBe(true);
   });
 
   test('with less motion the plan and the end are there at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const { detail } = await openDetail(page, 'pull-the-lever');
-    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    await getAnswer(detail, 'Pull it').click();
     expect(await getSlider(detail).inputValue()).toBe('100');
     await expect(detail.locator('.outline[data-planned]')).toHaveCount(9);
     await detail.getByRole('button', { name: 'Rewind' }).click();

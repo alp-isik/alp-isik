@@ -46,9 +46,9 @@ export function makeQuestion({ onPick, onRewind }) {
       if (hadFocus && isAfter && !wasAfter) rewind.focus({ preventScroll: true });
       if (hadFocus && !isAfter && wasAfter) buttons[0].button.focus({ preventScroll: true });
     },
-    // Only while it is true: who drags the tram back sees them stand up.
+    // After the drive, and only while it is true: who drags the tram back sees them stand up.
     tell(picked, areGone) {
-      const line = areGone ? ANSWERS[picked].outcome : '';
+      const line = areGone && element.hasAttribute('data-after') ? ANSWERS[picked].outcome : '';
       if (outcome.textContent !== line) outcome.textContent = line;
     },
   };

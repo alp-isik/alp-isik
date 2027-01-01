@@ -155,7 +155,7 @@
   cursor: grabbing;
 }
 
-/* The answers. After the drive its line and "Rewind" take their place, in the same room, so nothing moves. */
+/* The answers. The line is never hidden, only empty, so a screen reader says it. After the drive its line and "Rewind" take their place, in the same room, so nothing moves. */
 .question {
   display: grid;
   max-width: 480px;
@@ -174,12 +174,17 @@
 }
 
 .after {
+  pointer-events: none;
   grid-template-columns: minmax(0, 1fr) auto;
   font-size: 1.125rem;
   line-height: 1.35;
 }
 
-.question:not([data-after]) .after,
+.after p {
+  text-wrap: balance;
+}
+
+.question:not([data-after]) .after button,
 .question[data-after] .picks {
   visibility: hidden;
 }
@@ -187,7 +192,7 @@
 .button.pick {
   flex-direction: column;
   min-height: 64px;
-  padding: 6px 8px;
+  padding: 6px 2px;
   line-height: 1.3;
 }
 
@@ -204,11 +209,15 @@
   color: var(--muted);
 }
 
+.after button {
+  pointer-events: auto;
+}
+
 .question [aria-disabled='true'] {
   cursor: default;
 }
 
-/* Until the first pull the lever leans a little now and then. */
+/* Until the first answer the lever leans a little now and then. */
 @media (prefers-reduced-motion: no-preference) {
   .painted-lever .arm {
     transition: transform 200ms var(--calm);
@@ -250,5 +259,12 @@
   }
   .question {
     max-width: none;
+  }
+}
+
+/* On the smallest phones the line after the drive needs three lines */
+@media (max-width: 359px) {
+  .question {
+    min-height: 5rem;
   }
 }

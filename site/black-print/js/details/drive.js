@@ -283,7 +283,7 @@ export function makeDrive() {
       make(
         'p',
         { class: 'drive-note' },
-        'The white outlines are the whole drive, worked out before the tram leaves. So it can also go back.',
+        'White outlines show the drive before the tram leaves: it is all worked out first, so it can also go back.',
       ),
     ],
     draw,

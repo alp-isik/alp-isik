@@ -14,7 +14,7 @@ const SOLES_UNDER_RAIL = 15.5; // the soles are this far under the near rail
 const HALF_WIDTH = 29; // from the middle of a person to the side that the tram touches
 
 const FLIGHT_SECONDS = 0.65;
-const FLIGHT_HEIGHT = 50;
+const FLIGHT_HEIGHT = { main: 16, side: 60 }; // over the main track is less room
 const TOUCHDOWN = 0.75; // after this share of the flight they touch the ground, and then they hop once
 const HOP = 0.12;
 const LYING_SCALE = 1.17; // who lies on the ground is seen in full length
@@ -39,11 +39,11 @@ function getHeight(share) {
 }
 
 // share: from 0, tied to the track, to 1, on the ground.
-function getFlight({ x, y, to: [toX, toY, tilt] }, share) {
+function getFlight({ x, y, to: [toX, toY, tilt], height }, share) {
   const way = 1 - (1 - share) ** 2.5; // fast at the hit, then slower
   const turn = Math.sin((Math.min(1, share / TOUCHDOWN) * Math.PI) / 2) * (90 + tilt);
   const scale = 1 + (LYING_SCALE - 1) * Math.min(1, share / 0.4);
-  const place = [x + (toX - x) * way, y + (toY - y) * way - FLIGHT_HEIGHT * getHeight(share)];
+  const place = [x + (toX - x) * way, y + (toY - y) * way - height * getHeight(share)];
   return `translate(${place.map((value) => value.toFixed(1)).join(' ')}) rotate(${turn.toFixed(1)}) scale(${scale.toFixed(3)})`;
 }
 
@@ -52,7 +52,7 @@ function makePerson(side, { x, to }, column) {
   const image = make('image', SHEET);
   const box = { x: -CELL.width / 2, y: MIDDLE + 1 - CELL.height, ...CELL };
   const face = make('svg', box, image);
-  const spot = { x, y: getRailY(x) + SOLES_UNDER_RAIL - MIDDLE, to };
+  const spot = { x, y: getRailY(x) + SOLES_UNDER_RAIL - MIDDLE, to, height: FLIGHT_HEIGHT[side] };
   const hitSeconds = getSecondsAt(getDistanceAtX(x - HALF_WIDTH, (pose) => getFrontX(pose, getRailY)));
   return { side, element: make('g', { class: 'tied-person' }, face), image, face, column, spot, hitSeconds };
 }
