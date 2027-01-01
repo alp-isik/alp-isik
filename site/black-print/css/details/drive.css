@@ -95,7 +95,7 @@
 /* At the stop of the tram: over its roof, and on the main track under it */
 .drag-hint {
   position: absolute;
-  top: 26%;
+  top: 16%;
   left: 82%;
   padding: 2px 10px;
   border: 1px solid var(--line-button);
@@ -252,7 +252,7 @@
 
 @media (max-width: 799px) {
   .drive .scene {
-    aspect-ratio: 800 / 400;
+    aspect-ratio: 870 / 400;
   }
   .drag-hint {
     left: 71%;

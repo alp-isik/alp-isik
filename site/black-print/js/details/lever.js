@@ -9,7 +9,7 @@ const PLACE = { x: 615, y: 526 }; // the middle of the ground under the box
 const BOX = { x: -68, y: -82, width: 136, height: 82 };
 const AXLE = { x: -8.4, y: -35, bolt: 9.5 };
 const ARM = { x: -11.5, y: -126, width: 23, height: 126 };
-const TOUCH = 'M-88 -168H88V12H-88Z'; // more than 44 px, also on a small phone
+const TOUCH = 'M-104 -184H104V24H-104Z'; // more than 44 px, also on a small phone
 const PLATE = 'M-76 -14H90L76 9H-90Z';
 // The arm is painted straight up. It rests to the right, and a pull brings it to the left.
 const [REST_TURN, OVER_TURN] = [27, -20];

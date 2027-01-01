@@ -20,12 +20,31 @@ const BACK_SECONDS = 0.6; // the view goes back to the tram, before it leaves
 const REWIND_SPEED = 1.3; // as in the game
 
 // The drawing shows a part of the tracks, and goes along with the tram, as the camera of the game does.
-const SCENE = { left: 236, right: 2200, top: 150, height: 400 };
-const [WIDE, NARROW] = [1350, 800]; // how much of it shows
-const PLAN_LEFT = 570; // the view goes along the plan only this far, so the front of the waiting tram stays in it
-const NARROW_SCREEN = '(max-width: 799px)'; // the same as in drive.css
+// left, width: what shows before the drive, from the tram to the last of the five. driveWidth: what shows from the turnout
+// on. On a phone that is less, so the tram gets larger there.
+// planX: the view goes along the plan as far as for a tram at this x, so the front of the waiting tram stays in it.
+const SCENE = { right: 2200, middleY: 350, driveHeight: 400 };
+const WIDE = { left: 236, width: 1350, driveWidth: 1350, planX: 1287 };
+const NARROW = { left: 250, width: 1240, driveWidth: 870, planX: WAIT_X };
+const NARROW_SCREEN = '(max-width: 799px)'; // the same as in drive.css, and so are both shapes
 
 const soften = (share) => share * share * (3 - 2 * share);
+
+// Where the tram stands in the picture, as a share of its width: before the drive, and at its stop.
+const getTramShares = ({ left, width, driveWidth }) => [
+  (WAIT_X - left) / width,
+  (STOP_X - (SCENE.right - driveWidth)) / driveWidth,
+];
+
+// The part of the scene that shows a tram at this x. The tram goes evenly from its first place in the picture to its last.
+function getViewBox(view, x) {
+  const [first, last] = getTramShares(view);
+  const tramShare = first + ((last - first) * (x - WAIT_X)) / (STOP_X - WAIT_X);
+  const closer = soften(Math.min(1, (x - WAIT_X) / (BRANCH_X - WAIT_X)));
+  const width = view.width + (view.driveWidth - view.width) * closer;
+  const height = (SCENE.driveHeight * width) / view.driveWidth;
+  return `${(x - tramShare * width).toFixed(1)} ${SCENE.middleY - height / 2} ${width} ${height}`;
+}
 
 const NEAR = '800px';
 
@@ -93,12 +112,10 @@ export function makeDrive() {
   let hasDragged = false;
   let frame = 0;
 
-  const getWidth = () => (matchMedia(NARROW_SCREEN).matches ? NARROW : WIDE);
-  const getLastLeft = () => SCENE.right - SCENE.left - getWidth(); // how far the view can go
+  const getView = () => (matchMedia(NARROW_SCREEN).matches ? NARROW : WIDE);
 
   function draw() {
-    const left = SCENE.left + (getLastLeft() * (lookX - WAIT_X)) / (STOP_X - WAIT_X);
-    scene.setAttribute('viewBox', `${left.toFixed(1)} ${SCENE.top} ${getWidth()} ${SCENE.height}`);
+    scene.setAttribute('viewBox', getViewBox(getView(), lookX));
     const pose = route.getPose(distance);
     tram.setPoses(getViewPoses(pose, route.getRailY));
     focusRing.setAttribute('d', getOutline(pose, route.getRailY));
@@ -200,8 +217,8 @@ export function makeDrive() {
 
   function showPlan() {
     setPhase('plan');
-    const farthest = ((PLAN_LEFT - SCENE.left) * (STOP_X - WAIT_X)) / getLastLeft();
-    const lookTo = (share) => (lookX = WAIT_X + farthest * soften(share));
+    const { planX } = getView();
+    const lookTo = (share) => (lookX = WAIT_X + (planX - WAIT_X) * soften(share));
     play(
       PLAN_SECONDS + BACK_SECONDS,
       (now) => {
@@ -229,7 +246,7 @@ export function makeDrive() {
 
   lever.listen({
     canGrab: () => phase === 'rest',
-    getPerPixel: () => getWidth() / scene.clientWidth,
+    getPerPixel: () => getView().width / scene.clientWidth,
     onMove(share) {
       view.removeAttribute('data-untouched');
       setPhase('hold');
@@ -255,8 +272,8 @@ export function makeDrive() {
     event.preventDefault();
     tram.element.setPointerCapture(event.pointerId);
     const grabbedX = route.getPose(distance).x;
-    const seen = 1 - getLastLeft() / (STOP_X - WAIT_X);
-    const perPixel = getWidth() / scene.clientWidth / seen;
+    const [first, last] = getTramShares(getView());
+    const perPixel = (STOP_X - WAIT_X) / (last - first) / scene.clientWidth;
     const toDistance = (clientX) => route.getDistanceAtX(grabbedX + (clientX - event.clientX) * perPixel);
     const move = ({ clientX }) => moveByHand(toDistance(clientX));
     const letGo = () => {
