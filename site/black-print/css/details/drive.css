@@ -1,20 +1,22 @@
-/* The tracks over the whole sheet, and under them the lever and the drive over its time. */
+/* The tracks over the whole sheet, and under them the lever. */
 .detail-paper.drive {
   display: grid;
-  grid-template-columns: calc(var(--span) / 3 * var(--unit)) minmax(0, 1fr);
-  gap: 20px 0;
-  padding: calc(1.25 * var(--unit)) var(--side) 20px;
+  gap: 20px;
+  padding: calc(1.25 * var(--unit)) var(--side) 24px;
 
   --side: calc(var(--edge) * var(--unit));
 }
 
+.drive .view {
+  position: relative;
+  margin: 0 calc(-1 * var(--side)); /* to both edges of the sheet: the tracks go on */
+}
+
 .drive .scene {
-  grid-column: 1 / -1;
-  width: calc(100% + 2 * var(--side)); /* to both edges of the sheet: the tracks go on */
   height: auto;
-  margin: 0 calc(-1 * var(--side));
   aspect-ratio: 1350 / 384;
   overflow: hidden;
+  touch-action: pan-y; /* a finger that goes up or down scrolls the page */
 }
 
 .scene * {
@@ -40,19 +42,82 @@
   stroke-opacity: 0.5;
 }
 
-/* The steps of the drive: far apart where the tram is fast */
-.scene .steps-ahead {
+/* The plan: the tram at some moments of its drive. Where it was already, only a trace is left. */
+.scene .outline {
+  fill: var(--paper);
+  fill-opacity: 0.88;
   stroke: var(--ink);
-  stroke-width: 3.5;
-  stroke-linecap: round;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.scene .outline[data-planned] {
+  opacity: 0.9;
+}
+
+.scene .outline[data-planned][data-passed] {
+  opacity: 0.2;
+}
+
+[data-can-drag] .tram {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+[data-dragged] .tram {
+  cursor: grabbing;
+}
+
+/* The slider for the keys and a screen reader: the tram is its handle */
+.view input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene .tram-focus {
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  visibility: hidden;
+}
+
+.view:has(input:focus-visible) .tram-focus {
+  visibility: visible;
+}
+
+/* Over the roof of the tram at its stop */
+.drag-hint {
+  position: absolute;
+  top: 27%;
+  left: 82%;
+  padding: 2px 10px;
+  border: 1px solid var(--line-button);
+  background: var(--paper);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.drag-hint::before {
+  content: '\2194\00a0\00a0' / '';
 }
 
 .drive .controls {
-  display: grid;
-  align-content: space-between;
-  justify-items: start;
-  gap: 16px;
-  padding-right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px 32px;
+}
+
+.drive .controls p {
+  max-width: 60ch;
+  color: var(--muted);
+  text-wrap: balance;
 }
 
 .lever {
@@ -60,6 +125,11 @@
   min-width: 200px;
   min-height: 60px;
   padding: 0 18px 0 10px;
+}
+
+.lever[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .lever svg {
@@ -83,54 +153,11 @@
   transform: rotate(32deg);
 }
 
-.readings {
-  display: grid;
-  gap: 2px;
-  font-size: 1.125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.readings div {
-  display: grid;
-  grid-template-columns: 4.5rem auto;
-}
-
-.readings dt {
-  color: var(--muted);
-}
-
-.readings dd {
-  margin: 0;
-}
-
-.drive .graph {
-  height: 170px;
-}
-
-.drive .graph span {
-  padding: 0 6px;
-  transform: translate(-50%, -100%);
-}
-
-.drive .graph span:first-of-type {
-  top: 24px;
-}
-
-.drive .graph span:last-of-type {
-  transform: translate(4px, -90%);
-}
-
 @media (max-width: 999px) {
   .detail-paper.drive {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 16px var(--side);
+    padding: 16px var(--side) 20px;
 
     --side: 24px;
-  }
-  .drive .controls {
-    grid-template-columns: auto auto;
-    align-items: center;
-    padding: 0;
   }
 }
 
@@ -138,21 +165,17 @@
   .drive .scene {
     aspect-ratio: 800 / 384;
   }
+  .drag-hint {
+    left: 71%;
+  }
 }
 
 @media (max-width: 599px) {
   .drive .controls {
-    grid-template-columns: minmax(0, 1fr);
+    display: grid;
   }
   .lever {
     width: 100%;
-  }
-  .readings {
-    grid-template-columns: repeat(3, 1fr);
-    width: 100%;
-  }
-  .readings div {
-    grid-template-columns: auto;
   }
 }
 

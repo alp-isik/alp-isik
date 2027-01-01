@@ -13,6 +13,15 @@ const VIEWS = [
   { name: 30, slope: 15.1, width: 365.5, height: 229, middle: 138.1, joint: [124.6, 192], wheels: [-100.7, 127.8] },
   { name: 45, slope: 25, width: 348.3, height: 259.1, middle: 117.4, joint: [102.7, 203.3], wheels: [-83.1, 112.6] },
 ];
+// The lines of each painting, without its wheels: around the tram, and the corner between its side and its front.
+// From the left top corner of the painting.
+// prettier-ignore
+const OUTLINES = [
+  { around: [[6, 37], [13, 25], [26, 18], [70, 18], [70, 12], [83, 4], [127, 4], [139, 12], [139, 18], [239, 18], [239, 12], [252, 4], [295, 4], [307, 12], [307, 18], [356, 18], [370, 25], [375, 37], [376, 153], [371, 157], [11, 157], [5, 153]], corner: [] },
+  { around: [[6, 40], [13, 28], [56, 16], [57, 13], [70, 3], [105, 3], [119, 6], [139, 13], [141, 18], [177, 25], [203, 25], [217, 14], [274, 13], [292, 23], [295, 28], [344, 31], [371, 39], [379, 49], [383, 86], [383, 157], [376, 163], [318, 186], [11, 152], [6, 145]], corner: [[325, 75], [317, 86], [318, 186]] },
+  { around: [[6, 39], [15, 26], [51, 17], [64, 4], [86, 3], [114, 8], [130, 19], [175, 31], [194, 23], [252, 25], [269, 38], [342, 52], [354, 62], [360, 97], [361, 186], [355, 196], [277, 216], [10, 148], [5, 141]], corner: [[289, 89], [278, 97], [276, 216]] },
+  { around: [[6, 35], [14, 23], [47, 15], [62, 4], [86, 4], [111, 11], [125, 23], [166, 35], [173, 34], [201, 33], [234, 43], [252, 52], [325, 74], [336, 86], [344, 129], [346, 215], [339, 228], [238, 239], [10, 143], [5, 134]], corner: [[256, 102], [249, 115], [238, 239]] },
+];
 const getRise = (degrees) => Math.tan((degrees * Math.PI) / 180);
 const OVERLAP = 1; // the cars share this much of the bellows, so no line shows between them
 const BLEND = 0.12; // one painting goes over into the next in this share of the way between them
@@ -63,6 +72,21 @@ export function getViewPoses({ x, turn }, getRailY) {
     });
     return { cars, opacity: getOpacity(index, position) };
   });
+}
+
+// The lines of the tram as it stands then, as a path: those of the painting which shows, with the lean of each car.
+export function getOutline(pose, getRailY) {
+  const shown = Math.round(getPosition(pose.turn));
+  const { cars } = getViewPoses(pose, getRailY)[shown];
+  const [jointX, jointY] = VIEWS[shown].joint;
+  const toPath = (points) =>
+    points.map(([x, y], index) => {
+      const [scaleX, lean, , scaleY, toX, toY] = cars[x < jointX ? 0 : 1];
+      const place = [(x - jointX) * scaleX + toX, (x - jointX) * lean + (y - jointY) * scaleY + toY];
+      return `${index ? 'L' : 'M'}${place.map((value) => value.toFixed(1)).join(' ')}`;
+    });
+  const { around, corner } = OUTLINES[shown];
+  return [...toPath(around), 'Z', ...toPath(corner)].join('');
 }
 
 // One of the two cars: the painting from one x to another, around the joint.
