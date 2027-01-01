@@ -109,7 +109,8 @@ export function makeDoubleLog() {
     await wait(FALL_MS);
     answer.remove();
     phoneSays.textContent = 'Not logged: no connection.';
-    status.textContent = 'The answer gets lost. The phone says: Not logged, no connection.';
+    serverSays.textContent = 'Saved. Your phone does not know.';
+    status.textContent = 'The answer gets lost. The server has the chore, but the phone says: Not logged, no connection.';
     setStep('lost', 'Try again');
   }
 

@@ -311,6 +311,7 @@ test.describe('the double log', () => {
     await isReady(detail, 'Try again');
     await expectStory(detail, { sent: 1, counted: 1, cards: 1 });
     await expect(detail.locator('.phone .says')).toHaveText('Not logged: no connection.');
+    await expect(detail.locator('.server .says')).toHaveText('Saved. Your phone does not know.');
     await expect(detail.getByRole('status')).toContainText('The answer gets lost');
 
     await press(detail, 'Try again');

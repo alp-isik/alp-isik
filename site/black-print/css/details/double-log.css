@@ -275,9 +275,6 @@
   .server {
     --top: 12px;
   }
-  .server .says {
-    min-height: 1.5rem;
-  }
   .server::after {
     height: 32px; /* one drawer */
     margin: 12px -16px -16px;
