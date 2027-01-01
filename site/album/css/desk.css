@@ -319,7 +319,7 @@ button.thing:active > img:first-child {
   }
 }
 
-/* ---- The light of a window on the desk, where the sun of this hour puts it (setSunlight in album.js) ---- */
+/* ---- The light of a window on the desk, where the sun of this hour puts it (setSunlight in light.js) ---- */
 .sunlight {
   position: fixed;
   inset: -6% -10%;
