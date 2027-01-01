@@ -261,11 +261,7 @@
 }
 
 @media (max-width: 359px) {
-  /* Its longest words on one line, so nothing moves when they change */
-  .file .button {
-    padding: 0 4px;
-  }
-    .recipe-step p:last-child {
+  .recipe-step p:last-child {
     min-height: 4.5em;
   }
 }
