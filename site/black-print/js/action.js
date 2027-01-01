@@ -22,11 +22,12 @@ function makeStepButton(name, path) {
   return make('button', { class: 'button arrow-button', type: 'button', 'aria-label': name }, icon);
 }
 
-// Is done when the film has a picture to show, when it cannot load, or after the longest wait.
+// Is done when the film has a picture to show, when it cannot load, or after the longest wait. A film that loaded already
+// and then jumps to another second says only `canplay` again, never `loadeddata`.
 function waitForFilm(film) {
   if (film.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return Promise.resolve();
   const comes = (event) => new Promise((resolve) => film.addEventListener(event, resolve, { once: true }));
-  return Promise.race([comes('loadeddata'), comes('error'), wait(FILM_WAIT_MS)]);
+  return Promise.race([comes('loadeddata'), comes('canplay'), comes('error'), wait(FILM_WAIT_MS)]);
 }
 
 // The screen of the app after the action, over its film. It plays only while it shows.

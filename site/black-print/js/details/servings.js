@@ -3,7 +3,7 @@
 // lines are those of recipes/american-pancakes.md in the app, each with its real number.
 import { make } from '../make.js';
 import { findProblems, roundToFraction, scaleIngredient, scaleText } from './amounts.js';
-import { makeScale } from './frame.js';
+import { makeScale } from './scale.js';
 
 const FILE = 'recipes/american-pancakes.md';
 const WRITTEN = 4; // the servings in the file

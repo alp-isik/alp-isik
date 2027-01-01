@@ -111,6 +111,17 @@ test('both looks say the same facts', async ({ page }) => {
   const code = await readLinks(`.project:nth-child(-n + ${IN_BOTH}) .project-head ${isCode}`);
   const names = (await page.locator('.project h3').allTextContents()).slice(0, IN_BOTH);
   const about = await page.locator('.project-head .about').allTextContents();
+  // The stops of his road that stand in both looks with a date
+  const readDates = (stops, title) =>
+    page.locator(stops).evaluateAll(
+      (all, name) =>
+        all.flatMap((stop) => {
+          const date = stop.querySelector('.date');
+          return date ? [`${stop.querySelector(name).textContent}, ${date.textContent}`] : [];
+        }),
+      title,
+    );
+  const dates = await readDates('.road > li', 'h3');
 
   await page.goto('/album/#hello');
   await isReady(page);
@@ -128,6 +139,9 @@ test('both looks say the same facts', async ({ page }) => {
   for (const [index, id] of ['meanwhile', 'chorelog', 'lever'].entries()) {
     expect(await read(page.locator(`#${id} .what`))).toBe(about[index]);
   }
+  const albumDates = await readDates('.way > li', 'h4');
+  expect(albumDates).toHaveLength(4);
+  expect(dates).toEqual(expect.arrayContaining(albumDates));
 });
 
 test('an old address of an album page opens that page in the album', async ({ page }) => {

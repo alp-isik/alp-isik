@@ -8,21 +8,6 @@ import { makeServings } from './servings.js';
 
 const DETAILS = { globe: makeGlobe, 'double-log': makeDoubleLog, drive: makeDrive, servings: makeServings };
 
-// The scale of a ruler with its handle, like the one over the layers. gaps: from one long tick to the next, small: the
-// short steps in each. words: what stands under the long ticks.
-export function makeScale({ name, max, gaps, small, words }) {
-  const slider = make('input', { type: 'range', min: 0, max, step: 'any', value: 0, 'aria-label': name });
-  const scale = make('div', { class: 'scale' }, slider);
-  const texts = words.map((word, index) => make('span', { style: `left:${(100 * index) / gaps}%` }, word));
-  const element = make(
-    'div',
-    { class: 'detail-ruler', style: `--gaps:${gaps};--small:${small}` },
-    scale,
-    make('div', { class: 'scale-words', 'aria-hidden': 'true' }, ...texts),
-  );
-  return { element, slider };
-}
-
 export const makeProof = ({ label, text }) => make('p', { class: 'proof' }, make('span', {}, label), text);
 
 // A detail gives { parts }, and when it needs them draw, which runs when its size changes, onShow and onHide: nothing is drawn

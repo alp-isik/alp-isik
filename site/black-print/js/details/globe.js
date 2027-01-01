@@ -3,8 +3,8 @@
 import { make } from '../make.js';
 import { prefersCalm } from '../motion.js';
 import { circle, line, paint } from '../shapes.js';
-import { makeScale } from './frame.js';
 import { getBall, paintBall, toVector } from './globe-ball.js';
+import { makeScale } from './scale.js';
 import { DAY_MS, getSunDay, getSunHeight, getSunPoint, HOUR_MS, toDegrees, toHalfTurn, wrap } from './sun.js';
 
 // Cities all around the Earth, so at each moment some have day and some have night.

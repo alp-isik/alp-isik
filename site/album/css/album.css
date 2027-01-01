@@ -2778,6 +2778,7 @@ button.thing:active > img:first-child {
   }
   .tags {
     gap: 0.3rem 0.7rem;
+    margin-top: 1.6rem;
   }
   .tags li {
     font-size: 1.1rem;
