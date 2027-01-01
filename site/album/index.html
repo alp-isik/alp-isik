@@ -7,7 +7,10 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="darkreader-lock" />
     <title>Alp Işık, full-stack web developer</title>
-    <meta name="description" content="Alp Işık builds full-stack web apps: Meanwhile, ChoreLog and Pull the Lever." />
+    <meta
+      name="description"
+      content="Alp Işık builds full-stack web apps: Meanwhile, ChoreLog, Pull the Lever and Chef Sloth."
+    />
     <link rel="canonical" href="https://alp.isik.no/album/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://alp.isik.no/album/" />
@@ -16,7 +19,7 @@
     <meta property="og:image" content="https://alp.isik.no/share.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="An open photo album on a desk, with a photo of Alp and three projects" />
+    <meta property="og:image:alt" content="An open photo album on a desk, with a photo of Alp and four projects" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" sizes="48x48" href="../icon.png" />
     <link rel="icon" type="image/svg+xml" href="../icon.svg" />
@@ -96,7 +99,10 @@
         <a class="lever" data-leaf="7" href="#lever"
           ><span class="long">Pull the Lever</span><span class="short">Lever</span></a
         >
-        <a class="about" data-leaf="9" href="#about"
+        <a class="sloth" data-leaf="9" href="#sloth"
+          ><span class="long">Chef Sloth</span><span class="short">Sloth</span></a
+        >
+        <a class="about" data-leaf="11" href="#about"
           ><span class="long">About me</span><span class="short">About</span></a
         >
       </nav>
@@ -175,8 +181,8 @@
           <div class="page right">
             <span class="flap right hello" aria-hidden="true"></span>
             <h2 class="own">My projects</h2>
-            <div class="three">
-              <article class="open big earth">
+            <div class="four">
+              <article class="open earth">
                 <figure class="print">
                   <i></i><i></i><i></i><i></i
                   ><img
@@ -236,6 +242,27 @@
                       ><a href="https://github.com/alp-isik/pull-the-lever" aria-label="Code of Pull the Lever">Code</a>
                     </p>
                     <p>A game of hard choices</p>
+                  </figcaption>
+                </figure>
+              </article>
+              <article class="open sloth">
+                <figure class="print">
+                  <i></i><i></i><i></i><i></i
+                  ><img
+                    data-day="../img/chef-sloth/slider-day.webp"
+                    data-night="../img/chef-sloth/slider-night.webp"
+                    alt="The recipes in Chef Sloth: a stack of pancakes with strawberries"
+                    width="780"
+                    height="1484"
+                    decoding="async"
+                  />
+                  <figcaption>
+                    <h3><a class="whole" href="#sloth">Chef Sloth</a></h3>
+                    <p class="quick">
+                      <a data-live="sloth" aria-label="Live of Chef Sloth">Live</a
+                      ><a href="https://github.com/alp-isik/chef-sloth" aria-label="Code of Chef Sloth">Code</a>
+                    </p>
+                    <p>Easy recipes for lazy days</p>
                   </figcaption>
                 </figure>
               </article>
@@ -820,8 +847,121 @@
             />
           </div>
         </section>
+        <section
+          class="spread sloth"
+          id="sloth"
+          data-title="Chef Sloth - Alp Işık"
+          tabindex="-1"
+          aria-label="Chef Sloth - Alp Işık"
+          data-merge
+        >
+          <div class="page left">
+            <h2>Chef Sloth</h2>
+            <p class="what">
+              Easy food, desserts and drinks for little work, on the phone in the kitchen. Slide the sloth to say how
+              lazy you are, and the list gets shorter.
+            </p>
+            <p class="text">How lazy are you today? The sloth does not judge.</p>
+            <figure class="print view tilt-b">
+              <i></i><i></i><i></i><i></i
+              ><img
+                data-day="../img/chef-sloth/wall-day.webp"
+                data-night="../img/chef-sloth/wall-night.webp"
+                alt="The recipes on a computer: a wall of big photos, with the slider of the sloth above them"
+                width="1200"
+                height="632"
+                decoding="async"
+              />
+              <figcaption>what looks good today?</figcaption>
+            </figure>
+            <p class="links">
+              <a class="slip first" data-live="sloth">Open it live</a>
+              <a class="slip" href="https://github.com/alp-isik/chef-sloth">Read the code</a>
+            </p>
+          </div>
+          <div class="page right">
+            <span class="flap right sloth" aria-hidden="true"></span>
+            <figure class="print phone main tilt-a">
+              <i></i><i></i><i></i><i></i
+              ><span class="film" data-film="chef-sloth/slider"
+                ><img
+                  data-day="../img/chef-sloth/slider-day.webp"
+                  data-night="../img/chef-sloth/slider-night.webp"
+                  alt="The sloth slides to the right and gets sleepier, and the list keeps only the quick recipes"
+                  width="780"
+                  height="1484"
+                  decoding="async" /><button class="pause" type="button" aria-label="Stop the film">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="bars" d="M8.5 5v14M15.5 5v14" />
+                    <path class="go" d="M8 5l11 7-11 7z" />
+                  </svg></button
+              ></span>
+              <figcaption>110 recipes become 26</figcaption>
+            </figure>
+          </div>
+        </section>
+        <section
+          class="spread sloth"
+          id="sloth-2"
+          data-title="Chef Sloth: when a recipe has a mistake - Alp Işık"
+          tabindex="-1"
+          aria-label="Chef Sloth: when a recipe has a mistake - Alp Işık"
+          data-merge
+        >
+          <div class="page left">
+            <span class="flap left sloth is-pulled" aria-hidden="true"></span>
+            <div class="two even">
+              <figure class="print phone tilt-b">
+                <i></i><i></i><i></i><i></i
+                ><img
+                  data-day="../img/chef-sloth/recipe-day.webp"
+                  data-night="../img/chef-sloth/recipe-night.webp"
+                  alt="The page of one recipe on a phone: smash burger tacos, with a big photo"
+                  width="780"
+                  height="1688"
+                  decoding="async"
+                />
+                <figcaption>pick a recipe</figcaption>
+              </figure>
+              <figure class="print phone tilt-a">
+                <i></i><i></i><i></i><i></i
+                ><img
+                  data-day="../img/chef-sloth/shopping-day.webp"
+                  data-night="../img/chef-sloth/shopping-night.webp"
+                  alt="The shopping list for two recipes, to tick off in the shop"
+                  width="780"
+                  height="1688"
+                  decoding="async"
+                />
+                <figcaption>shop for it</figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="page right">
+            <h3>When a recipe<br />has a mistake</h3>
+            <p class="text">
+              Each recipe is one text file. A check reads them all before they go online. It stops at a mistake, and
+              says what to fix.
+            </p>
+            <p class="text">Cook for 12 in place of 4, and every amount follows, also inside the steps.</p>
+            <p class="typed"><b>Made with</b> React, Tailwind&nbsp;CSS and Vite</p>
+            <figure class="print view tilt-b">
+              <i></i><i></i><i></i><i></i
+              ><img
+                data-day="../img/chef-sloth/cook-day.webp"
+                data-night="../img/chef-sloth/cook-night.webp"
+                alt="The same recipe on a computer: the ingredients to tick off, next to the steps"
+                width="1200"
+                height="632"
+                decoding="async"
+              />
+              <figcaption>then cook: the screen stays on</figcaption>
+            </figure>
+          </div>
+        </section>
         <section class="spread about" id="about" data-title="About Alp Işık" tabindex="-1" aria-label="About Alp Işık">
           <div class="page left">
+            <span class="flap left sloth" aria-hidden="true"></span>
             <figure class="print me tilt-b">
               <i></i><i></i><i></i><i></i
               ><img
@@ -1119,7 +1259,12 @@
     <div class="glow" aria-hidden="true"></div>
     <script>
       // The one place for the live addresses. An app without one shows no "Live" button yet.
-      const live = { earth: 'https://alp.isik.no/meanwhile/', chorelog: '', lever: '' };
+      const live = {
+        earth: 'https://alp.isik.no/meanwhile/',
+        chorelog: '',
+        lever: '',
+        sloth: 'https://alp.isik.no/chef-sloth/',
+      };
       for (const a of document.querySelectorAll('[data-live]')) {
         const address = live[a.dataset.live];
         a.hidden = !address;

@@ -93,7 +93,7 @@ const backgroundsOf = (atNight, covers = [...frontCover(), ...backCover()], side
   ...['desk/oak', ...['page-left', 'page-right', 'board-left', 'board-right', ...covers].map((n) => `book/${n}`)].map(
     (name) => `img/${name}-${atNight ? 'night' : 'day'}.webp`,
   ),
-  ...['hello', 'earth', 'chorelog', 'lever', 'about'].flatMap((name) =>
+  ...['hello', 'earth', 'chorelog', 'lever', 'sloth', 'about'].flatMap((name) =>
     sides.map((side) => `img/tabs/${name}${side}${atNight ? '-night' : ''}.webp`),
   ),
 ];

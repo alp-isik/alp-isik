@@ -4,7 +4,7 @@ The texts of the two looks, and where their facts can be checked: the README of 
 
 # The black print
 
-Its words stand in `site/index.html`, and those of the projects in `site/black-print/js/projects.js`. The school, the links and the line about each project are the same as in the album (`tests/two-looks.spec.js` checks it). Chef Sloth stands only here. This is only here:
+Its words stand in `site/index.html`, and those of the projects in `site/black-print/js/projects.js`. The school, the links and the line about each project are the same as in the album (`tests/two-looks.spec.js` checks it). This is only here:
 
 | Words                                                                                                                                    | Where it comes from                                              |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -48,7 +48,7 @@ Its words stand in `site/album/index.html`.
 | Words                                                                                                                    | Where it comes from |
 | ------------------------------------------------------------------------------------------------------------------------ | ------------------- |
 | Alp Işık, full-stack web developer                                                                                       | profile             |
-| Description: Alp Işık builds full-stack web apps: Meanwhile, ChoreLog and Pull the Lever.                                | profile             |
+| Description: Alp Işık builds full-stack web apps: Meanwhile, ChoreLog, Pull the Lever and Chef Sloth.                    | profile             |
 | Each page has its own title: its name - Alp Işık. The last pages: About Alp Işık, What I work with, The end of the album |                     |
 
 ## The cover
@@ -67,7 +67,7 @@ The book is a button. Its name for a screen reader: Open the album.
 
 ## Tabs
 
-Hello, Meanwhile, ChoreLog, Pull the Lever, About me. On a phone: Hello, Meanwhile, ChoreLog, Lever, About.
+Hello, Meanwhile, ChoreLog, Pull the Lever, Chef Sloth, About me. On a phone: Hello, Meanwhile, ChoreLog, Lever, Sloth, About.
 
 ## Hello
 
@@ -78,10 +78,11 @@ Hello, Meanwhile, ChoreLog, Pull the Lever, About me. On a phone: Hello, Meanwhi
 | I build full-stack web apps.                                                                                      | profile             |
 | I study back-end development at Noroff in Oslo, year 2, and I'm looking for a position as a full-stack developer. |                     |
 | Card: Write me a line! alp@isik.no, GitHub, LinkedIn, CV                                                          |                     |
-| Above the three prints: My projects                                                                               |                     |
-| Meanwhile: The real Earth, right now. Live, Code                                                                  | README              |
+| Above the four prints: My projects                                                                                |                     |
+| Meanwhile: The real Earth, right now. Live                                                                        | README              |
 | ChoreLog: Chores at home, in one tap. Code                                                                        | README              |
 | Pull the Lever: A game of hard choices. Code                                                                      | README              |
+| Chef Sloth: Easy recipes for lazy days. Live                                                                      | README              |
 
 ## Meanwhile
 
@@ -125,6 +126,19 @@ Hello, Meanwhile, ChoreLog, Pull the Lever, About me. On a phone: Hello, Meanwhi
 | In my first test, votes at the same moment blocked each other in SQLite.                                                    | README              |
 | Now a unique key in the database stops a second vote. In my test, 100 players vote at once and no vote is lost.             | README              |
 | Label: Made with React, Tailwind CSS, Express, Sequelize, SQLite and the Web Animations API                                 | README              |
+
+## Chef Sloth
+
+| Words                                                                                                                                            | Where it comes from                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| Easy food, desserts and drinks for little work, on the phone in the kitchen. Slide the sloth to say how lazy you are, and the list gets shorter. | README                                                 |
+| How lazy are you today? The sloth does not judge.                                                                                                | the slider of the app                                  |
+| Buttons: Open it live, Read the code                                                                                                             |                                                        |
+| Captions: what looks good today? / 110 recipes become 26 / pick a recipe / shop for it / then cook: the screen stays on                          | the app, the numbers in its film                       |
+| **When a recipe has a mistake**                                                                                                                  | README                                                 |
+| Each recipe is one text file. A check reads them all before they go online. It stops at a mistake, and says what to fix.                         | README, `build/readRecipes.js`, `build/checkRecipe.js` |
+| Cook for 12 in place of 4, and every amount follows, also inside the steps.                                                                      | README, `src/amounts`                                  |
+| Label: Made with React, Tailwind CSS and Vite                                                                                                    | README                                                 |
 
 ## About me
 

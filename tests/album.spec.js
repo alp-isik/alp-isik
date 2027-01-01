@@ -7,7 +7,7 @@ const PHONE = { width: 390, height: 844 };
 // What stands in the address after each turn. On a phone a part with two pages shows up twice.
 const WIDE_PAGES = [
   ...['cover', 'hi', 'hello', 'meanwhile', 'meanwhile-2', 'chorelog', 'chorelog-2'],
-  ...['lever', 'lever-2', 'about', 'next', 'end'],
+  ...['lever', 'lever-2', 'sloth', 'sloth-2', 'about', 'next', 'end'],
 ];
 const PHONE_PAGES = WIDE_PAGES.flatMap((page) => (['hello', 'about', 'next'].includes(page) ? [page, page] : page));
 
@@ -385,6 +385,37 @@ for (const width of [320, 360, 390]) {
   });
 }
 
+for (const width of [320, 360, 390]) {
+  test(`phone, ${width} px wide: every tab is in sight, next to the two switches`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await start(page, '/album/#hello');
+    const lastTab = await page.locator('.stage > .tabs a').last().boundingBox();
+    const sound = await page.getByRole('switch', { name: 'Sound' }).boundingBox();
+    expect(lastTab.x + lastTab.width).toBeLessThanOrEqual(sound.x);
+  });
+}
+
+for (const [width, height] of [
+  [1100, 620],
+  [1440, 900],
+  [2560, 1080],
+]) {
+  test(`${width} x ${height}: all that stands on the pages of Chef Sloth fits on them`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const id of ['sloth', 'sloth-2']) {
+      await start(page, '/album/#cover');
+      await start(page, `/album/#${id}`);
+      for (const side of await page.locator(`#${id} .page`).all()) {
+        const { foot, last } = await side.evaluate((paper) => ({
+          foot: paper.getBoundingClientRect().bottom,
+          last: Math.max(...[...paper.children].map((e) => e.getBoundingClientRect().bottom)),
+        }));
+        expect(last).toBeLessThan(foot);
+      }
+    }
+  });
+}
+
 test('a click on a picture or its words stays on the page, and one on empty paper turns it', async ({ page }) => {
   await page.setViewportSize(WIDE);
   await start(page, '/album/#hello');
@@ -527,7 +558,7 @@ test.describe('Hello shows, with its mail and links,', () => {
       await page.route(`**/js/${file}`, (route) => route.abort());
       await page.goto('/album/');
       await showsHello(page);
-      await expect.poll(() => page.locator('#hello .big img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+      await expect.poll(() => page.locator('#hello .earth img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
     });
   }
 

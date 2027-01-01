@@ -1,11 +1,11 @@
-/* Hello: three prints that ask to be picked up, and a postcard. */
+/* Hello: four prints that ask to be picked up, and a postcard. */
 
-.three {
+.four {
   align-self: stretch;
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template: minmax(0, 1.12fr) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
   gap: 1.6rem 1.4rem;
   margin: -0.9rem -0.3rem -0.7rem -0.7rem;
 }
@@ -18,9 +18,6 @@
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-}
-.big {
-  grid-column: 1 / -1;
 }
 .open .print {
   min-height: 0;
@@ -39,19 +36,18 @@
 .open .print > img {
   object-position: 0 0;
 }
-.open.big img {
-  object-position: 0 100%;
+.open.earth .print > img {
+  object-position: 40% 100%;
 }
 .open.lever .print > img {
   object-position: 34% 45%;
 }
+.open.sloth .print > img {
+  object-position: 0 78%;
+}
 .open .print figcaption {
   position: static;
-  padding: 0.45rem 0.2rem 0.55rem;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: 0.6rem;
-  align-items: baseline;
+  padding: 0.45rem 0 0.55rem 0.1rem;
   text-align: left;
   font-size: 1.36rem;
   line-height: 1.25;
@@ -60,24 +56,14 @@
 .open h3 {
   font-family: inherit;
   letter-spacing: 0;
-  font-size: 1.62rem;
+  font-size: 1.5rem;
+  white-space: nowrap;
   line-height: 1.15;
   color: var(--deep);
   -webkit-text-stroke-width: 0.035em;
 }
-.open figcaption > p:last-child {
-  grid-column: 1 / -1;
-}
-/* A narrow print has its name on a line of its own, and the stamp at the end of the last line */
-.open:not(.big) figcaption {
-  display: block;
-  padding-inline: 0.1rem 0;
-}
-.open:not(.big) h3 {
-  font-size: 1.5rem;
-  white-space: nowrap;
-}
-.open:not(.big) .quick {
+/* The name has a line of its own, and the stamp stands at the end of the last line */
+.open .quick {
   float: right;
   margin-top: 1.72rem;
   shape-outside: inset(1.72rem 0 0);
@@ -138,7 +124,10 @@
 .open.lever {
   --deep: #942617;
 }
-.big .print {
+.open.sloth {
+  --deep: #5c3a80;
+}
+.open.earth .print {
   rotate: -0.5deg;
 }
 .open.chorelog .print {
@@ -146,6 +135,9 @@
 }
 .open.lever .print {
   rotate: -0.6deg;
+}
+.open.sloth .print {
+  rotate: 0.5deg;
 }
 /* The print lifts out of its corners a little */
 @media (hover: hover) {
