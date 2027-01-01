@@ -1,8 +1,9 @@
 // A phone that turns shows the same part of the page again. The page gets a new height then, and without this what the
 // visitor looked at is two screens away.
 const UPRIGHT = matchMedia('(pointer: coarse) and (orientation: portrait)');
-// What lies at this share of the height of the window is what the visitor looks at.
-const LOOK_AT = 0.3;
+// What lies on this line of the window is what the visitor looks at. On its side a phone is low, so there the line is higher
+// up, and what comes under it has room.
+const getLine = () => innerHeight * (UPRIGHT.matches ? 0.3 : 0.15);
 const REST_MS = 150; // after the last scroll
 
 let place = null;
@@ -12,7 +13,7 @@ let resting = 0;
 // drawing are made again when it gets a new size, so they do not count.
 function findPlace() {
   if (scrollY === 0) return null;
-  const y = innerHeight * LOOK_AT;
+  const y = getLine();
   const isPart = (element) => element instanceof HTMLElement && element.closest('main');
   const parts = document.elementsFromPoint(innerWidth / 2, y).filter(isPart);
   return parts.map((part) => {
@@ -27,12 +28,11 @@ function goBack() {
   if (here.length === 0) return;
   const [{ part, share }] = here;
   const { top, height } = part.getBoundingClientRect();
-  const way = top + share * height - innerHeight * LOOK_AT;
+  const way = top + share * height - getLine();
 
-  // The largest part that fits in the window shows as a whole.
-  const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  const box = here.map((one) => one.part.getBoundingClientRect()).findLast((one) => one.height <= innerHeight - bar);
-  const whole = box ? Math.min(box.top - bar, Math.max(box.bottom - innerHeight, way)) : way;
+  // A drawing shows as a whole.
+  const drawing = here.find((one) => one.part.matches('.view, canvas'))?.part.getBoundingClientRect();
+  const whole = drawing ? Math.min(drawing.top, Math.max(drawing.bottom - innerHeight, way)) : way;
   scrollBy({ top: whole, behavior: 'instant' });
 }
 

@@ -14,7 +14,7 @@ const isWholeInView = (page, element) =>
     })
     .toBe(true);
 
-for (const top of [90, 180]) {
+for (const top of [90, 220]) {
   test(`the tram stays in view when the phone turns, and back, from ${top} px under the edge`, async ({ page }) => {
     await page.goto('/');
     const tracks = page.locator('.drive .view');
