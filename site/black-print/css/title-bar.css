@@ -1,5 +1,6 @@
 /* The title block grown small: a bar at the top once the block has scrolled away. The photo, the name and the contact are
-   the same elements as in the block, so nothing is there twice. js/title-bar.js sets data-small. */
+   the same elements as in the block, so nothing is there twice. The names of the projects join them, from their row over
+   the first project. js/title-bar.js sets data-small and data-in-bar. */
 :root {
   --bar: 56px;
   --bar-photo: 45px;
@@ -81,6 +82,52 @@ html {
   }
 }
 
+/* The names of the projects. The square of the one that is read now has its room from the start. */
+@media screen {
+  .projects-head[data-in-bar] {
+    height: var(--held); /* the room of the whole row */
+  }
+
+  [data-in-bar] .project-names {
+    position: fixed;
+    top: 0;
+    left: var(--start);
+    z-index: 10;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 20px;
+    height: var(--bar);
+    white-space: nowrap;
+  }
+
+  [data-in-bar] .project-names a {
+    min-height: 44px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  [data-in-bar] .project-names a::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+  }
+
+  [data-in-bar] .project-names [aria-current] {
+    color: var(--ink);
+  }
+
+  [data-in-bar] .project-names [aria-current]::before {
+    background: var(--ink);
+  }
+}
+
+@media (hover: hover) {
+  [data-in-bar] .project-names a:hover {
+    color: var(--ink);
+  }
+}
+
 /* A phone: the icons say it, and the CV its two letters */
 @media screen and (max-width: 719px) {
   .title-block[data-small] .who {
@@ -124,7 +171,8 @@ html {
 
 @media (prefers-reduced-motion: no-preference) {
   .title-block[data-small='comes']::before,
-  .title-block[data-small='comes'] :is(.photo, .who, .contact) {
+  .title-block[data-small='comes'] :is(.photo, .who, .contact),
+  [data-in-bar='comes'] .project-names {
     animation: bar-in 160ms ease-out;
   }
 }

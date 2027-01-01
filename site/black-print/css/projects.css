@@ -89,6 +89,11 @@
   scroll-margin-top: 16px;
 }
 
+/* With the first project at the top, the row of names over it is just under the bar */
+.project:first-child {
+  scroll-margin-top: -1px;
+}
+
 /* A link to a project lands on its name, not on the line above it */
 .project + .project {
   scroll-margin-top: calc(16px - var(--apart));

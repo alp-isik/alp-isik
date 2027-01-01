@@ -75,9 +75,18 @@ body {
 .project + .project,
 .how-i-got-here,
 footer {
-  margin-top: var(--apart);
   padding-top: var(--apart);
   border-top: 1px solid var(--line);
+}
+
+/* Between two projects the room over the line belongs to the upper one, so a scroll is always in one of them */
+.project:not(:last-child) {
+  padding-bottom: var(--apart);
+}
+
+.how-i-got-here,
+footer {
+  margin-top: var(--apart);
 }
 
 @media (max-width: 999px) {
@@ -255,6 +264,7 @@ footer .button {
   .is-on,
   .happens b,
   .looks [aria-current]::before,
+  .project-names [aria-current]::before,
   .cities [aria-pressed='true']::before,
   .track,
   .track::after,

@@ -112,7 +112,12 @@ for (const [name, viewport] of SIZES.slice(0, 2)) {
         const block = document.querySelector('.title-block');
         const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
         const isUnder = element.getBoundingClientRect().top < bar - 1;
-        return 'small' in block.dataset && isUnder && !element.closest('.who, .contact') && element.outerHTML;
+        return (
+          'small' in block.dataset &&
+          isUnder &&
+          !element.closest('.who, .contact, [data-in-bar] nav') &&
+          element.outerHTML
+        );
       });
       expect(covered).toBe(false);
     }
@@ -167,6 +172,105 @@ test('on paper the block is whole', async ({ page }) => {
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.contact')).toHaveCSS('position', 'static');
   await expect(page.locator('.photo')).toHaveCSS('position', 'static');
+});
+
+const PROJECTS = ['Meanwhile', 'ChoreLog', 'Pull the Lever', 'Chef Sloth'];
+const WIDE = [
+  ['small laptop', { width: 1280, height: 720 }],
+  ['desktop', { width: 1440, height: 900 }],
+  ['tall screen', { width: 2560, height: 1440 }],
+];
+const getNames = (page) => page.getByRole('navigation', { name: 'Projects' }).getByRole('link');
+const getMarked = (page) => page.locator('.project-names [aria-current]');
+const readBox = (locator) => locator.evaluate((element) => element.getBoundingClientRect().toJSON());
+const scrollToTop = (page, id) =>
+  page.evaluate((id) => scrollBy(0, document.getElementById(id).getBoundingClientRect().top - 60), id);
+
+for (const [size, viewport] of WIDE) {
+  test(`on a ${size} the names of the projects come into the bar and leave it again`, async ({ page }) => {
+    await openAt(page, viewport, 0);
+    const list = page.locator('#projects');
+    const readPlace = () => list.evaluate((element) => element.getBoundingClientRect().top + scrollY);
+    const place = await readPlace();
+    const before = await readBox(getNames(page).first());
+    await scrollToTop(page, 'project-chorelog');
+
+    await expect(getNames(page)).toHaveText(PROJECTS);
+    await expect.poll(async () => (await readBox(getNames(page).first())).top).toBeLessThan(56);
+    let end = (await readBox(getName(page))).right;
+    for (const link of [...(await getNames(page).all()), getContact(page).first()]) {
+      const { left, right, top, bottom, height } = await readBox(link);
+      expect(left).toBeGreaterThan(end);
+      expect(top).toBeGreaterThanOrEqual(0);
+      expect(bottom).toBeLessThanOrEqual(56);
+      expect(height).toBeGreaterThanOrEqual(44);
+      end = right;
+    }
+    expect(await readPlace()).toBeCloseTo(place, 0);
+
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect.poll(() => readBox(getNames(page).first())).toEqual(before);
+    expect(await readPlace()).toBeCloseTo(place, 0);
+  });
+
+  test(`on a ${size} a press on a name in the bar lands on that project and marks it`, async ({ page }) => {
+    await openAt(page, viewport, 0);
+    await scrollToTop(page, 'project-pull-the-lever');
+    for (const name of [...PROJECTS].reverse()) {
+      await getNames(page).filter({ hasText: name }).click();
+      await expect(getMarked(page)).toHaveText([name]);
+      const heading = page.getByRole('heading', { level: 3, name, exact: true });
+      await expect.poll(() => readTop(heading)).toBeGreaterThanOrEqual(56);
+      expect(await readTop(heading)).toBeLessThan(120);
+      expect((await readBox(getNames(page).first())).top).toBeLessThan(56); // still in the bar
+      expect(new URL(page.url()).hash).toBe(`#project-${name.toLowerCase().replaceAll(' ', '-')}`);
+    }
+  });
+
+  test(`on a ${size} the mark follows the scroll and moves no name`, async ({ page }) => {
+    await openAt(page, viewport, 0);
+    await expect(getMarked(page)).toHaveCount(0);
+    const places = new Set();
+    const seen = [];
+    const end = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    for (let place = 0; place <= end + 200; place += 200) {
+      await page.evaluate((top) => scrollTo(0, top), place);
+      await page.waitForTimeout(40);
+      const inBar = await page.locator('[data-in-bar]').count();
+      const marked = (await getMarked(page).allTextContents()).join();
+      if (marked !== seen.at(-1)) seen.push(marked);
+      if (inBar) places.add(JSON.stringify(await readBox(getNames(page).last())));
+    }
+    expect(seen).toEqual(['', ...PROJECTS, '']);
+    expect(places.size).toBe(1);
+  });
+}
+
+for (const [size, viewport] of [
+  ['phone', { width: 390, height: 844 }],
+  ['tablet', { width: 1100, height: 800 }],
+  ['low window', { width: 1440, height: 480 }],
+]) {
+  test(`on a ${size} the names stay over the first project`, async ({ page }) => {
+    await openAt(page, viewport, 0);
+    await scrollToTop(page, 'project-chorelog');
+    await expect(getMarked(page)).toHaveText(['ChoreLog']);
+    await expect(getNames(page).first()).not.toBeInViewport();
+  });
+}
+
+test('a smaller window sends the names out of the bar, and a reload brings them back', async ({ page }) => {
+  await openAt(page, WIDE[1][1], 0);
+  await scrollToTop(page, 'project-chorelog');
+  await expect(getNames(page).first()).toBeInViewport();
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await expect(getNames(page).first()).not.toBeInViewport();
+  await page.setViewportSize(WIDE[1][1]);
+  await scrollToTop(page, 'project-chorelog');
+  await expect(getNames(page).first()).toBeInViewport();
+  await page.reload();
+  await expect(getNames(page).first()).toBeInViewport();
+  await expect(getMarked(page)).toHaveCount(1);
 });
 
 test('the photo album has no bar', async ({ page }) => {

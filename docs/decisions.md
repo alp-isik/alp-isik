@@ -30,6 +30,7 @@ What the site does on purpose, and why.
 - **The name and the contact stay at the top.** When the title block has scrolled away, it grows small: a bar with the photo, the name, the mail, the CV, GitHub and LinkedIn. So it is always clear whose page this is, and the contact is one click away. The whole block would take a third of the window.
   - They are the same elements as in the block, moved by CSS (`title-bar.css`), not a copy: a screen reader and the Tab key meet each one once. The block keeps its height, so the page does not move.
   - `--bar` is the height of the bar. `scroll-padding-top` uses it, so a link and the focus never stop under it. A new thing that sticks to the top starts at `var(--bar)`.
+  - On a wide screen the names of the projects join it when their row has scrolled away, and the one that is read now is marked. Why: the page is long, and the way to the next project was only at its top. They show only where all of them fit in one line, which the script measures, so a new project needs no new width.
   - On a phone the buttons are icons, so all four fit from 320 px. A window that is lower than 480 px, such as a phone on its side, gets no bar.
 
 ### Its details
