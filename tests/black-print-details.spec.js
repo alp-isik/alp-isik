@@ -560,8 +560,8 @@ test.describe('the drive of the tram', () => {
     });
   }
 
-  for (const width of [320, 390]) {
-    test(`the lever, both answers and the tram are in the first picture, and nothing moves, at ${width} px`, async ({
+  for (const width of [320, 390, 1440]) {
+    test(`the lever, both answers, the tram and all six people are in the first picture, and nothing moves, at ${width} px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 844 });
@@ -569,13 +569,16 @@ test.describe('the drive of the tram', () => {
       await detail.evaluate((element) => element.scrollIntoView({ block: 'end', behavior: 'instant' }));
       for (const part of ['.painted-lever .touch', '.tram-view >> nth=0', '.pick >> nth=0', '.pick >> nth=1'])
         await expect(detail.locator(part), part).toBeInViewport({ ratio: 0.9 });
-      // The first of the five stands at the edge. Their paintings are one file, so the box of one person is too large to measure.
-      const edge = await detail.locator('.tied-person').evaluateAll(([person]) => {
-        const halfPerson = 29;
-        const { right } = person.ownerSVGElement.getBoundingClientRect();
-        return right - new DOMPoint(halfPerson, 0).matrixTransform(person.getScreenCTM()).x;
-      });
-      expect(edge).toBeGreaterThanOrEqual(0);
+      // The paintings of the people are one file, so the box of one person is too large to measure.
+      const rooms = await detail.locator('.tied-person').evaluateAll((people) =>
+        people.map((person) => {
+          const halfPerson = 29;
+          const { right } = person.ownerSVGElement.getBoundingClientRect();
+          return right - new DOMPoint(halfPerson, 0).matrixTransform(person.getScreenCTM()).x;
+        }),
+      );
+      expect(rooms).toHaveLength(6);
+      expect(Math.min(...rooms)).toBeGreaterThan(0);
       // After the drive nothing under it moves.
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const { height } = await detail.boundingBox();
