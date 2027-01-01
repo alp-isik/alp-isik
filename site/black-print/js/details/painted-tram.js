@@ -73,19 +73,24 @@ export function getViewPoses({ x, turn }, getRailY) {
   });
 }
 
-// These lines of the tram as it stands then, as a path: those of the painting which shows, with the lean of each car.
-export function getOutline(pose, getRailY) {
+// The lines of the painting that shows, as the tram stands then, with the lean of each car.
+function getLines(pose, getRailY) {
   const shown = Math.round(getPosition(pose.turn));
   const { cars } = getViewPoses(pose, getRailY)[shown];
   const [jointX, jointY] = VIEWS[shown].joint;
-  const toPath = (points) =>
-    points.map(([x, y], index) => {
-      const [scaleX, lean, , scaleY, toX, toY] = cars[x < jointX ? 0 : 1];
-      const place = [(x - jointX) * scaleX + toX, (x - jointX) * lean + (y - jointY) * scaleY + toY];
-      return `${index ? 'L' : 'M'}${place.map((value) => value.toFixed(1)).join(' ')}`;
-    });
-  return OUTLINES[shown].flatMap(toPath).join('');
+  const place = ([x, y]) => {
+    const [scaleX, lean, , scaleY, toX, toY] = cars[x < jointX ? 0 : 1];
+    return [(x - jointX) * scaleX + toX, (x - jointX) * lean + (y - jointY) * scaleY + toY];
+  };
+  return OUTLINES[shown].map((points) => points.map(place));
 }
+
+const toPath = (points) => `M${points.map((point) => point.map((value) => value.toFixed(1)).join(' ')).join('L')}`;
+export const getOutline = (pose, getRailY) => getLines(pose, getRailY).map(toPath).join('');
+
+// How far to the right the tram reaches.
+export const getFrontX = (pose, getRailY) =>
+  Math.max(...getLines(pose, getRailY).flatMap((points) => points.map(([x]) => x)));
 
 // One of the two cars: the painting from one x to another, around the joint.
 function makeCar({ width, height, joint }, from, to) {

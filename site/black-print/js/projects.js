@@ -302,8 +302,8 @@ export function getDistanceAt(route, seconds) {
     ],
     detail: {
       kind: 'drive',
-      title: 'See where the tram will go',
-      text: 'Pull the lever. The white outlines are the plan, and the tram follows them. Then drag the tram yourself.',
+      title: 'Would you pull the lever?',
+      text: 'A trolley is heading for five people tied to the track. Pull the lever, and it hits one person tied to the side track instead.',
     },
     hardPart: {
       problem: 'In my tests, votes at the same moment locked each other and froze the server.',

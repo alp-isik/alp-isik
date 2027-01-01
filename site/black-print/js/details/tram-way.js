@@ -1,5 +1,5 @@
-// The math of the drive of Pull the Lever: where the tram is at each moment and how it is turned, from the lever to its
-// stop. The rules and the numbers are those of the game: where the tracks lie (scene/geometry.js), the speed
+// The math of the two drives of Pull the Lever, straight on and down the side track: where the tram is at each moment and how
+// it is turned, from the lever to its stop. The rules and the numbers are those of the game: where the tracks lie (scene/geometry.js), the speed
 // (scene/motion/timing.js) and the wheels on the rails (scene/tram/tramPose.js). Only the curve is longer here, so it is
 // never steeper than the tram is painted. All lengths are in the units of the game.
 
@@ -43,9 +43,6 @@ export function makeWay(points) {
   return { points, distances, length: distances.at(-1) };
 }
 
-const WAY = makeWay([[WAIT_X, TRACK_Y.main], ...SIDE_TRACK, [STOP_X, TRACK_Y.side]]);
-export const DRIVE_LENGTH = WAY.length;
-
 // The place at a distance. Before its start and past its end the way goes straight on.
 function getPlaceAt({ points, distances }, distance) {
   const after = distances.findIndex((one, index) => index > 0 && one >= distance);
@@ -63,55 +60,71 @@ export function getPlaceAside(way, distance, aside) {
   return [x - (Math.sin(angle) * aside) / FLAT, y + Math.cos(angle) * aside];
 }
 
-// The wheels stay on the near rail, and the tram turns as the line between the first and the last one.
-export function getPose(distance) {
-  const [frontX, frontY] = getPlaceAside(WAY, distance + WHEEL_BASE / 2, NEAR_RAIL);
-  const [backX, backY] = getPlaceAside(WAY, distance - WHEEL_BASE / 2, NEAR_RAIL);
-  const angle = Math.atan2(frontY - backY, frontX - backX);
-  return { x: (frontX + backX) / 2, turn: (angle * 180) / Math.PI };
-}
-
-// The way always goes to the right, so each half tells on which side of it the place lies.
-export function getDistanceAtX(x) {
-  let [from, to] = [0, DRIVE_LENGTH];
-  for (let halving = 0; halving < HALVINGS; halving += 1) {
-    const middle = (from + to) / 2;
-    if (getPose(middle).x < x) from = middle;
-    else to = middle;
-  }
-  return (from + to) / 2;
-}
-
-const railPoints = Array.from({ length: Math.ceil(DRIVE_LENGTH / RAIL_STEP) + 1 }, (_, index) =>
-  getPlaceAside(WAY, index * RAIL_STEP, NEAR_RAIL),
-);
-
-// How low the near rail is at an x.
-export function getRailY(x) {
-  const after = railPoints.findIndex((point) => point[0] >= x);
-  if (after === -1) return railPoints.at(-1)[1];
-  if (after === 0) return railPoints[0][1];
-  const [[x0, y0], [x1, y1]] = [railPoints[after - 1], railPoints[after]];
-  return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
-}
-
-// It speeds up, drives on at its top speed, and brakes the same way.
+// The drive along these points. It speeds up, drives on at its top speed, and brakes the same way.
 const RAMP_SECONDS = TOP_SPEED / POWER;
 const RAMP_DISTANCE = (TOP_SPEED * RAMP_SECONDS) / 2;
-export const DRIVE_SECONDS = 2 * RAMP_SECONDS + (DRIVE_LENGTH - 2 * RAMP_DISTANCE) / TOP_SPEED;
 
-// How far the tram has driven, seconds after it set off.
-export function getDistanceAt(seconds) {
-  const left = DRIVE_SECONDS - seconds;
-  if (seconds <= RAMP_SECONDS) return (POWER * seconds * seconds) / 2;
-  if (left <= RAMP_SECONDS) return DRIVE_LENGTH - (POWER * left * left) / 2;
-  return RAMP_DISTANCE + TOP_SPEED * (seconds - RAMP_SECONDS);
+function makeRoute(points) {
+  const way = makeWay(points);
+  const { length } = way;
+  const seconds = 2 * RAMP_SECONDS + (length - 2 * RAMP_DISTANCE) / TOP_SPEED;
+  const railPoints = Array.from({ length: Math.ceil(length / RAIL_STEP) + 1 }, (_, index) =>
+    getPlaceAside(way, index * RAIL_STEP, NEAR_RAIL),
+  );
+
+  // The wheels stay on the near rail, and the tram turns as the line between the first and the last one.
+  function getPose(distance) {
+    const [frontX, frontY] = getPlaceAside(way, distance + WHEEL_BASE / 2, NEAR_RAIL);
+    const [backX, backY] = getPlaceAside(way, distance - WHEEL_BASE / 2, NEAR_RAIL);
+    const angle = Math.atan2(frontY - backY, frontX - backX);
+    return { x: (frontX + backX) / 2, turn: (angle * 180) / Math.PI };
+  }
+
+  // How low the near rail is at an x.
+  function getRailY(x) {
+    const after = railPoints.findIndex((point) => point[0] >= x);
+    if (after === -1) return railPoints.at(-1)[1];
+    if (after === 0) return railPoints[0][1];
+    const [[x0, y0], [x1, y1]] = [railPoints[after - 1], railPoints[after]];
+    return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+  }
+
+  // How far the tram has driven, seconds after it set off.
+  function getDistanceAt(now) {
+    const left = seconds - now;
+    if (now <= RAMP_SECONDS) return (POWER * now * now) / 2;
+    if (left <= RAMP_SECONDS) return length - (POWER * left * left) / 2;
+    return RAMP_DISTANCE + TOP_SPEED * (now - RAMP_SECONDS);
+  }
+
+  // The other way round: how long it needs to get this far.
+  function getSecondsAt(distance) {
+    const left = length - distance;
+    if (distance <= RAMP_DISTANCE) return Math.sqrt((2 * distance) / POWER);
+    if (left <= RAMP_DISTANCE) return seconds - Math.sqrt((2 * left) / POWER);
+    return RAMP_SECONDS + (distance - RAMP_DISTANCE) / TOP_SPEED;
+  }
+
+  // How far the tram is when this part of it gets to an x. getX: the x of that part in a pose. The way always goes to the
+  // right, so each half tells on which side of it the place lies.
+  function getDistanceAtX(x, getX = (pose) => pose.x) {
+    let [from, to] = [0, length];
+    for (let halving = 0; halving < HALVINGS; halving += 1) {
+      const middle = (from + to) / 2;
+      if (getX(getPose(middle)) < x) from = middle;
+      else to = middle;
+    }
+    return (from + to) / 2;
+  }
+
+  return { length, seconds, getPose, getRailY, getDistanceAt, getSecondsAt, getDistanceAtX };
 }
 
-// The other way round: how long it needs to get this far.
-export function getSecondsAt(distance) {
-  const left = DRIVE_LENGTH - distance;
-  if (distance <= RAMP_DISTANCE) return Math.sqrt((2 * distance) / POWER);
-  if (left <= RAMP_DISTANCE) return DRIVE_SECONDS - Math.sqrt((2 * left) / POWER);
-  return RAMP_SECONDS + (distance - RAMP_DISTANCE) / TOP_SPEED;
-}
+// The drive on each track, from the same start to a stop at the same x.
+export const ROUTES = {
+  main: makeRoute([
+    [WAIT_X, TRACK_Y.main],
+    [STOP_X, TRACK_Y.main],
+  ]),
+  side: makeRoute([[WAIT_X, TRACK_Y.main], ...SIDE_TRACK, [STOP_X, TRACK_Y.side]]),
+};

@@ -1,25 +1,15 @@
-// The detail of Pull the Lever: a pull of the lever turns the switch and shows the plan of the drive, as outlines of the tram
-// along the track, and then the tram drives through them. After that it can be dragged along its way, and the drive runs
-// back. The lever stands in lever.js, the tracks in tracks.js, and the math in tram-way.js.
+// The detail of Pull the Lever: one question of the game. An answer shows the plan of the drive, as outlines of the tram along
+// the track that it takes, and then the tram drives through them. After that it can be dragged along its way, and the drive
+// runs back. The answers stand in question.js, the people in people.js, the lever in lever.js, the tracks in tracks.js, and
+// the math in tram-way.js.
 import { make } from '../make.js';
 import { prefersCalm } from '../motion.js';
 import { getSwing, makeLever, SWING_SECONDS } from './lever.js';
 import { getOutline, getViewPoses, makePaintedTram } from './painted-tram.js';
+import { makePeople } from './people.js';
+import { makeQuestion } from './question.js';
 import { makeRails, makeSleepers, makeTurnout, SLEEPER_STEP } from './tracks.js';
-import {
-  BRANCH_X,
-  DRIVE_LENGTH,
-  DRIVE_SECONDS,
-  getDistanceAt,
-  getDistanceAtX,
-  getPose,
-  getRailY,
-  getSecondsAt,
-  SIDE_TRACK,
-  STOP_X,
-  TRACK_Y,
-  WAIT_X,
-} from './tram-way.js';
+import { BRANCH_X, ROUTES, SIDE_TRACK, STOP_X, TRACK_Y, WAIT_X } from './tram-way.js';
 
 const SHARED_SLEEPERS = 4; // after the turnout, until the two tracks lie apart
 
@@ -30,21 +20,21 @@ const BACK_SECONDS = 0.6; // the view goes back to the tram, before it leaves
 const REWIND_SPEED = 1.3; // as in the game
 
 // The drawing shows a part of the tracks, and goes along with the tram, as the camera of the game does.
-const SCENE = { left: 236, right: 2200, top: 150 };
-// On a narrow screen there is room for the word under the lever. Both are the same in drive.css.
-const WIDE = { width: 1350, height: 400 };
-const NARROW = { width: 800, height: 520 };
-const PLAN_LEFT = 530; // the view goes along the plan only this far, so the front of the waiting tram stays in it
+const SCENE = { left: 236, right: 2200, top: 150, height: 400 };
+const [WIDE, NARROW] = [1350, 800]; // how much of it shows
+const PLAN_LEFT = 570; // the view goes along the plan only this far, so the front of the waiting tram stays in it
 const NARROW_SCREEN = '(max-width: 799px)'; // the same as in drive.css
 
 const soften = (share) => share * share * (3 - 2 * share);
 
 const NEAR = '800px';
 
-const plan = Array.from({ length: MOMENTS }, (_, index) => {
-  const distance = getDistanceAt((DRIVE_SECONDS * (index + 1)) / MOMENTS);
-  return { distance, shape: getOutline(getPose(distance), getRailY) };
-});
+const getPlan = ({ seconds, getDistanceAt, getPose, getRailY }) =>
+  Array.from({ length: MOMENTS }, (_, index) => {
+    const distance = getDistanceAt((seconds * (index + 1)) / MOMENTS);
+    return { distance, shape: getOutline(getPose(distance), getRailY) };
+  });
+const PLANS = { main: getPlan(ROUTES.main), side: getPlan(ROUTES.side) };
 
 // The paintings load when the drawing comes near.
 function whenNear(element, onNear) {
@@ -71,7 +61,8 @@ export function makeDrive() {
   const side = [makeSleepers(sidePoints, SHARED_SLEEPERS), turnout.side];
   shared.forEach((part) => part.toggleAttribute('data-taken', true));
   const allTracks = [shared, side, main];
-  const outlines = plan.map(({ shape }) => make('path', { class: 'outline', d: shape }));
+  const outlines = Array.from({ length: MOMENTS }, () => make('path', { class: 'outline' }));
+  const people = makePeople();
   const tram = makePaintedTram();
   const lever = makeLever();
   const focusRing = make('path', { class: 'tram-focus' });
@@ -81,6 +72,7 @@ export function makeDrive() {
     ...allTracks.map(([sleepers]) => sleepers),
     ...allTracks.map(([, rails]) => rails),
     ...outlines.toReversed(), // the next one lies over the later ones, so of each the front shows
+    people.element,
     lever.element,
     tram.element,
     focusRing,
@@ -88,11 +80,12 @@ export function makeDrive() {
   // It lies over the drawing and is not seen: the tram is its handle, and shows its focus.
   const slider = make('input', { type: 'range', min: 0, max: 100, 'aria-label': 'The place of the tram' });
   const hint = make('p', { class: 'drag-hint', hidden: true }, 'Drag the tram');
-  // The word at the lever is the button of both. The painted one is for a hand.
-  const button = make('button', { class: 'button lever-word', type: 'button' });
-  const view = make('div', { class: 'view', 'data-untouched': true }, scene, slider, hint, button);
+  const question = makeQuestion({ onPick: pick, onRewind: rewind });
+  const view = make('div', { class: 'view', 'data-untouched': true }, scene, slider, hint);
 
   let phase; // rest, hold (a hand has the lever), pull, plan, drive, stop, rewind or back (the lever swings back)
+  let picked = null; // the answer: the track that the tram takes, main or side
+  let route = ROUTES.main;
   let leverShare = 0; // how far the lever is over
   let distance = 0; // how far the tram is on its way
   let lookX = WAIT_X; // the view stands where it shows a tram at this x
@@ -100,26 +93,26 @@ export function makeDrive() {
   let hasDragged = false;
   let frame = 0;
 
-  const getSize = () => (matchMedia(NARROW_SCREEN).matches ? NARROW : WIDE);
-  const getLastLeft = () => SCENE.right - SCENE.left - getSize().width; // how far the view can go
+  const getWidth = () => (matchMedia(NARROW_SCREEN).matches ? NARROW : WIDE);
+  const getLastLeft = () => SCENE.right - SCENE.left - getWidth(); // how far the view can go
 
   function draw() {
-    const { width, height } = getSize();
     const left = SCENE.left + (getLastLeft() * (lookX - WAIT_X)) / (STOP_X - WAIT_X);
-    scene.setAttribute('viewBox', `${left.toFixed(1)} ${SCENE.top} ${width} ${height}`);
-    const pose = getPose(distance);
-    tram.setPoses(getViewPoses(pose, getRailY));
-    focusRing.setAttribute('d', getOutline(pose, getRailY));
+    scene.setAttribute('viewBox', `${left.toFixed(1)} ${SCENE.top} ${getWidth()} ${SCENE.height}`);
+    const pose = route.getPose(distance);
+    tram.setPoses(getViewPoses(pose, route.getRailY));
+    focusRing.setAttribute('d', getOutline(pose, route.getRailY));
+    question.tell(picked, people.show(picked, distance));
     outlines.forEach((outline, index) => {
       outline.toggleAttribute('data-planned', index < planned);
-      outline.toggleAttribute('data-passed', plan[index].distance <= distance);
+      outline.toggleAttribute('data-passed', PLANS[picked ?? 'main'][index].distance <= distance);
     });
   }
 
   function setDistance(value) {
     distance = value;
-    lookX = getPose(distance).x;
-    slider.value = (100 * distance) / DRIVE_LENGTH;
+    lookX = route.getPose(distance).x;
+    slider.value = (100 * distance) / route.length;
     slider.setAttribute('aria-valuetext', `${slider.value}% of the way`);
     draw();
   }
@@ -139,10 +132,15 @@ export function makeDrive() {
     view.dataset.phase = phase;
     slider.disabled = !canDrag;
     hint.hidden = phase !== 'stop' || hasDragged;
-    if (phase === 'rest') button.textContent = 'Pull the lever';
-    if (phase === 'stop') button.textContent = 'Rewind';
-    button.classList.toggle('main', button.textContent === 'Rewind');
-    button.setAttribute('aria-disabled', phase !== 'rest' && phase !== 'stop');
+    question.show({ picked, isAfter: ['stop', 'rewind', 'back'].includes(phase), canRewind: phase === 'stop' });
+  }
+
+  function setPicked(side) {
+    picked = side;
+    if (!side) return view.removeAttribute('data-picked');
+    route = ROUTES[side];
+    view.dataset.picked = side;
+    PLANS[side].forEach(({ shape }, index) => outlines[index].setAttribute('d', shape));
   }
 
   // Runs onFrame with the seconds since now, until they are over.
@@ -160,6 +158,7 @@ export function makeDrive() {
   function rest() {
     cancelAnimationFrame(frame);
     planned = 0;
+    setPicked(null);
     setLever(0);
     setPhase('rest');
     setDistance(0);
@@ -168,13 +167,13 @@ export function makeDrive() {
   function stop() {
     cancelAnimationFrame(frame);
     planned = MOMENTS;
-    setLever(1);
+    setLever(picked === 'side' ? 1 : 0);
     setPhase('stop');
   }
 
   function stopAtEnd() {
     stop();
-    setDistance(DRIVE_LENGTH);
+    setDistance(route.length);
   }
 
   // From where it is now to one of its sides. share: 0 or 1.
@@ -183,9 +182,12 @@ export function makeDrive() {
     play(SWING_SECONDS, (now) => setLever(from + (share - from) * getSwing(now / SWING_SECONDS)), onEnd);
   }
 
-  function pull() {
+  function pick(side) {
+    if (phase !== 'rest' && phase !== 'hold') return;
     view.removeAttribute('data-untouched');
+    setPicked(side);
     if (prefersCalm()) return stopAtEnd();
+    if (side === 'main') return showPlan();
     setPhase('pull');
     swingLever(1, showPlan);
   }
@@ -197,7 +199,6 @@ export function makeDrive() {
   }
 
   function showPlan() {
-    setLever(1);
     setPhase('plan');
     const farthest = ((PLAN_LEFT - SCENE.left) * (STOP_X - WAIT_X)) / getLastLeft();
     const lookTo = (share) => (lookX = WAIT_X + farthest * soften(share));
@@ -214,35 +215,28 @@ export function makeDrive() {
 
   function drive() {
     setPhase('drive');
-    play(DRIVE_SECONDS, (now) => setDistance(getDistanceAt(now)), stopAtEnd);
+    play(route.seconds, (now) => setDistance(route.getDistanceAt(now)), stopAtEnd);
   }
 
   function rewind() {
+    if (phase !== 'stop') return;
+    if (prefersCalm()) return rest();
     setPhase('rewind');
-    const from = getSecondsAt(distance);
-    play(from / REWIND_SPEED, (now) => setDistance(getDistanceAt(Math.max(0, from - now * REWIND_SPEED))), swingBack);
+    const from = route.getSecondsAt(distance);
+    const goBack = (now) => setDistance(route.getDistanceAt(Math.max(0, from - now * REWIND_SPEED)));
+    play(from / REWIND_SPEED, goBack, picked === 'side' ? swingBack : rest);
   }
-
-  function press() {
-    if (phase === 'rest') return pull();
-    if (phase === 'stop') return prefersCalm() ? rest() : rewind();
-  }
-
-  button.addEventListener('click', press);
 
   lever.listen({
-    canGrab: () => phase === 'rest' || phase === 'stop',
-    getPerPixel: () => getSize().width / scene.clientWidth,
+    canGrab: () => phase === 'rest',
+    getPerPixel: () => getWidth() / scene.clientWidth,
     onMove(share) {
-      if (phase === 'stop') return; // it goes back only after the tram
       view.removeAttribute('data-untouched');
       setPhase('hold');
       setLever(share);
     },
     onLetGo(isPress) {
-      if (isPress) return press();
-      if (phase !== 'hold') return;
-      if (leverShare >= 0.5) pull();
+      if (isPress || leverShare >= 0.5) pick('side');
       else swingBack();
     },
   });
@@ -253,17 +247,18 @@ export function makeDrive() {
     setDistance(value);
   }
 
-  slider.addEventListener('input', () => moveByHand((slider.valueAsNumber / 100) * DRIVE_LENGTH));
+  slider.addEventListener('input', () => moveByHand((slider.valueAsNumber / 100) * route.length));
 
   // The view goes along, so the tram moves less on the screen than on its way. It stays under the hand.
   tram.element.addEventListener('pointerdown', (event) => {
     if (slider.disabled || event.button !== 0) return;
     event.preventDefault();
     tram.element.setPointerCapture(event.pointerId);
-    const grabbedX = getPose(distance).x;
+    const grabbedX = route.getPose(distance).x;
     const seen = 1 - getLastLeft() / (STOP_X - WAIT_X);
-    const perPixel = getSize().width / scene.clientWidth / seen;
-    const move = ({ clientX }) => moveByHand(getDistanceAtX(grabbedX + (clientX - event.clientX) * perPixel));
+    const perPixel = getWidth() / scene.clientWidth / seen;
+    const toDistance = (clientX) => route.getDistanceAtX(grabbedX + (clientX - event.clientX) * perPixel);
+    const move = ({ clientX }) => moveByHand(toDistance(clientX));
     const letGo = () => {
       tram.element.removeEventListener('pointermove', move);
       view.removeAttribute('data-dragged');
@@ -276,6 +271,7 @@ export function makeDrive() {
 
   whenNear(scene, () => {
     tram.load();
+    people.load();
     lever.load();
   });
   rest();
@@ -283,10 +279,11 @@ export function makeDrive() {
   return {
     parts: [
       view,
+      question.element,
       make(
         'p',
         { class: 'drive-note' },
-        'The game works out the whole drive before the tram leaves, so the tram can also go back.',
+        'The white outlines are the whole drive, worked out before the tram leaves. So it can also go back.',
       ),
     ],
     draw,

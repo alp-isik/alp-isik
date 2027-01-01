@@ -92,7 +92,7 @@
   visibility: visible;
 }
 
-/* Over the roof of the tram at its stop */
+/* At the stop of the tram: over its roof, and on the main track under it */
 .drag-hint {
   position: absolute;
   top: 26%;
@@ -103,6 +103,10 @@
   transform: translateX(-50%);
   white-space: nowrap;
   pointer-events: none;
+}
+
+[data-picked='main'] .drag-hint {
+  top: 60%;
 }
 
 .drag-hint::before {
@@ -142,7 +146,7 @@
   touch-action: pan-y;
 }
 
-:is([data-phase='rest'], [data-phase='hold'], [data-phase='stop']) .touch {
+:is([data-phase='rest'], [data-phase='hold']) .touch {
   pointer-events: all;
   cursor: grab;
 }
@@ -151,42 +155,56 @@
   cursor: grabbing;
 }
 
-[data-phase='stop'] .touch {
-  cursor: pointer;
+/* The answers. After the drive its line and "Rewind" take their place, in the same room, so nothing moves. */
+.question {
+  display: grid;
+  max-width: 480px;
 }
 
-/* The word stays in one spot of the view: next to the lever, and on a narrow screen under it. While the tram drives there is
-   nothing to press, and only its focus ring stays. */
-.lever-word {
-  position: absolute;
-  top: 87.5%;
-  left: var(--side);
-  width: var(--word);
-  min-height: 44px;
-  padding: 0;
-  border-color: var(--ink);
-  transform: translateY(-50%);
-  transition-duration: 150ms;
-  transition-property: color, background-color, border-color;
-
-  --word: 136px;
+.picks,
+.after {
+  display: grid;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: 12px;
 }
 
-/* A line from the word to the lever, which starts at 22% of the view */
-.lever-word:not(.main, [aria-disabled='true'])::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  width: calc(22cqw - var(--side) - var(--word));
-  height: 1px;
-  background: var(--ink);
+.picks {
+  grid-template-columns: 1fr 1fr;
 }
 
-.button.lever-word[aria-disabled='true'] {
-  border-color: transparent;
-  background: none;
-  color: transparent;
+.after {
+  grid-template-columns: minmax(0, 1fr) auto;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.question:not([data-after]) .after,
+.question[data-after] .picks {
+  visibility: hidden;
+}
+
+.button.pick {
+  flex-direction: column;
+  min-height: 64px;
+  padding: 6px 8px;
+  line-height: 1.3;
+}
+
+.pick b {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.pick span {
+  font-weight: 400;
+}
+
+.pick[aria-disabled='true']:not(.main) {
+  color: var(--muted);
+}
+
+.question [aria-disabled='true'] {
   cursor: default;
 }
 
@@ -225,17 +243,12 @@
 
 @media (max-width: 799px) {
   .drive .scene {
-    aspect-ratio: 800 / 520;
+    aspect-ratio: 800 / 400;
   }
   .drag-hint {
-    top: 19%;
     left: 71%;
   }
-  .lever-word {
-    left: 47.4%; /* the middle of the lever */
-    transform: translate(-50%, -50%);
-  }
-  .lever-word::after {
-    content: none;
+  .question {
+    max-width: none;
   }
 }
