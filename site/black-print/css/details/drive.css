@@ -36,11 +36,47 @@
   stroke-linecap: round;
 }
 
-.scene .tram path {
-  fill: var(--paper);
+/* The tram: a strong line around it, thin ones inside */
+.scene .tram {
+  --outline: 2;
+  --thin: 1;
   stroke: var(--ink);
-  stroke-width: 1.5;
+  stroke-width: var(--thin);
   stroke-linejoin: round;
+}
+
+.tram .outline {
+  fill: var(--paper);
+  stroke-width: var(--outline);
+}
+
+.tram .thin {
+  stroke-opacity: 0.75;
+}
+
+.tram .glass {
+  fill: rgb(238 242 244 / 14%);
+}
+
+.tram .stripe {
+  fill: rgb(238 242 244 / 45%);
+  stroke: none;
+}
+
+.tram .arms {
+  fill: none;
+}
+
+.tram :is(.flange, .wheel) {
+  fill: var(--paper);
+}
+
+.tram :is(.wheel, .arms, .frame) {
+  stroke-width: 1.5;
+}
+
+.tram :is(.hub, .lamp) {
+  fill: var(--ink);
 }
 
 .drive .controls {
@@ -133,6 +169,10 @@
     width: calc(100% + 48px); /* to both edges of the sheet: the tracks go on */
     margin: 0 -24px;
     aspect-ratio: 1000 / 372;
+  }
+  .scene .tram {
+    --outline: 1.5;
+    --thin: 0.75;
   }
 }
 

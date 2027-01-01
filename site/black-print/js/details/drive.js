@@ -5,6 +5,7 @@ import { make } from '../make.js';
 import { prefersCalm } from '../motion.js';
 import { circle, line, paint } from '../shapes.js';
 import { makeScale } from './frame.js';
+import { makeTram, WHEEL_GAP } from './tram.js';
 
 const TRACK_Y = { main: 315, side: 485 };
 const [WAIT_X, STOP_X] = [470, 1972];
@@ -19,7 +20,7 @@ const CURVE = [
 const TOP_SPEED = 900; // in a second
 const POWER = 1800; // how much faster it gets in a second, and how it brakes
 const LEVER_SECONDS = 0.4; // the tram waits until the lever is over
-const WHEEL_BASE = 240; // from the last wheel to the first one
+const WHEEL_BASE = 240; // from the middle of the back bogie to the middle of the front one
 const NEAR_RAIL = 22; // from the middle of the track
 const SAMPLES = 90; // the browser gets this many steps of the drive, and draws what is between them
 const SLEEPER_STEP = 60;
@@ -29,15 +30,6 @@ const MOST_TURN = 45; // the top of the picture, for the line of the turn, in de
 // What the drawing shows. A narrow one shows only a part of it, and follows the tram, as the camera of the game does.
 const SCENE = { left: 270, width: 1890, top: 162, height: 372 };
 const [NARROW, NARROW_WIDTH] = [700, 1000];
-
-// The tram from its side, from the middle between its wheels. The windows stand where the painted tram has them.
-const WINDOWS = [0.151, 0.252, 0.358, 0.547, 0.649, 0.755].map((share) => (share - 0.5) * 344);
-const TRAM = [
-  'M-168 -16V-112Q-168 -130 -150 -130H146Q160 -130 164 -112L170 -60V-16Z',
-  'M-150 -130L-138 -142H132L146 -130M-168 -50H170M2 -130V-16',
-  'M-52 -142L-20 -157L-46 -170M-62 -170H-30',
-  ...WINDOWS.map((x) => `M${x.toFixed(0)} -106h31v36h-31z`),
-].join('');
 
 function getCurvePoints([a, b, c, d], count) {
   return Array.from({ length: count + 1 }, (_, index) => {
@@ -74,16 +66,31 @@ function getPlaceAt({ points, distances }, distance) {
   return [x0 + (x1 - x0) * share, y0 + (y1 - y0) * share];
 }
 
-// Both wheels stay on the rail, so the tram turns as the line between them.
+const toDegrees = (angle) => (angle * 180) / Math.PI;
+
+// Two points on the rail with this length of track between them: the middle of the line from one to the other, and its angle.
+function getChord(way, distance, length) {
+  const [frontX, frontY] = getPlaceAt(way, distance + length / 2);
+  const [backX, backY] = getPlaceAt(way, distance - length / 2);
+  return { x: (frontX + backX) / 2, y: (frontY + backY) / 2, angle: Math.atan2(frontY - backY, frontX - backX) };
+}
+
+// Both bogies stay on the rail, so the tram turns as the line between them.
 function getPose(way, distance) {
-  const [frontX, frontY] = getPlaceAt(way, distance + WHEEL_BASE / 2);
-  const [backX, backY] = getPlaceAt(way, distance - WHEEL_BASE / 2);
-  const direction = Math.atan2(frontY - backY, frontX - backX);
+  const { x, y, angle } = getChord(way, distance, WHEEL_BASE);
   return {
-    x: (frontX + backX) / 2 - Math.sin(direction) * NEAR_RAIL,
-    y: (frontY + backY) / 2 + Math.cos(direction) * NEAR_RAIL,
-    turn: (direction * 180) / Math.PI,
+    x: x - Math.sin(angle) * NEAR_RAIL,
+    y: y + Math.cos(angle) * NEAR_RAIL,
+    turn: toDegrees(angle),
   };
+}
+
+// In the bend each bogie turns under its car, so all its wheels stand on the rail. Seen from the tram.
+function getBogieTransform(way, distance, side) {
+  const angle =
+    getChord(way, distance + (side * WHEEL_BASE) / 2, WHEEL_GAP).angle - getChord(way, distance, WHEEL_BASE).angle;
+  const drop = NEAR_RAIL * (1 - Math.cos(angle));
+  return `translate(${(side * WHEEL_BASE) / 2} 0) rotate(${toDegrees(angle).toFixed(2)}) translate(0 ${drop.toFixed(2)})`;
 }
 
 const RAMP_SECONDS = TOP_SPEED / POWER;
@@ -115,6 +122,7 @@ function getDrive(side) {
     samples,
     getSpeed,
     getPose: (time) => getPose(way, getDistance(time)),
+    getBogies: (time) => [-1, 1].map((side) => getBogieTransform(way, getDistance(time), side)),
   };
 }
 
@@ -158,8 +166,7 @@ export function makeDrive() {
     side: makeTrack([...getCurvePoints(CURVE, 60), [SCENE.left + SCENE.width, TRACK_Y.side]]),
   };
   const steps = make('path', { class: 'steps-ahead' });
-  const wheels = [-WHEEL_BASE / 2, WHEEL_BASE / 2].map((cx) => make('circle', { class: 'light', cx, cy: 0, r: 13 }));
-  const tram = make('g', { class: 'tram' }, make('path', { d: TRAM }), ...wheels);
+  const { element: tram, bogies } = makeTram();
   const scene = make('svg', { class: 'lines scene', 'aria-hidden': 'true' }, tracks.side, tracks.main, steps, tram);
 
   const leverIcon = make(
@@ -202,6 +209,7 @@ export function makeDrive() {
       'transform',
       `translate(${pose.x.toFixed(1)} ${pose.y.toFixed(1)}) rotate(${pose.turn.toFixed(2)})`,
     );
+    drive.getBogies(now).forEach((transform, index) => bogies[index].setAttribute('transform', transform));
     drawGraph();
   }
 
