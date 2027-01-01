@@ -273,17 +273,86 @@ test.describe('the globe', () => {
     await context.close();
   });
 
+  // After noon the view stands 60 degrees east of Oslo, at 24.91 north and 70.75 east. Istanbul, at 41.01 north and 28.95
+  // east, is here:
+  const findIstanbul = async (canvas) => {
+    const { x, y, width, height } = await canvas.boundingBox();
+    const radius = Math.min(width, height) / 2 - 2;
+    return [x + width / 2 - 0.503 * radius, y + height / 2 - 0.358 * radius];
+  };
+
+  test('a city on the globe shows under the mouse that it can be pressed', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
+    const { detail } = await openDetail(page, 'meanwhile');
+    const canvas = detail.locator('canvas');
+    const [x, y] = await findIstanbul(canvas);
+    await page.mouse.move(x + 200, y + 200);
+    await expect(canvas).toHaveCSS('cursor', 'grab');
+    await page.mouse.move(x, y);
+    await expect(canvas).toHaveCSS('cursor', 'pointer');
+    await page.waitForTimeout(200);
+    const named = await picture(canvas);
+    await page.mouse.move(x + 200, y + 200);
+    await expect(canvas).toHaveCSS('cursor', 'grab');
+    // Its name is gone. Only whether it changed: a whole picture in the report helps nobody.
+    await expect.poll(async () => (await picture(canvas)) === named).toBe(false);
+  });
+
+  test('a finger picks a city on the globe, also 20 px beside its dot, and a finger to the side turns it', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { detail } = await openDetail(page, 'meanwhile');
+    const canvas = detail.locator('canvas');
+    await canvas.evaluate((ball) => ball.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const [x, y] = await findIstanbul(canvas);
+    await page.touchscreen.tap(x + 14, y + 14);
+    await expect(detail.getByRole('button', { name: 'Istanbul' })).toHaveAttribute('aria-pressed', 'true');
+
+    await page.waitForTimeout(200);
+    const before = await picture(canvas);
+    const fingers = await context.newCDPSession(page);
+    const touch = (type, ...touchPoints) => fingers.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await touch('touchStart', { x, y });
+    for (const far of [20, 40, 60, 80]) await touch('touchMove', { x: x + far, y });
+    await touch('touchEnd');
+    await expect.poll(() => picture(canvas)).not.toBe(before);
+    await context.close();
+  });
+
+  for (const [width, height] of [
+    [390, 844],
+    [360, 740],
+  ]) {
+    test(`the globe, the cities, the time and the button are in one view on a phone of ${width} x ${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      const { detail } = await openDetail(page, 'meanwhile');
+      const bar = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
+      const from = await detail.locator(width === 390 ? '.detail-head' : 'canvas').boundingBox();
+      const ruler = await detail.locator('.detail-ruler').boundingBox();
+      expect(ruler.y + ruler.height - from.y).toBeLessThan(height - bar);
+      const cities = await detail.locator('.cities').boundingBox();
+      const clock = await detail.locator('.clock').boundingBox();
+      expect(cities.y + cities.height).toBeLessThanOrEqual(clock.y);
+      for (const button of await detail.locator('.cities button').all()) {
+        const box = await button.boundingBox();
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      }
+    });
+  }
+
   test('a drag turns it, and a click on a point picks that city', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
     const { detail } = await openDetail(page, 'meanwhile');
     const canvas = detail.locator('canvas');
     const { x, y, width, height } = await canvas.boundingBox();
-    const radius = Math.min(width, height) / 2 - 2;
     const middle = [x + width / 2, y + height / 2];
-    // After noon the view stands 60 degrees east of Oslo, at 24.91 north and 70.75 east. Istanbul, at 41.01 north and 28.95
-    // east, is here:
-    const [right, up] = [-0.503, 0.358];
-    await page.mouse.click(middle[0] + right * radius, middle[1] - up * radius);
+    await page.mouse.click(...(await findIstanbul(canvas)));
     await expect(detail.getByRole('button', { name: 'Istanbul' })).toHaveAttribute('aria-pressed', 'true');
 
     await expect.poll(async () => (await picture(canvas)) === (await picture(canvas))).toBe(true);
@@ -311,6 +380,7 @@ test.describe('the double log', () => {
     await isReady(detail, 'Try again');
     await expectStory(detail, { sent: 1, counted: 1, cards: 1 });
     await expect(detail.locator('.phone .says')).toHaveText('Not logged: no connection.');
+    await expect(detail.locator('.server .says')).toHaveText('Saved. Your phone does not know.');
     await expect(detail.getByRole('status')).toContainText('The answer gets lost');
 
     await press(detail, 'Try again');
@@ -347,6 +417,18 @@ test.describe('the double log', () => {
     await playToTheEnd(detail, 'Play again');
     expect(await page.evaluate(() => window.moves)).toBe(0);
     expect(problems).toEqual([]);
+  });
+
+  test('the button that sends stays easy to read under the mouse', async ({ page }) => {
+    const { detail } = await openDetail(page, 'chorelog');
+    const button = detail.getByRole('button');
+    for (const name of ['Log a chore', 'Try again']) {
+      await isReady(detail, name);
+      await button.click(); // the mouse stays on it
+      await expect(button).toHaveText('Sending…');
+      await expect(button).toHaveCSS('color', 'rgb(238, 242, 244)');
+      await expect(button).toHaveCSS('background-color', 'rgb(20, 24, 28)');
+    }
   });
 
   test('two fast presses send one chore', async ({ page }) => {
@@ -638,40 +720,54 @@ test.describe('the servings', () => {
     await expect(slider).toHaveAttribute('aria-valuetext', /^12 people/);
   });
 
-  test('the file is closed until its button opens it, and nothing above it moves', async ({ page }) => {
+  test('the file is closed until the first mistake, and its button does not move', async ({ page }) => {
     const { detail } = await openDetail(page, 'chef-sloth');
-    const button = detail.getByRole('button', { name: 'See the file' });
+    const button = detail.getByRole('button');
     const file = detail.locator('.recipe-file');
     await expect(file).toBeHidden();
-    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(button).toHaveText('Make a mistake');
     const before = await button.boundingBox();
-    await button.press('Enter');
-    await expect(file).toBeVisible();
-    await expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(await button.boundingBox()).toEqual(before);
-    await button.press('Enter');
-    await expect(file).toBeHidden();
+    for (const name of ['Fix the mistake', 'Make a mistake']) {
+      await button.press('Enter');
+      await expect(button).toHaveText(name);
+      await expect(file).toBeVisible();
+      expect(await button.boundingBox()).toEqual(before);
+    }
   });
+
+  // The number of eggs is the one of the app, and without the check the step would keep the 2 of the file.
+  for (const [people, harm] of [
+    [2, '2 eggs for 2 people, not 1.'],
+    [3, '2 eggs for 3 people, not 1 1/2.'],
+    [4, '2 eggs for 12 people, not 6.'], // for the 4 of the file, 2 is right
+    [12, '2 eggs for 12 people, not 6.'],
+  ]) {
+    test(`the mistake says what would have gone wrong for ${people} people`, async ({ page }) => {
+      const { detail } = await openDetail(page, 'chef-sloth');
+      await detail.getByRole('button', { name: 'Make a mistake' }).click();
+      await findSlider(detail).fill(String(people));
+      await expect(detail.locator('.harm')).toHaveText(`Without this check: ${harm}`);
+    });
+  }
 
   test('a mistake in the file is caught with the words of the app, and the amounts stay', async ({ page }) => {
     const { detail } = await openDetail(page, 'chef-sloth');
     await findSlider(detail).fill('6');
-    await detail.getByRole('button', { name: 'See the file' }).click();
     const file = await readFile(detail);
-    const button = detail.locator('.recipe-file button');
-    await expect(button).toHaveText('Make a mistake in the file');
+    const button = detail.getByRole('button');
+    await expect(button).toHaveText('Make a mistake');
     await button.focus();
     await page.keyboard.press('Enter');
     await expect(detail.locator('.file-line.is-on')).toContainText('Whisk in 2 egg(s)');
     await expect(detail.getByText('Nothing wrong went online')).toBeVisible();
-    await expect(detail.locator('.build-says code')).toHaveText(
+    await expect(detail.locator('.build-report code')).toHaveText(
       'recipes/american-pancakes.md:27 - "2 eggs" does not change with the servings. Write {2}, or write the number as a word when it must stay the same.',
     );
     await expect(detail.locator(STEP)).toContainText('Whisk in 3 eggs');
 
     await expect(button).toHaveText('Fix the mistake');
     await page.keyboard.press('Enter');
-    await expect(detail.locator('.build-says code')).toBeHidden();
+    await expect(detail.locator('.build-report code')).toBeHidden();
     expect(await readFile(detail)).toEqual(file);
   });
 
@@ -690,16 +786,16 @@ test.describe('the servings', () => {
           ];
           return parts.map((part) => Math.round(part.getBoundingClientRect().top - top)).concat(element.offsetHeight);
         });
-      await detail.getByRole('button', { name: 'See the file' }).click();
+      const button = detail.getByRole('button');
+      await button.click();
       const before = await measure();
       for (let people = 2; people <= 12; people += 1) {
         await slider.fill(String(people));
         expect(await measure(), `${people} people`).toEqual(before);
       }
-      const button = detail.locator('.recipe-file button');
       expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
       await button.click();
-      expect(await measure(), 'the build caught it').toEqual(before);
+      expect(await measure(), 'the mistake is fixed').toEqual(before);
     });
   }
 

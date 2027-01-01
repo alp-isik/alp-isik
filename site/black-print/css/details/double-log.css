@@ -65,7 +65,8 @@
   border-radius: 8px;
 }
 
-.phone [aria-disabled='true'] {
+/* Also under the mouse, which is still there after the press */
+.phone .button[aria-disabled='true'] {
   border-color: var(--line-soft);
   background: var(--paper-raised);
   color: var(--ink);
@@ -274,9 +275,6 @@
   .server {
     --top: 12px;
   }
-  .server .says {
-    min-height: 1.5rem;
-  }
   .server::after {
     height: 32px; /* one drawer */
     margin: 12px -16px -16px;
@@ -340,5 +338,28 @@
   .answer span {
     padding: 6px 12px;
     font-size: 1rem;
+  }
+}
+
+/* The name of the chore stays in one line, and what the devices say in two */
+@media (max-width: 359px) {
+  .device {
+    padding-inline: 12px;
+  }
+  .server::after {
+    margin-inline: -12px;
+  }
+  .wire {
+    height: 64px;
+  }
+  .chore-card {
+    padding: 0 8px;
+  }
+  .chore-card b {
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+  .device .says {
+    font-size: 0.9375rem;
   }
 }

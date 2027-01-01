@@ -1,8 +1,8 @@
 // The detail of Chef Sloth: pick how many people eat, and the amounts of a recipe follow, also those inside a step. Under it
-// waits the recipe file, closed: a number without its curly brackets would not grow, so there the build stops, with the
-// words of the app. The rules stand in amounts.js, and the lines are those of recipes/american-pancakes.md in the app, each
+// a button makes a mistake in the recipe file, which shows then: a count without its curly brackets would not grow, so the
+// build stops, with the words of the app, and the page says what would have gone wrong. The rules stand in amounts.js, and the lines are those of recipes/american-pancakes.md in the app, each
 // with its real number.
-import { make, makePlus } from '../make.js';
+import { make } from '../make.js';
 import { findProblems, scaleIngredient, scaleText } from './amounts.js';
 import { makeScale } from './scale.js';
 
@@ -45,6 +45,14 @@ const PEOPLE_FOR_A_SIGN = 2;
 const STEP = { line: 27, number: 3, name: 'Wet', time: '3 min' };
 const STEP_TEXT = 'Whisk in {2} egg(s), 250 ml milk and the melted butter.';
 const WRONG_TEXT = STEP_TEXT.replace(/[{}]/g, '');
+const EGGS = INGREDIENTS[1].text;
+
+// What the step would say with the mistake in it. For the servings of the file the number is right, so there it is the most.
+function sayHarm(people) {
+  const eaters = people === WRITTEN ? MOST : people;
+  const [wrong, right] = [1, eaters / WRITTEN].map((factor) => scaleIngredient(EGGS, factor));
+  return `Without this check: ${wrong.amount} ${wrong.name} for ${eaters} people, not ${right.amount}.`;
+}
 
 function makeAmount({ text, sign }) {
   const words = make('p', {});
@@ -75,15 +83,21 @@ function makeLine(line, ...text) {
   return make('p', { class: 'file-line' }, make('span', {}, String(line)), make('code', {}, ...text));
 }
 
-// The recipe file, and what the build says when a number in a step has lost its curly brackets.
+// The recipe file, closed until the first mistake, and what the build says about it.
 function makeFile() {
   const stepText = make('span', {});
   // The step goes on in the file, and here it ends with its first sentence.
   const start = `${STEP.number}. ${STEP.name} (${STEP.time}): `;
   const stepLine = makeLine(STEP.line, start, stepText, ' …');
   stepLine.dataset.room = `${start}${STEP_TEXT} …`;
-  const button = make('button', { class: 'button', type: 'button' });
-  const fine = make('p', {}, 'The {2} in curly brackets grows with the people. A plain 2 would stay 2.');
+  const button = make('button', { class: 'button', type: 'button', 'aria-controls': 'recipe-file' });
+  const fine = make(
+    'p',
+    {},
+    make('b', {}, 'Fixed.'),
+    ' In a step, an amount with a unit grows by itself, such as 250 ml. A plain number grows only in curly brackets: {2}.',
+  );
+  const harm = make('p', { class: 'harm' });
   const [problem] = findProblems(
     WRONG_TEXT,
     INGREDIENTS.map(({ text }) => text),
@@ -91,12 +105,20 @@ function makeFile() {
   const caught = make(
     'div',
     {},
-    make('p', {}, make('b', {}, 'The build caught it.'), ' Nothing wrong went online. It says what to fix:'),
+    make('p', {}, make('b', {}, 'The build caught it.'), ' Nothing wrong went online.'),
+    harm,
+  );
+  const report = make(
+    'div',
+    { class: 'build-report', role: 'status' },
+    make('p', {}, 'The build says what to fix:'),
     make('code', {}, `${FILE}:${STEP.line} - ${problem}`),
   );
+  const says = make('div', { class: 'build-says', role: 'status' }, fine, caught);
   const element = make(
     'div',
     { class: 'recipe-file', id: 'recipe-file', hidden: true },
+    says,
     make(
       'div',
       {},
@@ -105,23 +127,24 @@ function makeFile() {
       ...INGREDIENTS.map(({ line, text }) => makeLine(line, `- ${text}`)),
       stepLine,
     ),
-    make('div', {}, button, make('div', { class: 'build-says', role: 'status' }, fine, caught)),
+    report,
   );
 
   let isRight = true;
   function show() {
     stepText.textContent = isRight ? STEP_TEXT : WRONG_TEXT;
     stepLine.classList.toggle('is-on', !isRight);
-    button.textContent = isRight ? 'Make a mistake in the file' : 'Fix the mistake';
+    button.textContent = isRight ? 'Make a mistake' : 'Fix the mistake';
     fine.toggleAttribute('data-away', !isRight);
-    caught.toggleAttribute('data-away', isRight);
+    for (const one of [caught, report]) one.toggleAttribute('data-away', isRight);
   }
   button.addEventListener('click', () => {
     isRight = !isRight;
+    element.hidden = false; // it stays open after the first press
     show();
   });
   show();
-  return element;
+  return { element, button, setPeople: (people) => (harm.textContent = sayHarm(people)) };
 }
 
 export function makeServings() {
@@ -138,10 +161,12 @@ export function makeServings() {
   slider.value = WRITTEN;
   const amounts = INGREDIENTS.map(makeAmount);
   const step = make('p', {});
+  const file = makeFile();
 
   function show() {
     const people = slider.valueAsNumber;
     count.textContent = `${people} people`;
+    file.setPeople(people);
     const words = amounts.map((amount) => amount.show(people));
     slider.setAttribute('aria-valuetext', `${people} people: ${words.join(', ')}`);
     step.replaceChildren(
@@ -154,18 +179,6 @@ export function makeServings() {
   });
   show();
 
-  const file = makeFile();
-  const open = make(
-    'button',
-    { class: 'quiet', type: 'button', 'aria-expanded': 'false', 'aria-controls': file.id },
-    'See the file',
-    makePlus(),
-  );
-  open.addEventListener('click', () => {
-    file.hidden = !file.hidden;
-    open.setAttribute('aria-expanded', !file.hidden);
-  });
-
   return {
     parts: [
       make('div', { class: 'people' }, make('p', {}, 'American pancakes for ', count), ruler),
@@ -174,10 +187,10 @@ export function makeServings() {
       make(
         'div',
         { class: 'for-developers' },
-        make('p', {}, 'Each recipe is one text file. A number that would not grow stops the build.'),
-        open,
+        make('p', {}, 'Each recipe is one text file. What if there is a mistake in it?'),
+        file.button,
       ),
-      file,
+      file.element,
     ],
   };
 }
