@@ -59,6 +59,7 @@ for time in ("day", "night"):
         make(f"sloth-{view}-{time}", f"chef-sloth/{view}-{time}", size=(1200, 632))
 
     make(f"lever-vote-{time}", f"pull-the-lever/vote-{time}")
+    make(f"lever-group-{time}", f"pull-the-lever/group-photo-{time}", size=(1100, 471))
     for tram in ("oslo", "istanbul", "lisbon", "melbourne", "countryside"):
         name = f"pull-the-lever/tram-{tram}-{time}"
-        make(f"tram-{tram}-{time}", name, crop=(45, 300, 1125, 992), size=(1000, 641), small=True)
+        make(f"tram-{tram}-{time}", name, crop=(45, 324, 1125, 1016), size=(1000, 641), small=True)

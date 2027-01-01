@@ -15,14 +15,14 @@ Its words stand in `site/index.html`, and those of the projects in `site/black-p
 | The slider of the layers: Assembled, Exploded. On a phone a button: See its layers                                                       |                                                                  |
 | The layers, their parts and the steps of each action                                                                                     | the code of each app, at `commit` in `projects.js`               |
 | Pull the Lever, What you see: I designed the pictures, and AI painted them.                                                              | about me                                                         |
-| **Try it:** Day and night, right now                                                                                                     | `src/globe/sky/sun.js` in Meanwhile                              |
+| **Try it:** Where is it night right now? Buttons: Play one day, Stop, Back to now                                                        | `src/globe/sky/sun.js` in Meanwhile                              |
 | **Try it:** Sent twice, counted once. One button: Log a chore, Try again, Play again                                                     | `backend/services/completion.js` in ChoreLog                     |
-| **Try it:** The tram plans its whole drive                                                                                               | `timing.js` of the scene in Pull the Lever                       |
+| **Try it:** The whole drive, before it starts. Buttons: Pull the lever, Rewind                                                           | `driveFrames.js` and `drive.js` of the scene in Pull the Lever   |
 | **Try it:** Cook for 2 or for 12. Buttons: See the file, Make a mistake in the file, Fix the mistake                                     | `src/amounts/amounts.js` in Chef Sloth                           |
 | The build caught it: then the words of the app                                                                                           | `build/checkRecipe.js` in Chef Sloth                             |
 | Chef Sloth, What you see: The photos of the food are AI-generated.                                                                       | the foot of each page of Chef Sloth                              |
 | ChoreLog: So who took out the trash? Now there is proof.                                                                                 | the app: everyone sees who did what                              |
-| Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                                          | dilemma 10 of the game                                           |
+| Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                                          | dilemma 7 of the game                                            |
 | Chef Sloth: How lazy are you today? The sloth does not judge.                                                                            | the slider of the app                                            |
 | Chef Sloth: 110 recipes become 26                                                                                                        | the numbers in its film, at `commit` in `projects.js`            |
 | Measured: the first maps weigh 40 KB together. The fine ones weigh 640 KB, and come after them.                                          | the files in `public/globe` of Meanwhile                         |
@@ -116,16 +116,16 @@ Hello, Meanwhile, ChoreLog, Pull the Lever, Chef Sloth, About me. On a phone: He
 
 ## Pull the Lever
 
-| Words                                                                                                                       | Where it comes from |
-| --------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| A game of hard choices: who does the tram hit? Pick a track, then see how many people would do the same.                    | README              |
-| The tram is a toy. The guilt is real.                                                                                       |                     |
-| Button: Read the code                                                                                                       |                     |
-| Captions: a stranger, or your ex's car? / Oslo, Istanbul, Lisbon, Melbourne, the countryside / everyone you hit, at the end | the game            |
-| **A hundred votes at once**                                                                                                 | README              |
-| In my first test, votes at the same moment blocked each other in SQLite.                                                    | README              |
-| Now a unique key in the database stops a second vote. In my test, 100 players vote at once and no vote is lost.             | README              |
-| Label: Made with React, Tailwind CSS, Express, Sequelize, SQLite and the Web Animations API                                 | README              |
+| Words                                                                                                                   | Where it comes from |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| A game of hard choices: who does the tram hit? Pick a track, then see how many people would do the same.                | README              |
+| The tram is a toy. The guilt is real.                                                                                   |                     |
+| Button: Read the code                                                                                                   |                     |
+| Captions: a stranger, or your ex's car? / Oslo, Istanbul, Lisbon, Melbourne, an old town / everyone you hit, at the end | the game            |
+| **A hundred votes at once**                                                                                             | README              |
+| In my first test, votes at the same moment blocked each other in SQLite.                                                | README              |
+| Now a unique key in the database stops a second vote. In my test, 100 players vote at once and no vote is lost.         | README              |
+| Label: Made with React, Tailwind CSS, Express, Sequelize, SQLite and the Web Animations API                             | README              |
 
 ## Chef Sloth
 

@@ -71,8 +71,9 @@ export const projects = [
     ],
     detail: {
       kind: 'globe',
-      title: 'Day and night, right now',
-      text: 'Pick a city, turn the globe, drag the hour. The height of the sun decides where it is day, as on the globe of the app.',
+      title: 'Where is it night right now?',
+      text: 'This is the Earth at this minute. Play one day, and watch the night go around it.',
+      note: 'The line between day and night is stored nowhere. It is worked out from the date and the time, with the same formulas as in the app.',
     },
     hardPart: {
       problem: 'Sharp maps of the whole Earth are heavy, and nobody wants to wait in front of a black screen.',
@@ -227,7 +228,7 @@ async function findSentLog(currentUser, taskId, requestId) {
     about: 'A game of hard choices: who does the tram hit? Pick a track, then see how many people would do the same.',
     film: 'films/pull-the-lever/vote-night.mp4',
     picture: 'img/pull-the-lever/vote-night.webp',
-    pictureText: 'A blue toy tram after a vote: 96 percent would do the same',
+    pictureText: 'A blue toy tram after a vote: 97 percent would do the same',
     screen: { width: 450, height: 573 },
     line: 'One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.',
     links: { code: 'https://github.com/alp-isik/pull-the-lever' },
@@ -301,8 +302,8 @@ export function getDistanceAt(route, seconds) {
     ],
     detail: {
       kind: 'drive',
-      title: 'The tram plans its whole drive',
-      text: 'Pull the lever, or drag the time. All wheels stay on the rail, so the tram turns smoothly in the curve.',
+      title: 'The whole drive, before it starts',
+      text: 'Pull the lever. The game works out every moment first, then the tram drives right through its plan.',
     },
     hardPart: {
       problem: 'In my tests, votes at the same moment locked each other and froze the server.',
@@ -316,7 +317,7 @@ export function getDistanceAt(route, seconds) {
         {
           layer: 1,
           at: [0.75, 0.8],
-          text: 'You pick “Pull it”, and 96% would do the same. (These are demo votes.) Here is how your vote got there.',
+          text: 'You pick “Pull it”, and 97% would do the same. (These are demo votes.) Here is how your vote got there.',
           film: [0.4, 4],
         },
         {

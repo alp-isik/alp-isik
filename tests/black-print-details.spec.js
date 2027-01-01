@@ -1,5 +1,6 @@
 // The details of the black print: one hard thing of each project, drawn from the rules of the real app, to play with.
 import { expect, test } from '@playwright/test';
+import { DRIVE_LENGTH, DRIVE_SECONDS, getDistanceAt, getSecondsAt } from '../site/black-print/js/details/tram-way.js';
 
 test.use({ viewport: { width: 1600, height: 900 } });
 
@@ -29,11 +30,130 @@ test.describe('the globe', () => {
   // The shortest day: the sun gets 90 - 59.91 - 23.44 = 6.65 degrees high in Oslo, at about 12:15.
   test.beforeEach(({ page }) => page.clock.setFixedTime(new Date('2026-12-21T11:15:00Z')));
 
-  test('shows the hour and the height of the sun in Oslo, right now', async ({ page }) => {
-    const { detail, problems } = await openDetail(page, 'meanwhile');
-    await expect(detail.locator('.clock')).toHaveText('12:15');
-    await expect(detail.locator('.height')).toHaveText(/^Sun 6\.[67]° above the horizon$/);
-    expect(problems).toEqual([]);
+  // The times of the sun in Oslo are those of timeanddate.com, give or take a minute.
+  for (const { name, now, clock, says } of [
+    {
+      name: 'a winter night',
+      now: '2026-12-21T00:30:00Z',
+      clock: '01:30',
+      says: /^Night in Oslo\. The sun comes up at 09:1[789]\.$/,
+    },
+    {
+      name: 'a winter day',
+      now: '2026-12-21T11:15:00Z',
+      clock: '12:15',
+      says: /^Day in Oslo\. The sun goes down at 15:1[123]\.$/,
+    },
+    {
+      name: 'a winter evening',
+      now: '2026-12-21T19:00:00Z',
+      clock: '20:00',
+      says: /^Night in Oslo\. The sun comes up at 09:1[789]\.$/,
+    },
+    {
+      name: 'a summer day',
+      now: '2026-06-21T10:00:00Z',
+      clock: '12:00',
+      says: /^Day in Oslo\. The sun goes down at 22:4[345]\.$/,
+    },
+  ]) {
+    test(`says whether it is day in Oslo, and until when: ${name}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(now));
+      const { detail, problems } = await openDetail(page, 'meanwhile');
+      await expect(detail.locator('.clock')).toHaveText(clock);
+      await expect(detail.locator('.says')).toHaveText(says);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  for (const { name, now, says } of [
+    { name: 'winter', now: '2026-12-21T11:15:00Z', says: 'Night in Tromsø. The sun stays down all day.' },
+    { name: 'summer', now: '2026-06-21T22:00:00Z', says: 'Day in Tromsø. The sun stays up all night.' },
+  ]) {
+    test(`a city with no sunrise on that day: ${name}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(now));
+      const { detail } = await openDetail(page, 'meanwhile');
+      await detail.getByRole('button', { name: 'Tromsø' }).click();
+      await expect(detail.locator('.says')).toHaveText(says);
+      await expect(detail.locator('.rise')).toBeHidden();
+      await expect(detail.locator('.set')).toBeHidden();
+    });
+  }
+
+  for (const hour of [0, 3, 6, 9, 12, 15, 18, 21]) {
+    test(`both day and night are in the first picture, at ${hour}:30 UTC`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(Date.UTC(2026, 11, 21, hour, 30)));
+      const { detail } = await openDetail(page, 'meanwhile');
+      // How much of the ball has the color of daylight.
+      const getDaylight = () =>
+        detail.locator('canvas').evaluate((ball) => {
+          const { data } = ball.getContext('2d').getImageData(0, 0, ball.width, ball.height);
+          let day = 0;
+          for (let at = 0; at < data.length; at += 4) day += data[at] === 0x43 && data[at + 1] === 0x4a;
+          return day / (Math.PI * (Math.min(ball.width, ball.height) / 2) ** 2);
+        });
+      await expect.poll(getDaylight).toBeGreaterThan(0.15);
+      expect(await getDaylight()).toBeLessThan(0.75);
+    });
+  }
+
+  test.describe('"Play one day"', () => {
+    const play = (detail) => detail.getByRole('button', { name: 'Play one day' });
+    const stop = (detail) => detail.getByRole('button', { name: 'Stop' });
+
+    test('runs through 24 hours, and ends at now', async ({ page }) => {
+      const { detail, problems } = await openDetail(page, 'meanwhile');
+      const clock = detail.locator('.clock');
+      const { height } = await detail.boundingBox();
+      await play(detail).click();
+      await expect(clock).toHaveText(/^2[0-3]:/);
+      await expect(detail.locator('.says')).toHaveText(/^Night in Oslo/);
+      await expect(clock).toHaveText(/^0[0-8]:/);
+      await expect(play(detail)).toBeVisible({ timeout: 8000 });
+      await expect(clock).toHaveText('12:15');
+      await expect(detail.getByRole('button', { name: 'Back to now' })).toBeHidden();
+      expect((await detail.boundingBox()).height).toBe(height);
+      expect(problems).toEqual([]);
+    });
+
+    test('a second press stops it there, and "Back to now" ends that', async ({ page }) => {
+      const { detail } = await openDetail(page, 'meanwhile');
+      const clock = detail.locator('.clock');
+      await play(detail).click();
+      await expect(clock).toHaveText(/^1[5-9]:/);
+      await stop(detail).click();
+      const stopped = await clock.textContent();
+      await page.waitForTimeout(200);
+      await expect(clock).toHaveText(stopped);
+      await detail.getByRole('button', { name: 'Back to now' }).click();
+      await expect(clock).toHaveText('12:15');
+      await expect(play(detail)).toBeFocused();
+    });
+
+    for (const [name, takeOver] of [
+      ['the ruler', (detail) => detail.getByRole('slider').press('ArrowRight')],
+      ['the globe', (detail) => detail.locator('canvas').click({ position: { x: 300, y: 430 } })],
+      ['a city', (detail) => detail.getByRole('button', { name: 'Tokyo' }).click()],
+    ]) {
+      test(`a hand on ${name} takes over`, async ({ page }) => {
+        const { detail } = await openDetail(page, 'meanwhile');
+        await play(detail).click();
+        await expect(stop(detail)).toBeVisible();
+        await takeOver(detail);
+        await expect(play(detail)).toBeVisible({ timeout: 1000 });
+      });
+    }
+
+    test('out of view it ends, and with less motion it goes in steps', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const { detail } = await openDetail(page, 'meanwhile');
+      const clock = detail.locator('.clock');
+      await play(detail).click();
+      await expect(clock).toHaveText('15:15');
+      await expect(clock).toHaveText('18:15');
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await expect(clock).toHaveText('12:15', { timeout: 1000 });
+    });
   });
 
   test('a page in a frame that hides and shows again has no error, and its globe is back', async ({ page }) => {
@@ -66,7 +186,7 @@ test.describe('the globe', () => {
     await sydney.click();
     await expect(sydney).toHaveAttribute('aria-pressed', 'true');
     await expect(detail.locator('.clock')).toHaveText('22:15');
-    await expect(detail.locator('.height')).toContainText('below the horizon');
+    await expect(detail.locator('.says')).toContainText('Night in Sydney. The sun comes up at 05:4');
   });
 
   test('the ruler moves the hour, and "Back to now" brings it back', async ({ page }) => {
@@ -74,18 +194,17 @@ test.describe('the globe', () => {
     const slider = detail.getByRole('slider', { name: 'The hour of the day' });
     await drag(page, slider, 0);
     await expect(detail.locator('.clock')).toHaveText('00:00');
-    await expect(slider).toHaveAttribute('aria-valuetext', /^00:00 in Oslo, the sun is 5\d\.\d° below the horizon$/);
+    await expect(slider).toHaveAttribute('aria-valuetext', /^00:00\. Night in Oslo\. The sun comes up at 09:1\d\.$/);
     await detail.getByRole('button', { name: 'Back to now' }).click();
     await expect(detail.locator('.clock')).toHaveText('12:15');
   });
 
   test('a drag over the end of the day goes on at its start, as often as you like, and back', async ({ page }) => {
+    // At noon, one day is as long as the line of the ruler.
+    await page.clock.setFixedTime(new Date('2026-12-21T11:00:00Z'));
     const { detail } = await openDetail(page, 'meanwhile');
     const slider = detail.getByRole('slider', { name: 'The hour of the day' });
     const clock = detail.locator('.clock');
-    // At noon, one day is as long as the line of the ruler.
-    await page.clock.setFixedTime(new Date('2026-12-21T11:00:00Z'));
-    await detail.getByRole('button', { name: 'Back to now' }).click();
     await expect(clock).toHaveText('12:00');
     const { x, y, width } = await detail.locator('.scale').boundingBox();
     const moveTo = (hour) => page.mouse.move(x + (hour / 24) * width, y + 22, { steps: 12 });
@@ -117,13 +236,17 @@ test.describe('the globe', () => {
     await slider.press('End');
     await expect(slider).toHaveValue('24');
     await expect(clock).toHaveText('00:00');
-    const sunAtTheEnd = await detail.locator('.height').textContent();
+    const sun = detail.locator('.graph .ring').last();
+    const { width } = await detail.locator('.graph').boundingBox();
+    await expect.poll(async () => Math.round(await sun.getAttribute('cx'))).toBe(Math.round(width));
+    const heightAtTheEnd = await sun.getAttribute('cy');
     await slider.press('ArrowRight');
     await expect(clock).toHaveText(/^00:[1-5]\d$/);
     await slider.press('Home');
     await expect(slider).toHaveValue('0');
     await expect(clock).toHaveText('00:00');
-    await expect(detail.locator('.height')).toHaveText(sunAtTheEnd);
+    await expect(sun).toHaveAttribute('cx', '0');
+    await expect(sun).toHaveAttribute('cy', heightAtTheEnd);
     await slider.press('ArrowLeft');
     await expect(clock).toHaveText(/^23:[0-5]\d$/);
   });
@@ -151,13 +274,15 @@ test.describe('the globe', () => {
   });
 
   test('a drag turns it, and a click on a point picks that city', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
     const { detail } = await openDetail(page, 'meanwhile');
     const canvas = detail.locator('canvas');
     const { x, y, width, height } = await canvas.boundingBox();
     const radius = Math.min(width, height) / 2 - 2;
     const middle = [x + width / 2, y + height / 2];
-    // The middle of the view is at 24.91 north and 10.75 east. Istanbul, at 41.01 north and 28.95 east, is here:
-    const [right, up] = [0.236, 0.293];
+    // After noon the view stands 60 degrees east of Oslo, at 24.91 north and 70.75 east. Istanbul, at 41.01 north and 28.95
+    // east, is here:
+    const [right, up] = [-0.503, 0.358];
     await page.mouse.click(middle[0] + right * radius, middle[1] - up * radius);
     await expect(detail.getByRole('button', { name: 'Istanbul' })).toHaveAttribute('aria-pressed', 'true');
 
@@ -272,41 +397,112 @@ test.describe('the double log', () => {
 });
 
 test.describe('the drive of the tram', () => {
-  const read = async (detail) => (await detail.locator('.readings dd').allTextContents()).join(', ');
+  const getSlider = (detail) => detail.getByRole('slider', { name: 'The place of the tram' });
+  const countAhead = (detail) => detail.locator('.outline[data-planned]:not([data-passed])').count();
+  const waitForStop = (detail) => expect(detail.getByRole('button', { name: 'Rewind' })).toBeVisible();
 
-  test('the lever sends the tram down the side track, and it stops at the end', async ({ page }) => {
+  test('the speed is the one of the game', () => {
+    // 1800 faster in a second, up to 900: 900 * t * t while it speeds up, and then 900 in a second.
+    expect([0, 0.25, 0.5, 1].map(getDistanceAt)).toEqual([0, 56.25, 225, 675]);
+    expect(getDistanceAt(DRIVE_SECONDS)).toBe(DRIVE_LENGTH);
+    for (const seconds of [0.1, 0.5, 1.2, DRIVE_SECONDS - 0.1]) {
+      expect(getSecondsAt(getDistanceAt(seconds))).toBeCloseTo(seconds, 6);
+    }
+  });
+
+  test('a pull shows the whole plan, and only then the tram drives through it', async ({ page }) => {
     const { detail, problems } = await openDetail(page, 'pull-the-lever');
-    expect(await read(detail)).toBe('0.00 s, 0 px/s, 0°');
+    const { height } = await detail.boundingBox();
+    expect(await countAhead(detail)).toBe(0);
+    await expect(getSlider(detail)).toBeDisabled();
     await detail.getByRole('button', { name: 'Pull the lever' }).click();
-    await expect(detail.getByRole('button', { name: 'Put it back' })).toBeVisible();
-    // It waits 0.4 seconds for the lever, and needs half a second to speed up and to brake.
-    await expect(detail.locator('.readings')).toContainText('900 px/s');
-    await expect.poll(() => read(detail)).toMatch(/^2\.6\d s, 0 px\/s, 0°$/);
+    await expect.poll(() => countAhead(detail)).toBe(9);
+    await expect(getSlider(detail)).toHaveValue('0');
+    await expect.poll(async () => (await countAhead(detail)) < 9).toBe(true);
+    await waitForStop(detail);
+    expect(await countAhead(detail)).toBe(0);
+    await expect(getSlider(detail)).toHaveValue('100');
+    await expect(detail.getByText('Drag the tram')).toBeVisible();
+    // The plan was right: the last outline lies exactly around the tram.
+    const paths = await detail
+      .locator('.scene')
+      .evaluate((scene) =>
+        ['[data-planned]', '.tram-focus'].map((one) => scene.querySelector(`path${one}`).getAttribute('d')),
+      );
+    expect(paths[0]).toBe(paths[1]);
+    expect((await detail.boundingBox()).height).toBe(height);
     expect(problems).toEqual([]);
   });
 
-  test('a drive that the visitor scrolls away from is over when they come back', async ({ page }) => {
+  test('more presses while it drives change nothing', async ({ page }) => {
     const { detail } = await openDetail(page, 'pull-the-lever');
+    await detail.getByRole('button', { name: 'Pull the lever' }).dblclick();
+    await expect.poll(() => countAhead(detail)).toBe(9);
     await detail.getByRole('button', { name: 'Pull the lever' }).click();
-    await expect(detail.locator('.readings')).toContainText('900 px/s');
-    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    await expect.poll(() => read(detail)).toMatch(/^2\.6\d s, 0 px\/s, 0°$/);
+    await waitForStop(detail);
+    await expect(getSlider(detail)).toHaveValue('100');
   });
 
-  test('the ruler goes to any moment of the drive', async ({ page }) => {
+  test('"Rewind" drives the tram back, and everything is as before', async ({ page }) => {
     const { detail } = await openDetail(page, 'pull-the-lever');
-    const slider = detail.getByRole('slider', { name: 'The time of the drive' });
-    // 1800 px/s faster in a second: 450 after a quarter of one.
-    await slider.evaluate((element) => {
-      element.value = 0.25;
-      element.dispatchEvent(new Event('input'));
+    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    await waitForStop(detail);
+    await detail.getByRole('button', { name: 'Rewind' }).click();
+    await expect(detail.getByRole('button', { name: 'Pull the lever' })).toBeVisible();
+    await expect(getSlider(detail)).toHaveValue('0');
+    await expect(getSlider(detail)).toBeDisabled();
+    await expect(detail.locator('.outline[data-planned]')).toHaveCount(0);
+    await expect(detail.locator('.scene')).toHaveAttribute('viewBox', '236.0 150 1350 384');
+  });
+
+  for (const moment of ['plan', 'drive']) {
+    test(`a ${moment} that the visitor scrolls away from is over when they come back`, async ({ page }) => {
+      const { detail } = await openDetail(page, 'pull-the-lever');
+      await detail.getByRole('button', { name: 'Pull the lever' }).click();
+      if (moment === 'drive') await expect(getSlider(detail)).toBeEnabled();
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await waitForStop(detail);
+      await expect(getSlider(detail)).toHaveValue('100');
     });
-    await expect(slider).toHaveAttribute('aria-valuetext', '0.25 s, 450 px/s, 0°');
-    await drag(page, slider, 1.5);
-    await expect(slider).toHaveAttribute('aria-valuetext', /^1\.\d\d s, 900 px\/s, 0°$/);
+  }
+
+  for (const width of [390, 1600]) {
+    test(`the tram can be dragged on a screen of ${width} px, and the plan comes back`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const { detail } = await openDetail(page, 'pull-the-lever');
+      await detail.getByRole('button', { name: 'Pull the lever' }).click();
+      const scene = await detail.locator('.scene').boundingBox();
+      const [x, y] = [scene.x + scene.width * (width === 390 ? 0.7 : 0.82), scene.y + scene.height * 0.75];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x - scene.width * 0.2, y, { steps: 5 });
+      const value = Number(await getSlider(detail).inputValue());
+      expect(value).toBeGreaterThan(30);
+      expect(value).toBeLessThan(80);
+      expect(await countAhead(detail)).toBeGreaterThan(1);
+      await expect(detail.getByText('Drag the tram')).toBeHidden();
+      // Past the end it stays at its stop.
+      await page.mouse.move(x + 100, y, { steps: 5 });
+      await expect(getSlider(detail)).toHaveValue('100');
+      await page.mouse.up();
+      await page.mouse.move(x - 100, y);
+      await expect(getSlider(detail)).toHaveValue('100');
+    });
+  }
+
+  test('the arrow keys move the tram', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { detail } = await openDetail(page, 'pull-the-lever');
+    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    const slider = getSlider(detail);
     await slider.focus();
-    await page.keyboard.press('End');
-    await expect(slider).toHaveAttribute('aria-valuetext', '3.00 s, 0 px/s, 0°');
+    await page.keyboard.press('ArrowLeft');
+    await expect(slider).toHaveAttribute('aria-valuetext', '99% of the way');
+    await expect(detail.locator('.tram-focus')).toBeVisible();
+    await page.keyboard.press('Home');
+    await expect(slider).toHaveAttribute('aria-valuetext', '0% of the way');
+    expect(await countAhead(detail)).toBe(9);
   });
 
   // Where the wheels touch the rail in each painting, from its left top corner, in the units of the drawing.
@@ -337,33 +533,34 @@ test.describe('the drive of the tram', () => {
       const views = [...scene.querySelectorAll('.tram-view')];
       const shown = views.findIndex((view) => view.getAttribute('opacity') === '1.00');
       const images = [...views[shown].querySelectorAll('image')];
-      return [wheels[shown].back, wheels[shown].front].map((wheel, car) => {
+      const heights = [wheels[shown].back, wheels[shown].front].map((wheel, car) => {
         const toScene = scene.getScreenCTM().inverse().multiply(images[car].getScreenCTM());
         const { x, y } = new DOMPoint(...wheel).matrixTransform(toScene);
         return y - getRailY(x);
       });
+      return { shown, heights };
     }, WHEELS);
 
   test('the wheels stand on the rail at the start, in the curve and at the end', async ({ page }) => {
     const { detail } = await openDetail(page, 'pull-the-lever');
-    const slider = detail.getByRole('slider', { name: 'The time of the drive' });
-    const turns = [];
-    const check = async (time) => {
-      await slider.evaluate((element, value) => {
-        element.value = value;
-        element.dispatchEvent(new Event('input'));
-      }, time);
-      for (const distance of await measureWheels(detail)) {
-        expect(Math.abs(distance), `${time} s`).toBeLessThan(1.5);
-      }
-      turns.push(parseInt((await read(detail)).split(', ')[2], 10));
+    const slider = getSlider(detail);
+    const views = [];
+    const check = async () => {
+      const { shown, heights } = await measureWheels(detail);
+      const place = await slider.getAttribute('aria-valuetext');
+      for (const height of heights) expect(Math.abs(height), place).toBeLessThan(1.5);
+      views.push(shown);
     };
-    await check(0);
+    await check();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await detail.getByRole('button', { name: 'Pull the lever' }).click();
-    for (const time of [0, 0.9, 1.1, 1.2, 1.3, 1.5, 1.65, 1.8, 3]) await check(time);
-    expect(Math.max(...turns)).toBeGreaterThan(15);
-    expect([turns[0], turns.at(-1)]).toEqual([0, 0]);
+    for (const percent of [0, 20, 30, 35, 40, 45, 55, 60, 70, 100]) {
+      await slider.fill(String(percent));
+      await check();
+    }
+    // In the curve it is turned, as far as the last painting shows it.
+    expect(Math.max(...views)).toBe(3);
+    expect([views[0], views.at(-1)]).toEqual([0, 0]);
   });
 
   test('the paintings of the tram load only when the drawing comes near', async ({ page }) => {
@@ -379,11 +576,14 @@ test.describe('the drive of the tram', () => {
     expect(paintings.every((status) => status === 200)).toBe(true);
   });
 
-  test('with less motion the tram is at the end at once', async ({ page }) => {
+  test('with less motion the plan and the end are there at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const { detail } = await openDetail(page, 'pull-the-lever');
     await detail.getByRole('button', { name: 'Pull the lever' }).click();
-    expect(await read(detail)).toMatch(/^2\.6\d s, 0 px\/s, 0°$/);
+    expect(await getSlider(detail).inputValue()).toBe('100');
+    await expect(detail.locator('.outline[data-planned]')).toHaveCount(9);
+    await detail.getByRole('button', { name: 'Rewind' }).click();
+    await expect(detail.locator('.outline[data-planned]')).toHaveCount(0);
   });
 });
 
