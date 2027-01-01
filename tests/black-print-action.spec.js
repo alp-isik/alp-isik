@@ -190,6 +190,24 @@ for (const [id, action, [from, to]] of [
   });
 }
 
+// A press jumps in the film, which plays already. The films are 3 to 5 seconds long, so the next step comes soon after.
+for (const [id, action] of [
+  ['chorelog', 'Log a chore'],
+  ['pull-the-lever', 'Vote once'],
+  ['chef-sloth', 'Slide the sloth'],
+]) {
+  test(`${id}: step 2 comes within 6 seconds of the press`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const project = getProject(page, id);
+    const film = project.locator('.pane video');
+    await film.evaluate((one) => one.scrollIntoView({ block: 'center' }));
+    await expect.poll(() => film.evaluate(({ paused, currentTime }) => !paused && currentTime > 0.5)).toBe(true);
+    await project.locator('.action').getByRole('button', { name: action }).click();
+    await expect(project.locator('.count')).toHaveText(/^2 of/, { timeout: 6000 });
+  });
+}
+
 // The widest code font of a computer: that of a Mac, 0.62em for each letter. Windows and Linux have a narrower one.
 const WIDE_FONT = ".code pre { font-family: 'Courier New', monospace; letter-spacing: 0.02em; }";
 

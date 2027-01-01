@@ -128,25 +128,24 @@ Hello, Meanwhile, ChoreLog, Pull the Lever, About me. On a phone: Hello, Meanwhi
 
 ## About me
 
-| Words                                                                                                                   | Where it comes from                                              |
-| ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| I came to coding the long way: journalism, then cabin crew, then coffee. All three taught me to ask until I understand. |                                                                  |
-| Labels: Turkish native, English C2, Norwegian B2 spoken                                                                 |                                                                  |
-| Tested: with each of the 19 allergies, on every page: no recipe is without its sign                                     | `src/allergens.js` and `src/allergyPaths.test.jsx` in Chef Sloth |
-| **How I got here**                                                                                                      |                                                                  |
-| Journalism, 2017 - 2021. A bachelor's degree in Kastamonu, Turkey.                                                      |                                                                  |
-| Cabin crew, 2022. 100+ flights with SunExpress. I still know where the exits are.                                       |                                                                  |
-| Oslo. A new country, and a new language to learn.                                                                       |                                                                  |
-| Starbucks, since 2024. Barista. I also tried a staffing plan for my store for one month, made with a Node.js script.    |                                                                  |
-| Noroff, since 2025. Back-end development. Year 1: an A on average.                                                      |                                                                  |
-| **What I work with**                                                                                                    | profile                                                          |
-| Back end: Node.js, Express, REST APIs, Sequelize, MySQL, SQLite, JWT                                                    | profile                                                          |
-| Front end: React, React Router, Tailwind CSS, Vite                                                                      | profile                                                          |
-| Tests: Jest, Supertest, Vitest, Playwright                                                                              | profile, README                                                  |
-| Tools: Docker, Docker Compose, GitHub Actions, AI tools                                                                 | profile                                                          |
-| **The next photo**                                                                                                      |                                                                  |
-| I finish at Noroff in June 2027. This spot is free for what comes next.                                                 |                                                                  |
-| In the empty corners: my first day as a developer                                                                       |                                                                  |
+| Words                                                                                                                   | Where it comes from |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| I came to coding the long way: journalism, then cabin crew, then coffee. All three taught me to ask until I understand. |                     |
+| Labels: Turkish native, English C2, Norwegian B2 spoken                                                                 |                     |
+| **How I got here**                                                                                                      |                     |
+| Journalism, 2017 - 2021. A bachelor's degree in Kastamonu, Turkey.                                                      |                     |
+| Cabin crew, 2021 - 2022. 100+ flights with SunExpress. I still know where the exits are.                                |                     |
+| Oslo. A new country, and a new language to learn.                                                                       |                     |
+| Starbucks, since 2024. Barista. I also tried a staffing plan for my store for one month, made with a Node.js script.    |                     |
+| Noroff, 2025 - 2027. Back-end development. Year 1: an A on average.                                                     |                     |
+| **What I work with**                                                                                                    | profile             |
+| Back end: Node.js, Express, REST APIs, Sequelize, MySQL, SQLite, JWT                                                    | profile             |
+| Front end: React, React Router, Tailwind CSS, Vite                                                                      | profile             |
+| Tests: Jest, Supertest, Vitest, Playwright                                                                              | profile, README     |
+| Tools: Docker, Docker Compose, GitHub Actions, AI tools                                                                 | profile             |
+| **The next photo**                                                                                                      |                     |
+| I finish at Noroff in June 2027. This spot is free for what comes next.                                                 |                     |
+| In the empty corners: my first day as a developer                                                                       |                     |
 
 ## The back cover
 

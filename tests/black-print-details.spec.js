@@ -209,6 +209,22 @@ test.describe('the double log', () => {
     const [first, second] = await readIds(detail);
     expect(first).not.toBe(second);
   });
+
+  for (const width of [320, 360, 390, 430]) {
+    test(`the answer passes next to the button on a screen of ${width} px, not over it`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const { detail } = await openDetail(page, 'chorelog');
+      await detail.getByRole('button', { name: 'Log a chore' }).click();
+      const answer = detail.locator('.answer .packet');
+      await expect(answer).toBeVisible();
+      const [label, button, sheet] = await Promise.all(
+        [answer, detail.locator('.cut'), detail.locator('.detail-paper')].map((one) => one.boundingBox()),
+      );
+      expect(label.x + label.width).toBeLessThan(button.x);
+      expect(button.x + button.width).toBeLessThan(sheet.x + sheet.width);
+    });
+  }
 });
 
 test.describe('the drive of the tram', () => {
@@ -430,6 +446,18 @@ for (const width of [320, 390, 700, 1000]) {
       }),
     );
     expect(wide).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
+for (const width of [320, 390]) {
+  test(`with text of twice the size the page never scrolls to the side on a screen of ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    await expect(page.locator('.detail')).toHaveCount(4);
+    await page.addStyleTag({ content: 'html { font-size: 200%; }' });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
