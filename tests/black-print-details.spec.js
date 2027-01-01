@@ -177,7 +177,7 @@ test.describe('the double log', () => {
   const isReady = (detail, name) => expect(detail.getByRole('button', { name, exact: true })).toBeVisible();
 
   async function expectStory(detail, { sent, counted, cards }) {
-    await expect(detail.locator('.count')).toHaveText([`Sent${sent}`, `Counted${counted}`]);
+    await expect(detail.locator('.tally')).toHaveText([`Sent${sent}`, `Counted${counted}`]);
     await expect(detail.locator('.server .chore-card')).toHaveCount(cards);
   }
 
