@@ -1,10 +1,8 @@
 // Films ChoreLog, Pull the Lever and Chef Sloth while somebody uses them, and takes their pictures:
 // npm run film:apps [chorelog] [pull-the-lever] [chef-sloth]
 // The apps run on this computer, the first two with their demo data (see .env.example). The raw films and pictures go to
-// raw/, the films to site/films. Only the black print shows Chef Sloth, so its picture goes straight to site/img.
+// raw/, the films to site/films. Then scripts/pictures/prints.py makes the prints.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { encodeOnce, ffmpeg, RAW } from './encode.js';
 import { saveFilmed } from './filmed.js';
@@ -13,7 +11,6 @@ const THEMES = [
   ['day', 'light'],
   ['night', 'dark'],
 ];
-const PICTURES = fileURLToPath(new URL('../../site/img/', import.meta.url));
 const TRAMS = ['oslo', 'istanbul', 'lisbon', 'melbourne', 'countryside'];
 
 // Films in real time, from the frames that Chrome paints.
@@ -139,48 +136,72 @@ async function filmLever(browser) {
   }
 }
 
-// The sloth goes all the way to the right, with a short rest at 15 minutes, and the list gets shorter at each stop. Only at
-// night: the black print is always dark.
+// The sloth goes all the way to the right, with a short rest at 15 minutes, and the list gets shorter at each stop. The
+// other prints are the list on a computer, and the way to a meal: pick a recipe, shop for it, cook it.
 async function filmSloth(browser) {
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 742 },
-    deviceScaleFactor: 2,
-    isMobile: true,
-    hasTouch: true,
-    colorScheme: 'dark',
-  });
-  const page = await context.newPage();
-  // Each stop once before the film, so every photo is there when the list changes.
-  for (const minutes of ['25', '20', '15', '10', '5', '']) {
-    await page.goto(`${process.env.SLOTH_URL}/?lazy=${minutes}`);
-    await page.waitForLoadState('networkidle');
-  }
-  const slider = await page.getByRole('slider', { name: 'How lazy are you today?' }).boundingBox();
-  const middle = slider.y + slider.height / 2;
-  const half = slider.height / 2; // the sloth is as wide as the slider is high
-  const placeOf = (share) => slider.x + half + share * (slider.width - 2 * half);
-  const slide = async (from, to) => {
-    for (let step = 1; step <= 30; step++) {
-      const share = step / 30;
-      const eased = share * share * (3 - 2 * share);
-      await page.mouse.move(placeOf(from + (to - from) * eased), middle);
-      await page.waitForTimeout(30);
+  const url = process.env.SLOTH_URL;
+  for (const [time, colorScheme] of THEMES) {
+    const computer = await browser.newPage({
+      viewport: { width: 1200, height: 632 },
+      deviceScaleFactor: 2,
+      colorScheme,
+    });
+    await computer.goto(url);
+    await computer.waitForLoadState('networkidle');
+    await computer.screenshot({ path: `${RAW}sloth-wall-${time}.png` });
+    await computer.goto(`${url}/smash-burger-tacos`);
+    await computer.getByRole('heading', { name: 'Steps' }).evaluate((steps) => {
+      scrollTo(0, steps.getBoundingClientRect().top - 150); // the bar of the app covers the top
+    });
+    await computer.screenshot({ path: `${RAW}sloth-cook-${time}.png` });
+    await computer.close();
+
+    const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme };
+    const kitchen = await browser.newContext({ ...phone, viewport: { width: 390, height: 844 } });
+    const recipe = await kitchen.newPage();
+    for (const name of ['butter-chicken', 'smash-burger-tacos']) {
+      await recipe.goto(`${url}/${name}`);
+      await recipe.waitForLoadState('networkidle');
+      if (name === 'smash-burger-tacos') await recipe.screenshot({ path: `${RAW}sloth-recipe-${time}.png` });
+      await recipe.getByRole('button', { name: 'Add to shopping list' }).click();
     }
-  };
-  await record(page, 'sloth-slider-night', 3.6, async () => {
-    await page.waitForTimeout(1200);
-    await page.mouse.move(placeOf(0), middle);
-    await page.mouse.down();
-    await slide(0, 0.6);
-    await page.waitForTimeout(500);
-    await slide(0.6, 1);
-    await page.mouse.up();
-  });
-  await context.close();
-  encodeOnce('sloth-slider-night', 'chef-sloth/slider-night', { seconds: 7, crf: 28 });
-  const picture = `${PICTURES}chef-sloth/slider-night.webp`;
-  mkdirSync(dirname(picture), { recursive: true });
-  ffmpeg('-i', `${RAW}sloth-slider-night.png`, '-c:v', 'libwebp', '-quality', '86', picture);
+    await recipe.getByRole('link', { name: 'Open the shopping list' }).click();
+    await recipe.waitForTimeout(1000);
+    await recipe.evaluate(() => scrollTo(0, 0));
+    await recipe.screenshot({ path: `${RAW}sloth-shopping-${time}.png` });
+    await kitchen.close();
+
+    const context = await browser.newContext({ ...phone, viewport: { width: 390, height: 742 } });
+    const page = await context.newPage();
+    // Each stop once before the film, so every photo is there when the list changes.
+    for (const minutes of ['25', '20', '15', '10', '5', '']) {
+      await page.goto(`${url}/?lazy=${minutes}`);
+      await page.waitForLoadState('networkidle');
+    }
+    const slider = await page.getByRole('slider', { name: 'How lazy are you today?' }).boundingBox();
+    const middle = slider.y + slider.height / 2;
+    const half = slider.height / 2; // the sloth is as wide as the slider is high
+    const placeOf = (share) => slider.x + half + share * (slider.width - 2 * half);
+    const slide = async (from, to) => {
+      for (let step = 1; step <= 30; step++) {
+        const share = step / 30;
+        const eased = share * share * (3 - 2 * share);
+        await page.mouse.move(placeOf(from + (to - from) * eased), middle);
+        await page.waitForTimeout(30);
+      }
+    };
+    await record(page, `sloth-slider-${time}`, 3.6, async () => {
+      await page.waitForTimeout(1200);
+      await page.mouse.move(placeOf(0), middle);
+      await page.mouse.down();
+      await slide(0, 0.6);
+      await page.waitForTimeout(500);
+      await slide(0.6, 1);
+      await page.mouse.up();
+    });
+    await context.close();
+    encodeOnce(`sloth-slider-${time}`, `chef-sloth/slider-${time}`, { seconds: 7, crf: 28 });
+  }
 }
 
 const APPS = { chorelog: filmChorelog, 'pull-the-lever': filmLever, 'chef-sloth': filmSloth };
