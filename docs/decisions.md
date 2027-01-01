@@ -25,6 +25,7 @@ What the site does on purpose, and why.
 - **The layers come apart one after the other**, and the slider always comes to rest at a whole layer. It is one plain line at the top, and only the texts stand under the layers. Under the drawing, with ticks, it crossed the lines to the texts and looked like a second scale. There is one view of it for everybody: a drag does not turn it.
 - **On a phone the layers stand below each other**, and stay closed until a tap: the page is long enough.
 - **A finger that scrolls the page changes nothing on its way.** The browser moves a ruler before it knows that the finger scrolls, so the ruler goes back when it does (`scale.js`, `drawing.js`).
+- **A phone that turns goes on at the same part of the page** (`keep-place.js`). The page gets another height then, and the drawing that the visitor looked at was two screens away. What fits in the window shows as a whole.
 - **One line divides the page into its parts**, with the same room above and below it. It is brighter than the lines inside a project.
 - **How I got here is a road with a thing from each stop**, the same five things as in the photo album. They say what each time was before anybody reads a word, and they tie the two looks together. The last stop is free: that is the job I look for. The years stand there as words: a line to scale takes work to read.
 - **It is dark by day too.** A blueprint has one color of paper.
