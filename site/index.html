@@ -35,6 +35,8 @@
       media="(min-width: 1000px)"
       fetchpriority="high"
     />
+    <!-- His face shows with the first words, also on a slow phone -->
+    <link rel="preload" as="image" href="img/about/alp-portrait.webp" fetchpriority="high" />
     <link rel="canonical" href="https://alp.isik.no/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://alp.isik.no/" />
@@ -106,6 +108,7 @@
           src="img/about/alp-portrait.webp"
           width="520"
           height="650"
+          fetchpriority="high"
           alt="Alp Işık at Ekeberg, with Oslo behind him"
         />
         <div class="who">
