@@ -4,7 +4,7 @@
 import { make } from '../make.js';
 import { prefersCalm } from '../motion.js';
 import { circle, line, paint } from '../shapes.js';
-import { makeScale } from './frame.js';
+import { makeScale } from './scale.js';
 
 const TRACK_Y = { main: 315, side: 485 };
 const [WAIT_X, STOP_X] = [470, 1972];
