@@ -153,6 +153,11 @@
   .detail-head .proof {
     width: auto;
   }
+  /* With large text a button takes two lines, so the page never scrolls to the side */
+  .detail .button {
+    max-width: 100%;
+    white-space: normal;
+  }
   .detail-paper {
     padding: 16px;
     background-position: 0 0;
