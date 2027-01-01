@@ -79,6 +79,77 @@ test.describe('the globe', () => {
     await expect(detail.locator('.clock')).toHaveText('12:15');
   });
 
+  test('a drag over the end of the day goes on at its start, as often as you like, and back', async ({ page }) => {
+    const { detail } = await openDetail(page, 'meanwhile');
+    const slider = detail.getByRole('slider', { name: 'The hour of the day' });
+    const clock = detail.locator('.clock');
+    // At noon, one day is as long as the line of the ruler.
+    await page.clock.setFixedTime(new Date('2026-12-21T11:00:00Z'));
+    await detail.getByRole('button', { name: 'Back to now' }).click();
+    await expect(clock).toHaveText('12:00');
+    const { x, y, width } = await detail.locator('.scale').boundingBox();
+    const moveTo = (hour) => page.mouse.move(x + (hour / 24) * width, y + 22, { steps: 12 });
+    await page.mouse.move(x + width / 2, y + 22);
+    await page.mouse.down();
+    for (const [hour, text] of [
+      [23, '23:00'],
+      [25, '01:00'],
+      [27, '03:00'],
+      [23, '23:00'],
+      [-1, '23:00'],
+      [-14, '10:00'],
+      [-26, '22:00'],
+      [6, '06:00'],
+    ]) {
+      await moveTo(hour);
+      await expect(clock).toHaveText(text);
+      expect(Math.round(Number(await slider.inputValue()) * 60), text).toBe(Number(text.slice(0, 2)) * 60);
+    }
+    await page.mouse.up();
+    await moveTo(9);
+    await expect(clock).toHaveText('06:00');
+  });
+
+  test('both ends of the day are the same moment, and an arrow key goes on past them', async ({ page }) => {
+    const { detail } = await openDetail(page, 'meanwhile');
+    const slider = detail.getByRole('slider', { name: 'The hour of the day' });
+    const clock = detail.locator('.clock');
+    await slider.press('End');
+    await expect(slider).toHaveValue('24');
+    await expect(clock).toHaveText('00:00');
+    const sunAtTheEnd = await detail.locator('.height').textContent();
+    await slider.press('ArrowRight');
+    await expect(clock).toHaveText(/^00:[1-5]\d$/);
+    await slider.press('Home');
+    await expect(slider).toHaveValue('0');
+    await expect(clock).toHaveText('00:00');
+    await expect(detail.locator('.height')).toHaveText(sunAtTheEnd);
+    await slider.press('ArrowLeft');
+    await expect(clock).toHaveText(/^23:[0-5]\d$/);
+  });
+
+  test('a finger drags the hour over the end too', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    const { detail } = await openDetail(page, 'meanwhile');
+    await detail.locator('.scale').scrollIntoViewIfNeeded();
+    const slider = detail.getByRole('slider', { name: 'The hour of the day' });
+    await slider.press('End');
+    const { x, y, width } = await detail.locator('.scale').boundingBox();
+    const fingers = await context.newCDPSession(page);
+    const touch = (type, hour) =>
+      fingers.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: hour === undefined ? [] : [{ x: x + (hour / 24) * width, y: y + 22 }],
+      });
+    await touch('touchStart', 24);
+    for (const hour of [23, 22, 23, 24, 25]) await touch('touchMove', hour);
+    await expect(detail.locator('.clock')).toHaveText('01:00');
+    await touch('touchEnd');
+    await expect(detail.locator('.clock')).toHaveText('01:00');
+    await context.close();
+  });
+
   test('a drag turns it, and a click on a point picks that city', async ({ page }) => {
     const { detail } = await openDetail(page, 'meanwhile');
     const canvas = detail.locator('canvas');

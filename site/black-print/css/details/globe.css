@@ -17,6 +17,10 @@
   cursor: grabbing;
 }
 
+.globe .scale input {
+  touch-action: pan-y; /* as on the globe */
+}
+
 .sun-side {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

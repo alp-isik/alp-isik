@@ -36,6 +36,8 @@ What the site does on purpose, and why.
 
 - **Each project has one detail to play with**, under the words "Try it". It shows how one hard thing works, with the rules and the numbers of the real app, and never something the app does not do. When an app changes that rule, change its file in `site/black-print/js/details/` too.
 - **On the globe the city stays in view and the light moves over it.** In the app the light is always the one of now, and only the globe turns. Here the hour can move, and the line between day and night must cross the city when the sun crosses the horizon in the picture next to it.
+- **The ruler of the globe has no end, the others do.** A day goes on at 00:00 after 24:00, so a drag or an arrow key past one end comes in at the other. A drive and a number of servings really end.
+- **The tram in the drawing is the tram of the game**: its parts stand where the painted one has them (`tram.js`). In the bend each bogie turns under its car, so all four wheels stand on the rail.
 - **The land is one bit for each dot** (3 KB), from the world map of Postcard Earth, an older app of mine, whose coasts are from Natural Earth (public domain): `scripts/globe/make-land.py`.
 - **Only the answer can get lost, not the log on its way there.** A log that never arrives is the easy case: nothing was saved.
 - **The recipe of the servings is a real one, with its real line numbers.** The mistake is the one a cook makes: the curly brackets are gone, so a number in a step would stay the same. Then there is no page, and no servings to change, as in the app.

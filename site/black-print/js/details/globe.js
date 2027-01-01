@@ -5,7 +5,7 @@ import { prefersCalm } from '../motion.js';
 import { circle, line, paint } from '../shapes.js';
 import { makeScale } from './frame.js';
 import { getBall, paintBall, toVector } from './globe-ball.js';
-import { DAY_MS, getSunDay, getSunHeight, getSunPoint, HOUR_MS, toDegrees, toHalfTurn } from './sun.js';
+import { DAY_MS, getSunDay, getSunHeight, getSunPoint, HOUR_MS, toDegrees, toHalfTurn, wrap } from './sun.js';
 
 // Cities all around the Earth, so at each moment some have day and some have night.
 const CITIES = [
@@ -77,6 +77,7 @@ export function makeGlobe() {
   let frame = 0;
   let glide = 0;
   let turnStart = null;
+  let drag = null; // of the handle on the ruler
 
   function setTime(time) {
     const clockAhead = getClockAhead(city.timeZone, time);
@@ -220,9 +221,38 @@ export function makeGlobe() {
     if (isTurning(event)) turnStart = null;
   });
 
+  // The ruler is a day, so past its end it goes on at its start. The browser stops the handle there, so a drag takes the hour
+  // from the pointer.
+  const getLine = () => slider.parentElement.getBoundingClientRect();
+  slider.addEventListener('pointerdown', ({ button, pointerId, clientX }) => {
+    if (button !== 0 || drag) return;
+    const { left, width } = getLine();
+    const aside = clientX - left - (hour / 24) * width;
+    const isOnHandle = Math.abs(aside) <= (slider.offsetWidth - width) / 2;
+    // A press beside the middle of the handle does not move it.
+    drag = { pointerId, aside: isOnHandle ? aside : 0, hasMoved: false };
+  });
+  // The pointer may leave the ruler, so the whole page listens.
+  document.addEventListener('pointermove', ({ pointerId, clientX }) => {
+    if (drag?.pointerId !== pointerId) return;
+    drag.hasMoved = true;
+    isLive = false;
+    const { left, width } = getLine();
+    setHour(wrap(((clientX - drag.aside - left) / width) * 24, 24));
+  });
+  for (const end of ['pointerup', 'pointercancel']) {
+    document.addEventListener(end, ({ pointerId }) => {
+      if (drag?.pointerId === pointerId) drag = null;
+    });
+  }
   slider.addEventListener('input', () => {
     isLive = false;
-    setHour(slider.valueAsNumber);
+    setHour(drag?.hasMoved ? hour : slider.valueAsNumber);
+  });
+  // At an end the key starts from the other one, and the browser takes the step.
+  slider.addEventListener('keydown', ({ key }) => {
+    if (hour === 24 && ['ArrowRight', 'ArrowUp', 'PageUp'].includes(key)) setHour(0);
+    if (hour === 0 && ['ArrowLeft', 'ArrowDown', 'PageDown'].includes(key)) setHour(24);
   });
   now.addEventListener('click', () => {
     isLive = true;
