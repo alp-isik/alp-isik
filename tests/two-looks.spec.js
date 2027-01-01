@@ -5,6 +5,7 @@ const SIZES = [
   ['phone', { width: 390, height: 664 }],
   ['desktop', { width: 1440, height: 900 }],
 ];
+// The pages that the album had while it stood at the address of the front page.
 const ALBUM_PAGES = [
   ...['cover', 'hi', 'hello', 'meanwhile', 'meanwhile-2', 'chorelog', 'chorelog-2'],
   ...['lever', 'lever-2', 'about', 'next', 'end'],
@@ -95,9 +96,6 @@ test('the sheet of black print has its real size, and a click on its words opens
   await expect(page).toHaveURL('/');
 });
 
-// The album has no page of Chef Sloth yet, so only the first three projects stand in both looks.
-const IN_BOTH = 3;
-
 test('both looks say the same facts', async ({ page }) => {
   const read = async (locator) => (await locator.textContent()).replace(/\s+/g, ' ').replaceAll('‑', '-').trim();
   const readLinks = (selector) =>
@@ -108,8 +106,8 @@ test('both looks say the same facts', async ({ page }) => {
   await expect(page.locator('.project')).toHaveCount(4);
   const school = await read(page.locator('.looking'));
   const contact = await readLinks('.contact a');
-  const code = await readLinks(`.project:nth-child(-n + ${IN_BOTH}) .project-head ${isCode}`);
-  const names = (await page.locator('.project h3').allTextContents()).slice(0, IN_BOTH);
+  const code = await readLinks(`.project-head ${isCode}`);
+  const names = await page.locator('.project h3').allTextContents();
   const about = await page.locator('.project-head .about').allTextContents();
   // The stops of his road that stand in both looks with a date
   const readDates = (stops, title) =>
@@ -136,7 +134,7 @@ test('both looks say the same facts', async ({ page }) => {
   expect(await readLinks('#hello .postcard a')).toEqual(contact);
   expect(await readLinks(`#hello ${isCode}`)).toEqual(code);
   expect(await page.locator('#hello h3').allTextContents()).toEqual(names);
-  for (const [index, id] of ['meanwhile', 'chorelog', 'lever'].entries()) {
+  for (const [index, id] of ['meanwhile', 'chorelog', 'lever', 'sloth'].entries()) {
     expect(await read(page.locator(`#${id} .what`))).toBe(about[index]);
   }
   const albumDates = await readDates('.way > li', 'h4');

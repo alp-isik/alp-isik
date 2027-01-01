@@ -114,7 +114,7 @@ h3 {
 .slip.first:not([hidden]) ~ .first::after {
   display: none;
 }
-.open:not(.big) [data-live]:not([hidden]) + a {
+.open [data-live]:not([hidden]) + a {
   display: none;
 }
 .slip:hover {

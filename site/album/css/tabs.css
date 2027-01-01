@@ -148,8 +148,14 @@
   --right: url(../img/tabs/lever.webp);
   --left: url(../img/tabs/lever-left.webp);
 }
-:is(.tabs a, .flap).about {
+:is(.tabs a, .flap).sloth {
   top: 23.2rem;
+  --lean: -0.5deg;
+  --right: url(../img/tabs/sloth.webp);
+  --left: url(../img/tabs/sloth-left.webp);
+}
+:is(.tabs a, .flap).about {
+  top: 27.6rem;
   --lean: -0.4deg;
   --right: url(../img/tabs/about.webp);
   --left: url(../img/tabs/about-left.webp);
@@ -169,6 +175,10 @@
 [data-theme='night'] :is(.tabs a, .flap).lever {
   --right: url(../img/tabs/lever-night.webp);
   --left: url(../img/tabs/lever-left-night.webp);
+}
+[data-theme='night'] :is(.tabs a, .flap).sloth {
+  --right: url(../img/tabs/sloth-night.webp);
+  --left: url(../img/tabs/sloth-left-night.webp);
 }
 [data-theme='night'] :is(.tabs a, .flap).about {
   --right: url(../img/tabs/about-night.webp);
@@ -204,6 +214,9 @@
 }
 .lever {
   --tab: var(--tram);
+}
+.sloth {
+  --tab: var(--lilac);
 }
 .about {
   --tab: var(--moss);

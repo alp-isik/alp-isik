@@ -52,6 +52,12 @@ for time in ("day", "night"):
     for view in ("points", "stats", "often"):
         make(f"chorelog-{view}-{time}", f"chorelog/{view}-{time}")
 
+    make(f"sloth-slider-{time}", f"chef-sloth/slider-{time}")
+    for view in ("recipe", "shopping"):
+        make(f"sloth-{view}-{time}", f"chef-sloth/{view}-{time}")
+    for view in ("wall", "cook"):
+        make(f"sloth-{view}-{time}", f"chef-sloth/{view}-{time}", size=(1200, 632))
+
     make(f"lever-vote-{time}", f"pull-the-lever/vote-{time}")
     make(f"lever-group-{time}", f"pull-the-lever/group-photo-{time}", size=(1100, 471))
     for tram in ("oslo", "istanbul", "lisbon", "melbourne", "countryside"):

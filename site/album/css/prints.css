@@ -162,7 +162,13 @@
   aspect-ratio: 1.9;
   object-position: 50% 62%;
 }
-.earth .left > :is(.what, .text) {
+.sloth .view {
+  margin-top: 1.7rem;
+}
+#sloth-2 .view {
+  width: 21.5rem;
+}
+:is(.earth, .sloth) .left > :is(.what, .text) {
   max-width: 25.6rem;
 }
 .chorelog .view > img {

@@ -82,7 +82,7 @@
     height: var(--head);
     z-index: 20;
     display: flex;
-    gap: 0.12rem;
+    gap: 0.08rem;
     padding: 0.3rem 0 0 0.2rem;
     pointer-events: auto;
     overflow-x: auto;
@@ -97,9 +97,10 @@
     width: auto;
     height: 100%;
     margin: 0 !important;
-    padding: 0 0.12rem;
+    padding: 0 0.06rem;
     justify-content: center;
-    font-size: min(0.86rem, 3.1vw);
+    font-size: min(0.8rem, 2.95vw);
+    letter-spacing: -0.02em;
     border-radius: 0;
     transform: none;
     clip-path: none;
@@ -130,6 +131,12 @@
   }
   [data-theme='night'] .tabs .lever {
     --up: url(../img/tabs/lever-up-night.webp);
+  }
+  .tabs .sloth {
+    --up: url(../img/tabs/sloth-up.webp);
+  }
+  [data-theme='night'] .tabs .sloth {
+    --up: url(../img/tabs/sloth-up-night.webp);
   }
   .tabs .about {
     --up: url(../img/tabs/about-up.webp);
@@ -355,7 +362,8 @@
     margin-top: 1.8rem;
   }
   .view,
-  .chorelog .view {
+  .chorelog .view,
+  #sloth-2 .view {
     width: 100%;
   }
   .earth .view > img {
@@ -385,35 +393,29 @@
   .own {
     margin: 0 0 1.1rem;
   }
-  .three {
+  .four {
     gap: 1.2rem 0.9rem;
     margin: 0;
-    grid-template-rows: auto minmax(12rem, 1fr);
+    grid-template-rows: repeat(2, minmax(12rem, 1fr));
   }
   .open .print {
     padding: 0.5rem 0.5rem 0;
-  }
-  .open h3 {
-    font-size: 1.32rem;
   }
   .open .print figcaption {
     font-size: 1.1rem;
     padding: 0.35rem 0.1rem 0.45rem;
   }
-  .open.big h3 {
-    font-size: 1.5rem;
-  }
-  .open:not(.big) figcaption > p:last-child {
+  .open figcaption > p:last-child {
     font-size: 1.02rem;
   }
-  .open:not(.big) h3 {
+  .open h3 {
     font-size: 1.3rem;
   }
-  .open:not(.big) .quick {
+  .open .quick {
     margin-top: 1.4rem;
     shape-outside: inset(1.4rem 0 0);
   }
-  .open:not(.big) .quick a {
+  .open .quick a {
     padding-inline: 0.3rem;
     font-size: 0.95rem;
   }
@@ -562,6 +564,9 @@
   }
 }
 @media (max-width: 339px) {
+  .open h3 {
+    font-size: 1.12rem;
+  }
   .tags {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -612,7 +617,10 @@
   .chorelog .view {
     width: 15.4rem;
   }
-  .chorelog .view figcaption {
+  .sloth .view {
+    width: 21.5rem;
+  }
+  :is(.chorelog .view, .sloth .main) figcaption {
     font-size: 1.2rem;
   }
   .last {

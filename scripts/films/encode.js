@@ -30,6 +30,11 @@ export function encodeLoop(name, film, { seconds = 9, fps = 24, scale = 'null', 
   save(name, film, filter.join(';'), { start: 1, crf });
 }
 
+// The frames come as photos, with the colors from 0 to 255. Chrome plays such a film too bright by day and too dark at night,
+// so the small film gets the range of a video.
+const VIDEO_COLORS =
+  'scale=out_range=tv:out_color_matrix=bt709,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709';
+
 // Somebody uses an app: it plays once, then its end fades back to the first picture.
 export function encodeOnce(name, film, { seconds, crf }) {
   const end = (seconds - 0.6).toFixed(2);
@@ -39,7 +44,7 @@ export function encodeOnce(name, film, { seconds, crf }) {
     `[b]trim=${end}:${seconds},setpts=PTS-STARTPTS[tail]`,
     '[c]trim=0:0.034,setpts=PTS-STARTPTS,loop=30:1:0,setpts=N/30/TB[first]',
     `[tail][first]blend=all_expr='A*(1-min(N/17,1))+B*min(N/17,1)':shortest=1[fade]`,
-    '[middle][fade]concat=n=2:v=1,format=yuv420p[out]',
+    `[middle][fade]concat=n=2:v=1,${VIDEO_COLORS},format=yuv420p[out]`,
   ];
   save(name, film, filter.join(';'), { crf });
 }
