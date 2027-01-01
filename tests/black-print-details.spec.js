@@ -173,56 +173,100 @@ test.describe('the globe', () => {
 });
 
 test.describe('the double log', () => {
-  const readCounts = async (detail) => (await detail.locator('.count-rows b').allTextContents()).map(Number);
-  const readIds = (detail) => detail.locator('tbody td:last-child').filter({ hasText: /./ }).allTextContents();
+  const press = (detail, name) => detail.getByRole('button', { name, exact: true }).click();
+  const isReady = (detail, name) => expect(detail.getByRole('button', { name, exact: true })).toBeVisible();
 
-  test('a log with a lost answer is sent again with the same id, and stays one row', async ({ page }) => {
+  async function expectStory(detail, { sent, counted, cards }) {
+    await expect(detail.locator('.count')).toHaveText([`Sent${sent}`, `Counted${counted}`]);
+    await expect(detail.locator('.server .chore-card')).toHaveCount(cards);
+  }
+
+  async function playToTheEnd(detail, first) {
+    await press(detail, first);
+    await isReady(detail, 'Try again');
+    await expectStory(detail, { sent: 1, counted: 1, cards: 1 });
+    await expect(detail.locator('.phone .says')).toHaveText('Not logged: no connection.');
+    await expect(detail.getByRole('status')).toContainText('The answer gets lost');
+
+    await press(detail, 'Try again');
+    await isReady(detail, 'Play again');
+    await expectStory(detail, { sent: 2, counted: 1, cards: 1 });
+    await expect(detail.locator('.server .says')).toHaveText('Already have it');
+    await expect(detail.locator('.phone .says')).toHaveText('+3 pts');
+    await expect(detail.getByRole('status')).toContainText('Sent 2, counted 1');
+  }
+
+  test('one press and one more: the chore is sent twice and counted once', async ({ page }) => {
     const { detail, problems } = await openDetail(page, 'chorelog');
     const { height } = await detail.boundingBox();
-    await detail.getByRole('button', { name: 'Lose the signal' }).click();
-    await detail.getByRole('button', { name: 'Log a chore' }).click();
-    await expect(detail.getByRole('button', { name: 'Try again' })).toBeVisible();
-    await expect(detail.getByRole('status')).toContainText('The answer got lost');
-    await expect(detail).toContainText('Not logged: no connection.');
-    const kept = await detail.locator('.kept code').textContent();
-    expect(await readCounts(detail)).toEqual([1, 1]);
-    expect(await readIds(detail)).toEqual([kept]);
-
-    await detail.getByRole('button', { name: 'Fix the signal' }).click();
-    await detail.getByRole('button', { name: 'Try again' }).click();
-    await expect(detail).toContainText('+3 pts');
-    expect(await readCounts(detail)).toEqual([2, 1]);
-    expect(await readIds(detail)).toEqual([kept]);
+    await expect(detail.getByRole('button')).toHaveCount(1);
+    await expectStory(detail, { sent: 0, counted: 0, cards: 0 });
+    await playToTheEnd(detail, 'Log a chore');
     // Nothing jumps.
     expect((await detail.boundingBox()).height).toBe(height);
     expect(problems).toEqual([]);
   });
 
-  test('a new log gets a new id and a new row', async ({ page }) => {
+  test('playing again starts from zero, and with less motion nothing flies', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    const { detail } = await openDetail(page, 'chorelog');
-    for (const rows of [1, 2]) {
-      await detail.getByRole('button', { name: 'Log a chore' }).click();
-      await expect(detail.getByRole('status')).toContainText('The answer is here');
-      expect(await readCounts(detail)).toEqual([rows, rows]);
-    }
-    const [first, second] = await readIds(detail);
-    expect(first).not.toBe(second);
+    const { detail, problems } = await openDetail(page, 'chorelog');
+    await page.evaluate(() => {
+      window.moves = 0;
+      const { animate } = Element.prototype;
+      Element.prototype.animate = function count(...settings) {
+        window.moves += 1;
+        return animate.apply(this, settings);
+      };
+    });
+    await playToTheEnd(detail, 'Log a chore');
+    await playToTheEnd(detail, 'Play again');
+    expect(await page.evaluate(() => window.moves)).toBe(0);
+    expect(problems).toEqual([]);
   });
 
-  for (const width of [320, 360, 390, 430]) {
-    test(`the answer passes next to the button on a screen of ${width} px, not over it`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 844 });
+  test('two fast presses send one chore', async ({ page }) => {
+    const { detail } = await openDetail(page, 'chorelog');
+    await detail.getByRole('button').dblclick();
+    await isReady(detail, 'Try again');
+    await expectStory(detail, { sent: 1, counted: 1, cards: 1 });
+    await detail.getByRole('button').dblclick();
+    await isReady(detail, 'Play again');
+    await expectStory(detail, { sent: 2, counted: 1, cards: 1 });
+  });
+
+  for (const [width, height] of [
+    [390, 844],
+    [360, 740],
+    [320, 640],
+  ]) {
+    test(`the whole story is in one view on a phone of ${width} x ${height}, and nothing in it moves`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       const { detail } = await openDetail(page, 'chorelog');
-      await detail.getByRole('button', { name: 'Log a chore' }).click();
-      const answer = detail.locator('.answer .packet');
+      await page.evaluate(() => document.fonts.ready);
+      const measure = () =>
+        detail.evaluate((element) => {
+          const { top } = element.getBoundingClientRect();
+          const parts = element.querySelectorAll('.device, .slot, .count, .count b, .button, .detail-note');
+          return [...parts].map((part) => Math.round(part.getBoundingClientRect().top - top));
+        });
+      const before = await measure();
+      const bar = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop));
+      expect((await detail.locator('.detail-paper').boundingBox()).height).toBeLessThan(height - bar);
+
+      await press(detail, 'Log a chore');
+      await isReady(detail, 'Try again');
+      expect(await measure()).toEqual(before);
+      await press(detail, 'Try again');
+      // The longest answer passes next to the words of the signal, not over them.
+      const answer = detail.locator('.answer');
       await expect(answer).toBeVisible();
-      const [label, button, sheet] = await Promise.all(
-        [answer, detail.locator('.cut'), detail.locator('.detail-paper')].map((one) => one.boundingBox()),
-      );
-      expect(label.x + label.width).toBeLessThan(button.x);
-      expect(button.x + button.width).toBeLessThan(sheet.x + sheet.width);
+      const [label, words] = await Promise.all([answer, detail.locator('.signal')].map((one) => one.boundingBox()));
+      expect(label.x + label.width).toBeLessThan(words.x);
+      await isReady(detail, 'Play again');
+      expect(await measure()).toEqual(before);
     });
   }
 });

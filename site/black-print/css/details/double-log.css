@@ -75,7 +75,7 @@
 /* The drawers of a rack, each with a light and a handle */
 .server::after {
   content: '';
-  height: 97px;
+  height: 96px;
   margin: auto -20px -24px;
   background:
     radial-gradient(circle at 24px 24px, transparent 2.5px, var(--line) 3px 4px, transparent 4.5px) 0 0 / 100% 48px,
@@ -127,25 +127,31 @@
 }
 
 .wire i {
+  --from: 90deg;
   position: absolute;
   inset: 0 50% 0 0;
   background:
-    linear-gradient(90deg, var(--line) 60%, transparent 0),
-    repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 12px);
+    linear-gradient(var(--from), var(--line) 60%, transparent 0),
+    repeating-linear-gradient(var(--from), var(--line) 0 4px, transparent 4px 12px);
   transform-origin: left;
 }
 
 .wire i + i {
+  --from: 270deg;
   inset: 0 0 0 50%;
-  scale: -1 1;
+  transform-origin: right;
 }
 
-.wire[data-signal='back'] i {
+.wire:not([data-signal='weak']) i {
   background: var(--line);
 }
 
 .wire[data-signal='lost'] i {
-  transform: rotate(14deg) scaleX(0.86);
+  transform: rotate(14deg) scaleX(0.72);
+}
+
+.wire[data-signal='lost'] i + i {
+  transform: rotate(-14deg) scaleX(0.72);
 }
 
 .signal {
@@ -263,7 +269,7 @@
     top: 14px;
   }
   .phone .button {
-    margin-top: 4px;
+    margin-top: 8px;
   }
   .server {
     --top: 12px;
@@ -272,7 +278,7 @@
     min-height: 1.5rem;
   }
   .server::after {
-    height: 33px; /* one drawer */
+    height: 32px; /* one drawer */
     margin: 12px -16px -16px;
     background-position:
       0 -8px,
@@ -296,36 +302,43 @@
   .count b {
     font-size: 7rem;
   }
-  /* The wire goes down, in the middle of the devices */
+  /* The wire goes down, with room for its words at the right of the answer */
   .wire {
     grid-area: 2 / 1;
-    justify-self: center;
+    left: 36%;
     width: 1px;
     height: 88px;
     margin-top: 0;
   }
   .wire i {
+    --from: 180deg;
     inset: 0 0 50%;
-    background:
-      linear-gradient(var(--line) 50%, transparent 0),
-      repeating-linear-gradient(var(--line) 0 4px, transparent 4px 10px);
     transform-origin: top;
   }
   .wire i + i {
+    --from: 0deg;
     inset: 50% 0 0;
-    scale: 1 -1;
+    transform-origin: bottom;
   }
   .wire[data-signal='lost'] i {
-    transform: rotate(20deg) scaleY(0.8);
+    transform: rotate(24deg) scaleY(0.72);
+  }
+  .wire[data-signal='lost'] i + i {
+    transform: rotate(-24deg) scaleY(0.72);
   }
   .signal {
     bottom: auto;
     top: calc(50% - 0.75em);
-    left: 28px;
+    left: 76px;
+    max-width: 40vw; /* large text takes two lines */
     transform: none;
   }
   .answer {
     top: calc((1 - var(--at)) * 100%);
     left: 0;
+  }
+  .answer span {
+    padding: 6px 12px;
+    font-size: 1rem;
   }
 }

@@ -39,7 +39,8 @@ What the site does on purpose, and why.
 - **The ruler of the globe has no end, the others do.** A day goes on at 00:00 after 24:00, so a drag or an arrow key past one end comes in at the other. A drive and a number of servings really end.
 - **The tram in the drawing is the tram of the game**: its parts stand where the painted one has them (`tram.js`). In the bend each bogie turns under its car, so all four wheels stand on the rail.
 - **The land is one bit for each dot** (3 KB), from the world map of Postcard Earth, an older app of mine, whose coasts are from Natural Earth (public domain): `scripts/globe/make-land.py`.
-- **Only the answer can get lost, not the log on its way there.** A log that never arrives is the easy case: nothing was saved.
+- **The chore that is sent twice is a little story with one button**, and ends with two large numbers: Sent 2, Counted 1. Why: with a table, the ids and a switch for the signal, a visitor did not get it. The id stands in the line under it, for who writes code.
+- **In that story the answer gets lost, not the chore on its way there.** A chore that never arrives is the easy case: nothing was saved.
 - **The recipe of the servings is a real one, with its real line numbers.** The mistake is the one a cook makes: the curly brackets are gone, so a number in a step would stay the same. Then there is no page, and no servings to change, as in the app.
 - **A detail out of view draws nothing.**
 - **The films of Meanwhile show only its globe, both at the same moment:** day in America, night in Europe. The pictures of the cameras belong to their owners, so none is in a film. The app runs with its saved answers, so a new film looks the same.
