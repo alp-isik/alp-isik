@@ -93,7 +93,7 @@ async function loadPictures() {
   if (mine === loading) await Promise.all(backgroundsOf(!isNight()).map(warm));
 }
 
-// The backgrounds of album.css: the wood, the book and its tabs.
+// The backgrounds of the wood, the book and its tabs: css/base.css, css/tabs.css and css/phone.css.
 const frontCover = () => (onePage.matches ? ['cover-tall', 'closed-tall'] : ['cover', 'closed']);
 const backCover = () => (onePage.matches ? [] : ['back', 'closed-back']);
 const tabSides = () => (onePage.matches ? ['-up'] : ['', '-left']);
@@ -314,8 +314,8 @@ function show(place) {
 
 /* ---- Turning on a wide screen ---- */
 
-// How far the lower board looks out of the shut album, in percent of the board. The same numbers are in album.css (.closed,
-// .fall).
+// How far the lower board looks out of the shut album, in percent of the board. The same numbers are in css/book.css
+// (.closed, .fall).
 const SHUT = 1.75;
 // The shut album lies in the middle of the screen, as the open one does, and its tabs look out farther. In percent of the
 // stage, and in rem.
@@ -336,7 +336,7 @@ function moveCover(name, angles, time, play) {
     ),
   );
   // The whole book slides with the angle of the cover, so it is one movement. The two covers have a property each, as in
-  // album.css.
+  // css/book.css.
   const shut = angles.map((v) => (1 + side * Math.cos(rad(v))) / 2);
   const move = (x) => (side > 0 ? { translate: `${x} 0` } : { transform: `translateX(${x})` });
   play(
@@ -671,7 +671,7 @@ function letGo(goesOn) {
     .then(() => running === turn && finish());
 }
 
-// Zoomed in, a finger moves over the page instead of turning it (data-zoomed in album.css).
+// Zoomed in, a finger moves over the page instead of turning it (data-zoomed in css/phone.css).
 const isZoomed = () => visualViewport.scale > 1.01;
 visualViewport.addEventListener('resize', () => root.toggleAttribute('data-zoomed', isZoomed()));
 

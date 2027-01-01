@@ -1,0 +1,217 @@
+/* Index tabs: a strip of linen folded over the edge of a page and stitched onto it.
+   The link is the part that sticks out. The part on the black card is the .flap inside the page, the
+   same picture in the same place, so it turns with the page and lies under the pages on top of it.
+   The page cuts the link where it starts (clip-path). That line never moves: only the cloth, its shadow and its word
+   slide out by --out. If the line and the cloth both move, a dark gap opens between the tab and the page. */
+.tabs {
+  z-index: 1;
+  pointer-events: none;
+}
+.tabs a,
+.flap {
+  --w: 9.8rem;
+  --over: 2.31rem;
+  position: absolute;
+  width: var(--w);
+  height: max(3.46rem, 45px);
+}
+.tabs a::after,
+.flap {
+  background: var(--right) 0 0 / 100% 100%;
+}
+.tabs a::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.tabs a::before,
+.tabs a::after,
+.tabs a > span {
+  transform: translateX(var(--out));
+  transition: transform 0.18s ease-out;
+}
+.tabs a.is-left::before,
+.tabs a.is-left::after,
+.tabs a.is-left > span {
+  transform: translateX(calc(var(--out) * -1));
+}
+.tabs a {
+  font-family: 'Besley', serif;
+  -webkit-text-stroke: 0;
+  --shift: calc(var(--depth, 0) * var(--step));
+  --out: 0rem;
+  left: calc(100% - var(--over));
+  padding: 0 1rem 0.1rem calc(var(--over) + 0.95rem);
+  display: flex;
+  align-items: center;
+  line-height: 1.06;
+  pointer-events: auto;
+  font-weight: 700;
+  font-size: 1.02rem;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  color: #170d06;
+  clip-path: inset(-1rem -1rem -1rem calc(var(--over) - 0.1rem));
+  transform: translateX(var(--shift)) rotate(var(--lean));
+  transform-origin: var(--over) 50%;
+  transition: transform 0.18s ease-out;
+}
+/* The room below is for the tail of the g: the mask ends where the box ends */
+.tabs a > span {
+  padding: 0.1em 0 0.28em;
+  margin-bottom: -0.18em;
+  max-width: 6.1rem; /* the longest word (Meanwhile), and "Pull the Lever" in two lines */
+  -webkit-mask: url(../img/paper/ink.png) 0 0 / 9rem;
+  mask: url(../img/paper/ink.png) 0 0 / 9rem;
+}
+.tabs a.is-left,
+.flap.left {
+  left: auto;
+  right: calc(100% - var(--over));
+}
+.tabs a.is-left::after,
+.flap.left {
+  background-image: var(--left);
+}
+.tabs a.is-left {
+  padding: 0 calc(var(--over) + 0.95rem) 0.1rem 1rem;
+  justify-content: flex-end;
+  text-align: right;
+  clip-path: inset(-1rem calc(var(--over) - 0.1rem) -1rem -1rem);
+  transform: translateX(calc(var(--shift) * -1)) rotate(var(--lean));
+  transform-origin: calc(100% - var(--over)) 50%;
+}
+.tabs a[aria-current],
+.riding a.is-pulled {
+  --out: 0.55rem;
+}
+.tabs a:hover {
+  --out: 0.4rem;
+}
+.tabs a[aria-current]:hover {
+  --out: 0.75rem;
+}
+.tabs a:focus-visible {
+  outline: none;
+}
+.tabs a:focus-visible > span {
+  outline: 3px solid #14202c;
+  outline-offset: 3px;
+  -webkit-mask: none;
+  mask: none;
+  background: #fff;
+}
+.flap {
+  left: calc(100% - var(--over));
+  transform: translateX(var(--out)) rotate(var(--lean));
+  transform-origin: var(--over) 50%;
+  --out: 0rem;
+  z-index: 2;
+}
+.flap::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0.3rem 0.2rem -0.06rem 0.28rem;
+  box-shadow: 0.04rem 0.12rem 0.28rem rgb(0 0 0 / 0.95);
+}
+.flap.left {
+  transform: translateX(calc(var(--out) * -1)) rotate(var(--lean));
+  transform-origin: calc(100% - var(--over)) 50%;
+}
+.flap.right,
+.flap.left.is-pulled {
+  --out: 0.55rem;
+}
+:is(.tabs a, .flap).hello {
+  top: 5.6rem;
+  --lean: -0.5deg;
+  --right: url(../img/tabs/hello.webp);
+  --left: url(../img/tabs/hello-left.webp);
+}
+:is(.tabs a, .flap).earth {
+  top: 10rem;
+  --lean: 0.4deg;
+  --right: url(../img/tabs/earth.webp);
+  --left: url(../img/tabs/earth-left.webp);
+}
+:is(.tabs a, .flap).chorelog {
+  top: 14.4rem;
+  --lean: -0.3deg;
+  --right: url(../img/tabs/chorelog.webp);
+  --left: url(../img/tabs/chorelog-left.webp);
+}
+:is(.tabs a, .flap).lever {
+  top: 18.8rem;
+  --lean: 0.6deg;
+  --right: url(../img/tabs/lever.webp);
+  --left: url(../img/tabs/lever-left.webp);
+}
+:is(.tabs a, .flap).about {
+  top: 23.2rem;
+  --lean: -0.4deg;
+  --right: url(../img/tabs/about.webp);
+  --left: url(../img/tabs/about-left.webp);
+}
+[data-theme='night'] :is(.tabs a, .flap).hello {
+  --right: url(../img/tabs/hello-night.webp);
+  --left: url(../img/tabs/hello-left-night.webp);
+}
+[data-theme='night'] :is(.tabs a, .flap).earth {
+  --right: url(../img/tabs/earth-night.webp);
+  --left: url(../img/tabs/earth-left-night.webp);
+}
+[data-theme='night'] :is(.tabs a, .flap).chorelog {
+  --right: url(../img/tabs/chorelog-night.webp);
+  --left: url(../img/tabs/chorelog-left-night.webp);
+}
+[data-theme='night'] :is(.tabs a, .flap).lever {
+  --right: url(../img/tabs/lever-night.webp);
+  --left: url(../img/tabs/lever-left-night.webp);
+}
+[data-theme='night'] :is(.tabs a, .flap).about {
+  --right: url(../img/tabs/about-night.webp);
+  --left: url(../img/tabs/about-left-night.webp);
+}
+/* The soft shadow on the desk: a copy of the shape would cost a filter, this lies under the linen */
+.stage > .tabs a::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0.3rem 0.1rem -0.12rem calc(var(--over) + 0.2rem);
+  border-radius: 0.3rem;
+  box-shadow: calc(0.1rem * var(--cast)) 0.2rem 0.45rem rgb(30 14 2 / 0.75);
+}
+.stage > .tabs a.is-left::before {
+  inset: 0.3rem calc(var(--over) + 0.2rem) -0.12rem 0.1rem;
+}
+/* The cover is larger than the pages, so a shut album has its tabs a little farther out (TABS_OUT in album.js) */
+:is([data-open='cover'], [data-open='end']) .stage > .tabs a {
+  --shift: 0rem;
+}
+[data-open='cover']:not([data-turning]) .stage > .tabs {
+  translate: 2.95rem 0;
+}
+[data-open='end']:not([data-turning]) .stage > .tabs {
+  transform: translateX(-3.2rem);
+}
+.earth {
+  --tab: var(--sky);
+}
+.chorelog {
+  --tab: var(--ginger);
+}
+.lever {
+  --tab: var(--tram);
+}
+.about {
+  --tab: var(--moss);
+}
+.hello,
+.is-cover {
+  --tab: var(--plain);
+}
+.short {
+  display: none;
+}

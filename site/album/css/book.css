@@ -1,0 +1,222 @@
+/* The book itself: where it lies, its boards and the pages under the open ones, and its two covers. */
+
+/* ---- The book on the table ---- */
+.stage {
+  position: fixed;
+  inset: 0.8rem 0 0;
+  margin: auto;
+  width: var(--book-w);
+  height: var(--book-h);
+  perspective: 2600px;
+}
+/* The shut album is half as wide as the open one. It lies in the middle too, so the whole book slides over while a cover
+   turns: album.js moves it, with the same numbers (SLIDE). The front uses translate and the back transform, so a jump
+   from cover to cover can do both. */
+[data-open='cover']:not([data-turning]) .stage {
+  translate: -25.44% 0;
+}
+[data-open='end']:not([data-turning]) .stage {
+  transform: translateX(25.44%);
+}
+.boards,
+.boards > * {
+  position: absolute;
+  inset: 0;
+}
+.board.left {
+  right: 50%;
+  background: var(--board-left) 0 0 / 100% 100%;
+}
+.board.right {
+  left: 50%;
+  background: var(--board-right) 0 0 / 100% 100%;
+}
+.fall {
+  margin: 0.3rem;
+  border-radius: 0.5rem;
+  box-shadow:
+    calc(0.3rem * var(--cast)) 0.5rem 0.9rem var(--fall),
+    calc(1.4rem * var(--cast)) 2rem 3.4rem var(--fall);
+}
+.fall.left {
+  right: 50%;
+}
+.fall.right {
+  left: 50%;
+}
+:root:not([data-boards*='left']) .boards :is(.board, .fall).left,
+:root:not([data-boards*='right']) .boards :is(.board, .fall).right {
+  visibility: hidden;
+}
+[data-open='cover'] .fall.right,
+[data-open='end'] .fall.left {
+  visibility: visible !important;
+}
+[data-open='cover']:not([data-turning]) .fall.right {
+  translate: 1.75% 0;
+}
+[data-open='end']:not([data-turning]) .fall.left {
+  translate: -1.75% 0;
+}
+
+/* Only the book itself takes a click. The shut album slides over, and the empty half of its box then lies over the things
+   on the desk */
+.stage,
+.boards > *,
+.is-cover > [data-empty] {
+  pointer-events: none;
+}
+.page,
+.board,
+.stack i,
+.corner {
+  pointer-events: auto;
+}
+
+/* The pages that lie under the open ones: thinner on one side, thicker on the other */
+.stack,
+.spreads,
+.tabs {
+  position: absolute;
+  inset: 1.9% 4.2%;
+}
+.stack {
+  isolation: isolate;
+}
+.stack i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transition: transform 0.45s ease-out;
+  box-shadow: 0 0 0.16rem rgb(0 0 0 / 0.9);
+}
+.stack.right i {
+  left: 50%;
+  background: var(--card-right) 100% 0 / 100% 100%;
+  transform: translate(calc(var(--at, 0) * var(--step)), calc(var(--at, 0) * 0.05rem));
+}
+.stack.left i {
+  left: 0;
+  background: var(--card-left) 0 0 / 100% 100%;
+  transform: translate(calc(var(--at, 0) * var(--step) * -1), calc(var(--at, 0) * 0.05rem));
+}
+.stack i:nth-child(1) {
+  z-index: 8;
+}
+.stack i:nth-child(2) {
+  z-index: 7;
+}
+.stack i:nth-child(3) {
+  z-index: 6;
+}
+.stack i:nth-child(4) {
+  z-index: 5;
+}
+.stack i:nth-child(5) {
+  z-index: 4;
+}
+.stack i:nth-child(6) {
+  z-index: 3;
+}
+.stack i:nth-child(7) {
+  z-index: 2;
+}
+.stack i:nth-child(8) {
+  z-index: 1;
+}
+:root:not([data-boards*='left']) .stack.left,
+:root:not([data-boards*='right']) .stack.right,
+[data-open='cover'] .stack.left,
+[data-open='end'] .stack.right,
+[data-open='hi'] .stack.left {
+  visibility: hidden;
+}
+
+.spreads {
+  z-index: 2;
+  transform-style: preserve-3d;
+}
+.spread {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.spread.is-open {
+  visibility: visible;
+}
+.page {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  padding: 3.7rem 3.5rem 3rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.page.left {
+  left: 0;
+  padding-right: 4rem;
+  background: var(--card-left) 0 0 / 100% 100% var(--card);
+}
+.page.right {
+  left: 50%;
+  padding-left: 4rem;
+  background: var(--card-right) 0 0 / 100% 100% var(--card);
+}
+.no-left > .page.left,
+.no-right > .page.right {
+  visibility: hidden;
+}
+
+/* ---- The covers ---- */
+.is-cover .page {
+  overflow: visible;
+  padding: 0;
+  background: none;
+  align-items: center;
+  justify-content: center;
+}
+/* The shut album is seen from right above, so only a little of its thickness looks out at the open side: the black pages
+   and the lower board. While the album opens or shuts, album.js moves them with the cover (see SHUT there). */
+.closed {
+  visibility: hidden;
+}
+.closed.right {
+  left: 50%;
+  background: var(--closed) 0 0 / 100% 100%;
+}
+.closed.left {
+  right: 50%;
+  background: var(--closed-back) 0 0 / 100% 100%;
+}
+[data-open='cover']:not([data-turning]) .closed.right {
+  visibility: visible;
+  translate: 1.75% 0;
+}
+[data-open='end']:not([data-turning]) .closed.left {
+  visibility: visible;
+  translate: -1.75% 0;
+}
+[data-open='cover']:not([data-turning]) .board.right,
+[data-open='end']:not([data-turning]) .board.left,
+[data-open='cover']:not([data-turning]) .stack.right,
+[data-open='end']:not([data-turning]) .stack.left {
+  visibility: hidden;
+}
+.cover {
+  position: absolute;
+  inset: -1.975% -9.17% -1.975% 0;
+  background: var(--cover) 0 0 / 100% 100%;
+}
+.cover.back {
+  inset: -1.975% 0 -1.975% -9.17%;
+  background-image: var(--back);
+}
+.cover:focus-visible {
+  outline-width: 4px;
+  outline-offset: -0.7rem;
+  border-radius: 1rem;
+}

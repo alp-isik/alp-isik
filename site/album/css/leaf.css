@@ -1,0 +1,181 @@
+/* The sheet that turns, what shows while the album loads or without its script, and how a page is turned: its corners and
+   its numbers. */
+
+/* ---- The sheet that turns ---- */
+.leaf {
+  position: absolute;
+  top: 0;
+  z-index: 5;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.strip {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.face.back {
+  transform: rotateY(180deg);
+}
+.is-board .face {
+  overflow: visible;
+}
+.copy {
+  position: absolute;
+  top: 0;
+}
+.copy .board {
+  position: absolute;
+  inset: -1.975% -4.585%;
+}
+.copy .board.left {
+  right: 50%;
+}
+.copy .board.right {
+  left: 50%;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  will-change: opacity;
+}
+.is-board .shade {
+  inset: -1.975% -9.17% -1.975% 0;
+  border-radius: 0.3rem;
+}
+.is-board .back .shade {
+  inset: -1.975% 0 -1.975% -9.17%;
+}
+.riding {
+  inset: auto;
+  top: 0;
+  z-index: auto;
+  backface-visibility: hidden;
+  transform: translateZ(-0.4px);
+}
+.riding.back {
+  transform: rotateY(180deg) translateZ(-0.4px);
+}
+.cast {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+}
+.cast.right {
+  left: 50%;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.3) 55%, transparent);
+}
+.cast.left {
+  left: 0;
+  background: linear-gradient(to left, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.3) 55%, transparent);
+}
+/* Under a cover it falls on the desk, so it is soft on all sides */
+.cast.on-desk {
+  top: -10%;
+  bottom: -10%;
+  background: radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.28) 50%, transparent);
+}
+.cast.right.on-desk {
+  background: radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.28) 50%, transparent);
+}
+
+/* The opening: the pages below are there from the start, for the keyboard and for a screen reader, but nobody sees them yet */
+[data-opening] .no-left > .page.left {
+  visibility: visible;
+  opacity: 0;
+}
+[data-opening] .corner {
+  visibility: hidden !important;
+}
+.flyleaf {
+  justify-content: center;
+  align-items: center;
+}
+.flyleaf p {
+  font:
+    400 3.4rem/1.2 'Pencil',
+    cursive;
+  color: var(--white);
+  opacity: var(--pencil);
+  rotate: -3deg;
+  margin-top: -6rem;
+  -webkit-text-stroke: 0.02em;
+}
+/* Nothing shows before its pictures are there: the desk first, then the book on it */
+.stage,
+.desk {
+  transition: opacity 0.35s;
+}
+[data-loading] :is(.stage, .desk, .glow) {
+  opacity: 0;
+}
+/* Nobody sees the back cover and the tabs on the other pages at first, so they load after the rest */
+[data-loading]:not([data-open='end']) :is(.cover.back, .closed.left),
+[data-loading] .spread:not(.is-open) .flap {
+  background-image: none;
+}
+/* Without album.js only Hello shows, with its links. What needs the script stays away */
+[data-no-script]:not([data-loading]) :is(.tabs, .flap, .corner, .pause, .hint, a:not([href])) {
+  display: none;
+}
+[data-no-script]:not([data-loading]) .desk {
+  visibility: hidden; /* album.js still sees which things this layout shows */
+}
+
+/* The outer corners turn the page */
+.corner {
+  position: absolute;
+  z-index: 6;
+  bottom: 1.9%;
+  width: 3.6rem;
+  height: 2.6rem;
+}
+.corner.next {
+  right: 4.2%;
+}
+.corner.prev {
+  left: 4.2%;
+}
+/* The page numbers: the button to turn lies over them */
+.page[data-number]::after {
+  position: absolute;
+  bottom: 1.05rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--plain);
+  opacity: 0.88;
+  transition: opacity 0.16s ease-out;
+}
+.left[data-number]::after {
+  content: '\2039\a0\a0' attr(data-number);
+  left: 2.1rem;
+}
+.right[data-number]::after {
+  content: attr(data-number) '\a0\a0\203a';
+  right: 2.1rem;
+}
+.stage:has(.corner.prev:is(:hover, :focus-visible)) .left::after,
+.stage:has(.corner.next:is(:hover, :focus-visible)) .right::after {
+  opacity: 1;
+}
+.at-start .prev,
+.at-end .next,
+[data-open='cover'] .corner,
+[data-open='end'] .corner {
+  visibility: hidden;
+}

@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).parents[2]
 ART = ROOT / "art" / "desk"
 OUT = ROOT / "site" / "album" / "img" / "desk"
 
-# The real size of everything on the desk, in cm. The page takes one scale from the album (--cm in album.css), so a new
+# The real size of everything on the desk, in cm. The page takes one scale from the album (--cm in desk.css), so a new
 # thing only needs its line here. The width is that of the painted thing, as it lies on the desk.
 ALBUM = 36  # the height of the shut album, 28 cm wide
 WIDTH = {
