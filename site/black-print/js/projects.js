@@ -12,7 +12,8 @@
 //             one second to another, or `later` is a film that takes the place of the first one. The other steps go the
 //             same way again through the layers (1 is the top). A step stands on a `part`, or on the screen `at` a place
 //             (0 to 1 across, 0 to 1 down), and `code` is the real name or address of it
-//   detail    optional: one hard thing to play with, drawn by the file of its `kind` in details/
+//   detail    optional: one hard thing to play with, drawn by the file of its `kind` in details/. `note` is an optional line
+//             under it, for who writes code
 //   hardPart  optional: a real problem, and how it was solved
 //   proof     optional: one number, and in its `label` where it comes from
 export const projects = [
