@@ -478,6 +478,54 @@ test.describe('the double log', () => {
   }
 });
 
+test.describe('with large text on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('the card of the chore holds its words, and nothing moves when it comes', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { detail } = await openDetail(page, 'chorelog');
+    await page.addStyleTag({ content: 'html { font-size: 130% }' });
+    const { height } = await detail.boundingBox();
+    await detail.getByRole('button', { name: 'Log a chore' }).click();
+    const card = detail.locator('.server .chore-card');
+    await expect(card).toBeVisible();
+    expect(await card.evaluate((element) => element.scrollHeight - element.clientHeight)).toBe(0);
+    expect((await detail.boundingBox()).height).toBe(height);
+  });
+});
+
+test.describe('a finger that scrolls the page over a ruler', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  async function scrollFrom(page, element, share) {
+    await element.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+    const { x, y, width, height } = await element.boundingBox();
+    const start = await page.evaluate(() => scrollY);
+    const hand = await page.context().newCDPSession(page);
+    const touch = (type, ...touchPoints) => hand.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const at = (up) => ({ x: x + share * width, y: y + height / 2 - up });
+    await touch('touchStart', at(0));
+    for (const up of [20, 60, 100, 140]) await touch('touchMove', at(up));
+    await touch('touchEnd');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(start + 50);
+  }
+
+  test('leaves the hour of the globe, and it is still now', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-21T11:15:00Z'));
+    const { detail } = await openDetail(page, 'meanwhile');
+    await scrollFrom(page, detail.getByRole('slider'), 0.1);
+    await expect(detail.locator('.clock')).toHaveText('12:15');
+    await expect(detail.getByRole('button', { name: 'Back to now' })).toBeHidden();
+  });
+
+  test('leaves how many people eat', async ({ page }) => {
+    const { detail } = await openDetail(page, 'chef-sloth');
+    await scrollFrom(page, detail.getByRole('slider'), 0.8);
+    await expect(detail.getByRole('slider')).toHaveValue('4');
+    await expect(detail.locator('.people p')).toHaveText('American pancakes for 4 people');
+  });
+});
+
 test.describe('the drive of the tram', () => {
   const getSlider = (detail) => detail.getByRole('slider', { name: 'The place of the tram' });
   const getAnswer = (detail, name) => detail.getByRole('button', { name });

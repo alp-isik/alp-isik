@@ -275,6 +275,16 @@
   .server {
     --top: 12px;
   }
+  /* With large text the name of the chore takes two lines. The place on the server is still empty then, so the width says it */
+  .slot {
+    container-type: inline-size;
+    height: auto;
+  }
+  .slot::before {
+    content: '';
+    display: block;
+    height: var(--card);
+  }
   .server::after {
     height: 32px; /* one drawer */
     margin: 12px -16px -16px;
@@ -341,7 +351,15 @@
   }
 }
 
-/* The name of the chore stays in one line, and what the devices say in two */
+@media (min-width: 360px) and (max-width: 999px) {
+  @container (max-width: calc(8.7rem + 30px)) {
+    .slot::before {
+      height: 5rem;
+    }
+  }
+}
+
+/* The name of the chore stays in one line with text of the usual size, and what the devices say in two */
 @media (max-width: 359px) {
   .device {
     padding-inline: 12px;
@@ -358,6 +376,14 @@
   .chore-card b {
     font-size: 0.9375rem;
     white-space: nowrap;
+  }
+  @container (max-width: calc(7.25rem + 18px)) {
+    .slot::before {
+      height: 5rem;
+    }
+    .chore-card b {
+      white-space: normal;
+    }
   }
   .device .says {
     font-size: 0.9375rem;
