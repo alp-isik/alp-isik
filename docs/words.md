@@ -22,7 +22,7 @@ Its words stand in `site/index.html`, and those of the projects in `site/black-p
 | The build caught it: then the words of the app                                                                                           | `build/checkRecipe.js` in Chef Sloth                             |
 | Chef Sloth, What you see: The photos of the food are AI-generated.                                                                       | the foot of each page of Chef Sloth                              |
 | ChoreLog: So who took out the trash? Now there is proof.                                                                                 | the app: everyone sees who did what                              |
-| Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                                          | dilemma 10 of the game                                           |
+| Pull the Lever: One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.                                          | dilemma 7 of the game                                            |
 | Chef Sloth: How lazy are you today? The sloth does not judge.                                                                            | the slider of the app                                            |
 | Chef Sloth: 110 recipes become 26                                                                                                        | the numbers in its film, at `commit` in `projects.js`            |
 | Measured: the first maps weigh 40 KB together. The fine ones weigh 640 KB, and come after them.                                          | the files in `public/globe` of Meanwhile                         |
@@ -115,16 +115,16 @@ Hello, Meanwhile, ChoreLog, Pull the Lever, About me. On a phone: Hello, Meanwhi
 
 ## Pull the Lever
 
-| Words                                                                                                                       | Where it comes from |
-| --------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| A game of hard choices: who does the tram hit? Pick a track, then see how many people would do the same.                    | README              |
-| The tram is a toy. The guilt is real.                                                                                       |                     |
-| Button: Read the code                                                                                                       |                     |
-| Captions: a stranger, or your ex's car? / Oslo, Istanbul, Lisbon, Melbourne, the countryside / everyone you hit, at the end | the game            |
-| **A hundred votes at once**                                                                                                 | README              |
-| In my first test, votes at the same moment blocked each other in SQLite.                                                    | README              |
-| Now a unique key in the database stops a second vote. In my test, 100 players vote at once and no vote is lost.             | README              |
-| Label: Made with React, Tailwind CSS, Express, Sequelize, SQLite and the Web Animations API                                 | README              |
+| Words                                                                                                                   | Where it comes from |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| A game of hard choices: who does the tram hit? Pick a track, then see how many people would do the same.                | README              |
+| The tram is a toy. The guilt is real.                                                                                   |                     |
+| Button: Read the code                                                                                                   |                     |
+| Captions: a stranger, or your ex's car? / Oslo, Istanbul, Lisbon, Melbourne, an old town / everyone you hit, at the end | the game            |
+| **A hundred votes at once**                                                                                             | README              |
+| In my first test, votes at the same moment blocked each other in SQLite.                                                | README              |
+| Now a unique key in the database stops a second vote. In my test, 100 players vote at once and no vote is lost.         | README              |
+| Label: Made with React, Tailwind CSS, Express, Sequelize, SQLite and the Web Animations API                             | README              |
 
 ## About me
 

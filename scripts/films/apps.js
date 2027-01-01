@@ -88,16 +88,33 @@ async function filmChorelog(browser) {
   }
 }
 
+// The player leaves the lever in these dilemmas and pulls it in all the others. So the group photo has strangers, a
+// dog, robots, the player and the car.
+const LEFT_DILEMMAS = ['classic', 'firefighter-or-kid', 'strangers-or-mom', 'mom-shouts', 'derail', 'classic-again'];
+
+// Votes without the page: on every dilemma before stopKey, or on all of them without a stopKey.
+async function answerDilemmas(page, stopKey = null) {
+  const api = `${process.env.LEVER_URL}/api/dilemmas`;
+  const answer = await page.request.get(api);
+  for (const { id, key, options } of await answer.json()) {
+    if (key === stopKey) return;
+    const { id: optionId } = options[LEFT_DILEMMAS.includes(key) ? 0 : 1]; // first "Leave it", then "Pull it"
+    const vote = await page.request.post(`${api}/${id}/votes`, { data: { optionId } });
+    if (!vote.ok()) throw new Error(`The vote on ${key} failed (${vote.status()}): the game takes 60 in a minute`);
+  }
+  if (stopKey) throw new Error(`The game has no dilemma ${stopKey}`);
+}
+
+// The edges of the game fade into its page. A print has its own edges, so there the picture goes on to the end.
+const NO_FADE = '.scene-window, .photo { mask-image: none !important; }';
+
 async function filmLever(browser) {
   for (const [time, colorScheme] of THEMES) {
-    const open = async (tram, deviceScaleFactor) => {
-      const context = await browser.newContext({
-        viewport: { width: 450, height: 573 },
-        deviceScaleFactor,
-        colorScheme,
-      });
+    const open = async (tram, { width = 450, height = 573, deviceScaleFactor = 2, answerFirst } = {}) => {
+      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor, colorScheme });
       await context.addInitScript((value) => localStorage.setItem('tram', value), tram);
       const page = await context.newPage();
+      await answerFirst?.(page);
       await page.goto(`${process.env.LEVER_URL}/play`);
       // The page holds the room of a scroll bar free: in the film it would be an empty strip.
       await page.addStyleTag({
@@ -108,7 +125,8 @@ async function filmLever(browser) {
     };
 
     for (const tram of TRAMS) {
-      const page = await open(tram, 2.6);
+      const page = await open(tram, { deviceScaleFactor: 2.6 });
+      await page.addStyleTag({ content: NO_FADE });
       await page.evaluate(() => {
         const isText = (e) => /trolley is heading|Dilemma 1/.test(e.textContent);
         const words = [...document.querySelectorAll('h1, h2, p')].filter(isText);
@@ -119,17 +137,13 @@ async function filmLever(browser) {
       await page.context().close();
     }
 
-    const page = await open('oslo', 2);
-    const isCar = async () => /ex.s brand new car/.test(await page.locator('main').innerText());
-    for (let i = 0; i < 25 && !(await isCar()); i++) {
-      await page.getByRole('button', { name: /Leave it/ }).click();
-      const next = page.getByRole('button', { name: /Next dilemma/ });
-      await next.waitFor();
-      await next.click();
-      await page.waitForTimeout(1200);
-    }
-    if (!(await isCar())) throw new Error('The dilemma with the car did not come');
-    await page.waitForTimeout(3500);
+    const end = await open('oslo', { width: 1000, height: 768, answerFirst: (page) => answerDilemmas(page) });
+    await end.locator('.photo canvas').waitFor();
+    await end.addStyleTag({ content: NO_FADE });
+    await end.locator('.photo').screenshot({ path: `${RAW}lever-group-${time}.png` });
+    await end.context().close();
+
+    const page = await open('oslo', { answerFirst: (one) => answerDilemmas(one, 'stranger-or-car') });
     await record(page, `lever-vote-${time}`, 8, async () => {
       await page.waitForTimeout(900);
       await page.getByRole('button', { name: /Pull it/ }).click();
