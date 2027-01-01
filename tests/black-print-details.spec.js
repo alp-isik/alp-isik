@@ -443,6 +443,86 @@ test.describe('the drive of the tram', () => {
     await expect(getSlider(detail)).toHaveValue('100');
   });
 
+  const getTakenRails = (detail) =>
+    detail.locator('.rails').evaluateAll((rails) => rails.map((rail) => rail.hasAttribute('data-taken')));
+  const getLeverTurn = (detail) =>
+    detail.locator('.arm > g').evaluate((arm) => Number(arm.getAttribute('transform').match(/-?[\d.]+/)[0]));
+
+  // Takes the knob of the lever, and moves it by this share of the width of its touch area.
+  async function grabLever(page, detail, share) {
+    const { x, y, width, height } = await detail.locator('.touch').boundingBox();
+    await page.mouse.move(x + width * 0.75, y + height * 0.2);
+    await page.mouse.down();
+    await page.mouse.move(x + width * (0.75 + share), y + height * 0.2, { steps: 5 });
+  }
+
+  for (const width of [320, 1600]) {
+    test(`the lever can be pulled over by hand on a screen of ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const { detail, problems } = await openDetail(page, 'pull-the-lever');
+      const { width: wide, height: high } = await detail.locator('.touch').boundingBox();
+      expect(Math.min(wide, high)).toBeGreaterThanOrEqual(44);
+      const [atRest, straight] = [await getLeverTurn(detail), await getTakenRails(detail)];
+
+      // Let go before the middle, it goes back, and nothing drives.
+      await grabLever(page, detail, -0.15);
+      expect(await getLeverTurn(detail)).toBeLessThan(atRest);
+      expect(await getTakenRails(detail)).toEqual(straight);
+      await page.mouse.up();
+      await expect.poll(() => getLeverTurn(detail)).toBe(atRest);
+      await expect(detail.locator('.view')).toHaveAttribute('data-phase', 'rest');
+      expect(await countAhead(detail)).toBe(0);
+
+      // Past the middle the other track lights up, and let go there, the lever goes over and the tram drives.
+      await grabLever(page, detail, -0.35);
+      expect(await getTakenRails(detail)).not.toEqual(straight);
+      await page.mouse.up();
+      await expect.poll(() => countAhead(detail)).toBe(9);
+      expect(await getLeverTurn(detail)).toBeLessThan(0);
+      await waitForStop(detail);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  test('a press on the painted lever pulls it, and after "Rewind" it stands as before', async ({ page }) => {
+    const { detail } = await openDetail(page, 'pull-the-lever');
+    const [atRest, straight] = [await getLeverTurn(detail), await getTakenRails(detail)];
+    await detail.locator('.touch').click();
+    await waitForStop(detail);
+    expect(await getTakenRails(detail)).not.toEqual(straight);
+    await detail.getByRole('button', { name: 'Rewind' }).press('Enter');
+    await expect(detail.getByRole('button', { name: 'Pull the lever' })).toBeFocused();
+    expect(await getLeverTurn(detail)).toBe(atRest);
+    expect(await getTakenRails(detail)).toEqual(straight);
+  });
+
+  test('the lever moves by itself only until the first pull, and never with less motion', async ({ page }) => {
+    const { detail } = await openDetail(page, 'pull-the-lever');
+    const countLeans = () => detail.locator('.arm').evaluate((arm) => arm.getAnimations().length);
+    expect(await countLeans()).toBe(1);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await countLeans()).toBe(0);
+    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await countLeans()).toBe(0);
+  });
+
+  test('the front of the tram stays in the picture while the plan shows on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { detail } = await openDetail(page, 'pull-the-lever');
+    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    const seen = await detail.locator('.scene').evaluate(async (scene) => {
+      const view = scene.parentElement;
+      const rights = [];
+      while (view.dataset.phase !== 'drive') {
+        rights.push(scene.querySelector('.tram').getBoundingClientRect().right - scene.getBoundingClientRect().left);
+        await new Promise(requestAnimationFrame);
+      }
+      return Math.min(...rights);
+    });
+    expect(seen).toBeGreaterThan(40);
+  });
+
   test('"Rewind" drives the tram back, and everything is as before', async ({ page }) => {
     const { detail } = await openDetail(page, 'pull-the-lever');
     await detail.getByRole('button', { name: 'Pull the lever' }).click();
@@ -452,7 +532,7 @@ test.describe('the drive of the tram', () => {
     await expect(getSlider(detail)).toHaveValue('0');
     await expect(getSlider(detail)).toBeDisabled();
     await expect(detail.locator('.outline[data-planned]')).toHaveCount(0);
-    await expect(detail.locator('.scene')).toHaveAttribute('viewBox', '236.0 150 1350 384');
+    await expect(detail.locator('.scene')).toHaveAttribute('viewBox', '236.0 150 1350 400');
   });
 
   for (const moment of ['plan', 'drive']) {
@@ -473,7 +553,10 @@ test.describe('the drive of the tram', () => {
       const { detail } = await openDetail(page, 'pull-the-lever');
       await detail.getByRole('button', { name: 'Pull the lever' }).click();
       const scene = await detail.locator('.scene').boundingBox();
-      const [x, y] = [scene.x + scene.width * (width === 390 ? 0.7 : 0.82), scene.y + scene.height * 0.75];
+      const [x, y] = [
+        scene.x + scene.width * (width === 390 ? 0.7 : 0.82),
+        scene.y + scene.height * (width === 390 ? 0.55 : 0.72),
+      ];
       await page.mouse.move(x, y);
       await page.mouse.down();
       await page.mouse.move(x - scene.width * 0.2, y, { steps: 5 });
