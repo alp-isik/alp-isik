@@ -1,11 +1,12 @@
 // The detail of Pull the Lever: the whole drive of the tram, worked out before it starts. The lever picks the track, and
-// the ruler goes through the drive. The rules and the numbers are those of the game: the tracks (scene/geometry.js), the
-// speed (scene/motion/timing.js) and the wheels on the rails (scene/tram/tramPose.js). All lengths are in its pixels.
+// the ruler goes through the drive. The rules and the numbers are those of the game: where the tracks lie
+// (scene/geometry.js), the speed (scene/motion/timing.js) and the wheels on the rails (scene/tram/tramPose.js). Only the
+// curve is longer here, so it is never steeper than the tram is painted. All lengths are in the units of the game.
 import { make } from '../make.js';
 import { prefersCalm } from '../motion.js';
 import { circle, line, paint } from '../shapes.js';
 import { makeScale } from './frame.js';
-import { makeTram, WHEEL_GAP } from './tram.js';
+import { getViewPoses, makePaintedTram } from './painted-tram.js';
 
 const TRACK_Y = { main: 315, side: 485 };
 const [WAIT_X, STOP_X] = [470, 1972];
@@ -13,23 +14,28 @@ const [WAIT_X, STOP_X] = [470, 1972];
 const BRANCH_X = 692;
 const CURVE = [
   [BRANCH_X, TRACK_Y.main],
-  [BRANCH_X + 195, TRACK_Y.main],
-  [BRANCH_X + 195, TRACK_Y.side],
-  [BRANCH_X + 355, TRACK_Y.side],
+  [BRANCH_X + 300, TRACK_Y.main],
+  [BRANCH_X + 300, TRACK_Y.side],
+  [BRANCH_X + 600, TRACK_Y.side],
 ];
+const CURVE_STEPS = 300;
 const TOP_SPEED = 900; // in a second
 const POWER = 1800; // how much faster it gets in a second, and how it brakes
 const LEVER_SECONDS = 0.4; // the tram waits until the lever is over
-const WHEEL_BASE = 240; // from the middle of the back bogie to the middle of the front one
-const NEAR_RAIL = 22; // from the middle of the track
+const WHEEL_BASE = 240; // from the back wheels to the front ones
+// The track is seen from above and from the side: what goes away from the viewer looks this much shorter.
+const FLAT = 0.47;
+const NEAR_RAIL = 22; // from the middle of the track, where it goes straight on
+const SLEEPER_END = 36;
 const SAMPLES = 90; // the browser gets this many steps of the drive, and draws what is between them
-const SLEEPER_STEP = 60;
+const [SLEEPER_STEP, SLEEPER_WIDTH] = [60, 22];
 
 const LONGEST = 3; // the ruler, in seconds
 const MOST_TURN = 45; // the top of the picture, for the line of the turn, in degrees
-// What the drawing shows. A narrow one shows only a part of it, and follows the tram, as the camera of the game does.
-const SCENE = { left: 270, width: 1890, top: 162, height: 372 };
-const [NARROW, NARROW_WIDTH] = [700, 1000];
+// The drawing shows a part of the tracks, and goes along with the tram, as the camera of the game does.
+const SCENE = { left: 270, right: 2160, top: 150, height: 384 };
+const [WIDE, NARROW] = [1350, 800];
+const NARROW_SCREEN = 700;
 
 function getCurvePoints([a, b, c, d], count) {
   return Array.from({ length: count + 1 }, (_, index) => {
@@ -54,7 +60,7 @@ const WAYS = {
     [WAIT_X, TRACK_Y.main],
     [STOP_X, TRACK_Y.main],
   ]),
-  side: makeWay([[WAIT_X, TRACK_Y.main], ...getCurvePoints(CURVE, 60), [STOP_X, TRACK_Y.side]]),
+  side: makeWay([[WAIT_X, TRACK_Y.main], ...getCurvePoints(CURVE, CURVE_STEPS), [STOP_X, TRACK_Y.side]]),
 };
 
 // The place at a distance. Before its start and past its end the way goes straight on.
@@ -66,31 +72,20 @@ function getPlaceAt({ points, distances }, distance) {
   return [x0 + (x1 - x0) * share, y0 + (y1 - y0) * share];
 }
 
-const toDegrees = (angle) => (angle * 180) / Math.PI;
-
-// Two points on the rail with this length of track between them: the middle of the line from one to the other, and its angle.
-function getChord(way, distance, length) {
-  const [frontX, frontY] = getPlaceAt(way, distance + length / 2);
-  const [backX, backY] = getPlaceAt(way, distance - length / 2);
-  return { x: (frontX + backX) / 2, y: (frontY + backY) / 2, angle: Math.atan2(frontY - backY, frontX - backX) };
+// The place next to the middle of the track, straight across it on the ground. aside: on a straight track, more is nearer.
+function getPlaceAside(way, distance, aside) {
+  const [x, y] = getPlaceAt(way, distance);
+  const [[x0, y0], [x1, y1]] = [getPlaceAt(way, distance - 6), getPlaceAt(way, distance + 6)];
+  const angle = Math.atan2((y1 - y0) / FLAT, x1 - x0);
+  return [x - (Math.sin(angle) * aside) / FLAT, y + Math.cos(angle) * aside];
 }
 
-// Both bogies stay on the rail, so the tram turns as the line between them.
+// Both ends of the tram stay on the near rail, so it turns as the line between them.
 function getPose(way, distance) {
-  const { x, y, angle } = getChord(way, distance, WHEEL_BASE);
-  return {
-    x: x - Math.sin(angle) * NEAR_RAIL,
-    y: y + Math.cos(angle) * NEAR_RAIL,
-    turn: toDegrees(angle),
-  };
-}
-
-// In the bend each bogie turns under its car, so all its wheels stand on the rail. Seen from the tram.
-function getBogieTransform(way, distance, side) {
-  const angle =
-    getChord(way, distance + (side * WHEEL_BASE) / 2, WHEEL_GAP).angle - getChord(way, distance, WHEEL_BASE).angle;
-  const drop = NEAR_RAIL * (1 - Math.cos(angle));
-  return `translate(${(side * WHEEL_BASE) / 2} 0) rotate(${toDegrees(angle).toFixed(2)}) translate(0 ${drop.toFixed(2)})`;
+  const [frontX, frontY] = getPlaceAside(way, distance + WHEEL_BASE / 2, NEAR_RAIL);
+  const [backX, backY] = getPlaceAside(way, distance - WHEEL_BASE / 2, NEAR_RAIL);
+  const angle = Math.atan2(frontY - backY, frontX - backX);
+  return { x: (frontX + backX) / 2, y: (frontY + backY) / 2, turn: (angle * 180) / Math.PI };
 }
 
 const RAMP_SECONDS = TOP_SPEED / POWER;
@@ -122,38 +117,33 @@ function getDrive(side) {
     samples,
     getSpeed,
     getPose: (time) => getPose(way, getDistance(time)),
-    getBogies: (time) => [-1, 1].map((side) => getBogieTransform(way, getDistance(time), side)),
+    getViews: (time) => getViewPoses((shift) => getPose(way, getDistance(time) + shift)),
   };
 }
 
-// Two rails and the sleepers under them, as one path for each.
-function drawTrack(points) {
-  const way = makeWay(points);
-  const across = (distance, aside) => {
-    const [x, y] = getPlaceAt(way, distance);
-    const [[x0, y0], [x1, y1]] = [getPlaceAt(way, distance - 1), getPlaceAt(way, distance + 1)];
-    const angle = Math.atan2(y1 - y0, x1 - x0);
-    return [x - Math.sin(angle) * aside, y + Math.cos(angle) * aside];
-  };
-  const toPath = (places) => `M${places.map((place) => place.map((value) => value.toFixed(1)).join(' ')).join('L')}`;
-  const steps = Array.from({ length: Math.ceil(way.length / 20) + 1 }, (_, index) => Math.min(way.length, index * 20));
-  const sleepers = Array.from(
-    { length: Math.floor(way.length / SLEEPER_STEP) },
-    (_, index) => (index + 0.5) * SLEEPER_STEP,
-  );
-  return {
-    rails: [-NEAR_RAIL, NEAR_RAIL].map((aside) => toPath(steps.map((step) => across(step, aside)))).join(''),
-    sleepers: sleepers.map((step) => toPath([across(step, -34), across(step, 34)])).join(''),
-  };
-}
+const toPath = (places) => `M${places.map((place) => place.map((value) => value.toFixed(1)).join(' ')).join('L')}`;
 
+// The two rails, and the sleepers under them as flat boards.
 function makeTrack(points) {
-  const { rails, sleepers } = drawTrack(points);
+  const way = makeWay(points);
+  const steps = Array.from({ length: Math.ceil(way.length / 10) + 1 }, (_, index) => Math.min(way.length, index * 10));
+  const getRail = (aside) => toPath(steps.map((step) => getPlaceAside(way, step, aside)));
+  const sleepers = Array.from({ length: Math.floor(way.length / SLEEPER_STEP) }, (_, index) => {
+    const [from, to] = [-SLEEPER_WIDTH / 2, SLEEPER_WIDTH / 2].map((side) => (index + 0.5) * SLEEPER_STEP + side);
+    const corners = [
+      [from, -SLEEPER_END],
+      [to, -SLEEPER_END],
+      [to, SLEEPER_END],
+      [from, SLEEPER_END],
+    ];
+    return `${toPath(corners.map(([distance, aside]) => getPlaceAside(way, distance, aside)))}Z`;
+  });
   return make(
     'g',
     { class: 'track-line' },
-    make('path', { class: 'sleepers', d: sleepers }),
-    make('path', { d: rails }),
+    make('path', { class: 'sleepers', d: sleepers.join('') }),
+    make('path', { class: 'rail', d: getRail(-NEAR_RAIL) }),
+    make('path', { class: 'rail near', d: getRail(NEAR_RAIL) }),
   );
 }
 
@@ -161,13 +151,20 @@ export function makeDrive() {
   const tracks = {
     main: makeTrack([
       [SCENE.left, TRACK_Y.main],
-      [SCENE.left + SCENE.width, TRACK_Y.main],
+      [SCENE.right, TRACK_Y.main],
     ]),
-    side: makeTrack([...getCurvePoints(CURVE, 60), [SCENE.left + SCENE.width, TRACK_Y.side]]),
+    side: makeTrack([...getCurvePoints(CURVE, CURVE_STEPS), [SCENE.right, TRACK_Y.side]]),
   };
   const steps = make('path', { class: 'steps-ahead' });
-  const { element: tram, bogies } = makeTram();
-  const scene = make('svg', { class: 'lines scene', 'aria-hidden': 'true' }, tracks.side, tracks.main, steps, tram);
+  const tram = makePaintedTram();
+  const scene = make(
+    'svg',
+    { class: 'lines scene', 'aria-hidden': 'true' },
+    tracks.side,
+    tracks.main,
+    steps,
+    tram.element,
+  );
 
   const leverIcon = make(
     'svg',
@@ -199,17 +196,12 @@ export function makeDrive() {
   let isPlaying = false;
 
   function draw() {
-    const pose = drive.getPose(now);
-    const isNarrow = scene.clientWidth < NARROW;
-    const width = isNarrow ? NARROW_WIDTH : SCENE.width;
-    const most = SCENE.left + SCENE.width - width;
-    const left = isNarrow ? Math.min(most, Math.max(SCENE.left, pose.x - width * 0.45)) : SCENE.left;
+    const width = scene.clientWidth < NARROW_SCREEN ? NARROW : WIDE;
+    // It starts and stops as softly as the tram.
+    const way = (drive.getPose(now).x - WAIT_X) / (STOP_X - WAIT_X);
+    const left = SCENE.left + (SCENE.right - SCENE.left - width) * way * way * (3 - 2 * way);
     scene.setAttribute('viewBox', `${left.toFixed(1)} ${SCENE.top} ${width} ${SCENE.height}`);
-    tram.setAttribute(
-      'transform',
-      `translate(${pose.x.toFixed(1)} ${pose.y.toFixed(1)}) rotate(${pose.turn.toFixed(2)})`,
-    );
-    drive.getBogies(now).forEach((transform, index) => bogies[index].setAttribute('transform', transform));
+    tram.setPoses(drive.getViews(now));
     drawGraph();
   }
 
@@ -291,6 +283,7 @@ export function makeDrive() {
     setTime(slider.valueAsNumber);
   });
 
+  tram.loadNear(scene);
   setSide('main');
   setTime(0);
 
