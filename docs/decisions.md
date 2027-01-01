@@ -37,11 +37,15 @@ What the site does on purpose, and why.
 
 - **Each project has one detail to play with**, under the words "Try it". It shows how one hard thing works, with the rules and the numbers of the real app, and never something the app does not do. When an app changes that rule, change its file in `site/black-print/js/details/` too.
 - **On the globe the city stays in view and the light moves over it.** In the app the light is always the one of now, and only the globe turns. Here the hour can move, and the line between day and night must cross the city when the sun crosses the horizon in the picture next to it.
-- **The ruler of the globe has no end, the others do.** A day goes on at 00:00 after 24:00, so a drag or an arrow key past one end comes in at the other. A drive and a number of servings really end.
+- **The ruler of the globe has no end, the one of the servings does.** A day goes on at 00:00 after 24:00, so a drag or an arrow key past one end comes in at the other. A number of servings really ends.
+- **The plan of the drive shows as outlines of the tram, not as a graph.** A pull of the lever draws the tram at 9 moments along its track, and then the tram drives through them: everybody sees that the plan was right. Why: a graph with "px/s" said nothing to somebody who does not code.
+  - Between two outlines goes the same time, so they stand close together where the tram is slow. The next one lies over the later ones, and covers them: with all lines to see it was a tangle.
+  - The view goes along the whole plan and back before the tram leaves, because the tram keeps its size.
+  - The tram itself is the handle, and a slider that nobody sees is there for the keys and a screen reader. "Rewind" is in the game too, and goes as fast as there.
 - **The tram on the drawn track is the painted one of the game**, in the colors of Oslo, the same as in the film of the project. The page is white lines on black, with the real app as the one thing in color, and a tram of lines did not look like a tram. The paintings are `site/img/pull-the-lever/drive-tram-*.webp`, made from the painting of the game.
   - The track is drawn from the side and from above, like the tram: in the curve the sleepers lie as its front does. Its curve is longer than in the game, so the tram is never steeper than it is painted. The speed and the rule for the wheels are those of the game.
   - The paintings are straight, so each car leans along the rail on its own, and the tram bends at its bellows. As one stiff picture, the wheels in the middle stood next to the rail in the curve.
-  - The drawing goes along with the tram on a wide screen too: with the whole drive in view at once, the tram was too small.
+  - The drawing goes along with the tram on a wide screen too, evenly, so a tram that is dragged stays under the hand: with the whole drive in view at once, the tram was too small.
 - **The land is one bit for each dot** (3 KB), from the world map of Postcard Earth, an older app of mine, whose coasts are from Natural Earth (public domain): `scripts/globe/make-land.py`.
 - **Only the answer can get lost, not the log on its way there.** A log that never arrives is the easy case: nothing was saved.
 - **The recipe of the servings is a real one, with its real line numbers.** The mistake is the one a cook makes: the curly brackets are gone, so a number in a step would stay the same. Then there is no page, and no servings to change, as in the app.

@@ -115,7 +115,6 @@
 }
 
 .drive .controls p {
-  max-width: 60ch;
   color: var(--muted);
   text-wrap: balance;
 }
@@ -127,8 +126,9 @@
   padding: 0 18px 0 10px;
 }
 
-.lever[aria-disabled='true'] {
-  opacity: 0.6;
+.button.lever[aria-disabled='true'] {
+  border-color: var(--muted);
+  background: var(--muted);
   cursor: default;
 }
 

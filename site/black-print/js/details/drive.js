@@ -30,13 +30,13 @@ const [SLEEPER_STEP, SLEEPER_WIDTH] = [60, 22];
 // The plan: this many moments of the drive, each as long after the one before. The last one is the stop.
 const MOMENTS = 9;
 const PLAN_SECONDS = 1.2; // the outlines appear, and the view goes along with them
-const BACK_SECONDS = 0.8; // the view goes back to the tram, before it leaves
+const BACK_SECONDS = 1; // the view goes back to the tram, before it leaves
 const REWIND_SPEED = 1.3; // as in the game
 
 // The drawing shows a part of the tracks, and goes along with the tram, as the camera of the game does.
 const SCENE = { left: 236, right: 2200, top: 150, height: 384 };
 const [WIDE, NARROW] = [1350, 800];
-const NARROW_SCREEN = 700;
+const NARROW_SCREEN = '(max-width: 799px)'; // the same as in drive.css
 
 const soften = (share) => share * share * (3 - 2 * share);
 
@@ -121,7 +121,7 @@ export function makeDrive() {
   let hasDragged = false;
   let frame = 0;
 
-  const getWidth = () => (scene.clientWidth < NARROW_SCREEN ? NARROW : WIDE);
+  const getWidth = () => (matchMedia(NARROW_SCREEN).matches ? NARROW : WIDE);
 
   function draw() {
     const width = getWidth();
