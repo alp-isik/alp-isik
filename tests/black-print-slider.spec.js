@@ -119,3 +119,20 @@ test('each dent shows one layer more, and the rest cannot be reached', async ({ 
     }
   }
 });
+
+test.describe('on a wide touch screen', () => {
+  test.use({ hasTouch: true });
+
+  test('a finger that scrolls the page over the scale leaves the layers open', async ({ page }) => {
+    const { slider, at } = await openDrawing(page);
+    const start = await page.evaluate(() => scrollY);
+    const hand = await page.context().newCDPSession(page);
+    const touch = (type, ...touchPoints) => hand.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const [x, y] = at(0.3);
+    await touch('touchStart', { x, y });
+    for (const up of [20, 60, 100, 140]) await touch('touchMove', { x, y: y - up });
+    await touch('touchEnd');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(start + 50);
+    await expectRest(slider, 1);
+  });
+});

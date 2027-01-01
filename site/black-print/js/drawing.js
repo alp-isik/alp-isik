@@ -208,6 +208,7 @@ export function makeDrawing(project, { onClose, onHand }) {
   let amount = 0; // where the layers are, or where they move to
   let shown = 0; // where the layers are at this moment
   let hand = null; // the pointer that holds the slider
+  let amountBefore = 0; // the press
   let held = null; // what the pointer pressed: the "handle", or the "scale" next to it
 
   function draw() {
@@ -298,13 +299,16 @@ export function makeDrawing(project, { onClose, onHand }) {
     onHand();
     const { left, width } = slider.getBoundingClientRect();
     const middle = left + HANDLE / 2 + slider.valueAsNumber * (width - HANDLE);
+    amountBefore = amount;
     held = Math.abs(clientX - middle) <= HANDLE / 2 ? 'handle' : 'scale';
     if (held === 'handle') followHand();
   }
 
-  function letGo({ pointerId }) {
+  function letGo({ pointerId, type }) {
     if (pointerId !== hand) return;
-    if (held === 'handle') glideTo(findDent(amount));
+    const hasOnlyScrolled = type === 'pointercancel';
+    if (hasOnlyScrolled && amount !== amountBefore) glideTo(amountBefore);
+    if (!hasOnlyScrolled && held === 'handle') glideTo(findDent(amount));
     held = null;
   }
 

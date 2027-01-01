@@ -70,6 +70,7 @@ export function makeGlobe() {
     gaps: 4,
     small: 12,
     words: ['00:00', '06:00', '12:00', '18:00', '24:00'],
+    keep: keepTime,
   });
   let city = null;
   let midnight = 0; // when the day of the city starts
@@ -183,6 +184,16 @@ export function makeGlobe() {
     endPlaying(hour);
   }
 
+  // For a finger that only scrolls the page: the hour from before it came down, and from before the day that it ended.
+  function keepTime() {
+    const before = { isLive, hour: playing ? playedFrom : hour };
+    return () => {
+      isLive = before.isLive;
+      setHour(before.hour);
+      followClock();
+    };
+  }
+
   const followClock = () => isLive && !playing && setTime(Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS);
 
   function requestDraw() {
@@ -265,11 +276,12 @@ export function makeGlobe() {
 
   canvas.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || turnStart) return; // one finger turns it
+    const putTimeBack = keepTime();
     stopPlaying();
     cancelAnimationFrame(glide);
     canvas.setPointerCapture(event.pointerId);
     pointAt(null);
-    turnStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, view };
+    turnStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, view, putTimeBack };
   });
   const isTurning = ({ pointerId }) => turnStart?.pointerId === pointerId;
   canvas.addEventListener('pointermove', (event) => {
@@ -285,7 +297,10 @@ export function makeGlobe() {
     if (pressed) pickCity(pressed);
   });
   canvas.addEventListener('pointercancel', (event) => {
-    if (isTurning(event)) turnStart = null;
+    if (!isTurning(event)) return;
+    view = turnStart.view;
+    turnStart.putTimeBack();
+    turnStart = null;
   });
 
   // The ruler is a day, so past its end it goes on at its start. The browser stops the handle there, so a drag takes the hour

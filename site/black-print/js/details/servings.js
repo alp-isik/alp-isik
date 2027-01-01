@@ -155,6 +155,13 @@ export function makeServings() {
     gaps: (MOST - FEWEST) / 2,
     small: 2,
     words: ['2', '4', '6', '8', '10', '12'],
+    keep() {
+      const people = slider.value;
+      return () => {
+        slider.value = people;
+        show();
+      };
+    },
   });
   slider.min = FEWEST;
   slider.step = 1;
