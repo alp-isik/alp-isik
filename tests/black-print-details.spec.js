@@ -249,6 +249,76 @@ test.describe('the drive of the tram', () => {
     await expect(slider).toHaveAttribute('aria-valuetext', '3.00 s, 0 px/s, 0°');
   });
 
+  // Where the wheels touch the rail in each painting, from its left top corner, in the units of the drawing.
+  const WHEELS = [
+    { back: [36, 172.5], front: [344, 172.5] },
+    { back: [29, 167], front: [293, 201.5] },
+    { back: [24, 165], front: [252.5, 226.5] },
+    { back: [19.5, 165.5], front: [215, 256] },
+  ];
+
+  // How far each of these wheels is above the near rail (or below it), in the units of the drawing.
+  const measureWheels = (detail) =>
+    detail.locator('.scene').evaluate((scene, wheels) => {
+      const toNumbers = (path) =>
+        path
+          .slice(1)
+          .split('L')
+          .map((point) => point.split(' ').map(Number));
+      const rails = [...scene.querySelectorAll('.rails[data-taken] .near')].map((rail) =>
+        toNumbers(rail.getAttribute('d')),
+      );
+      const getRailY = (x) => {
+        const rail = rails.find((points) => points[0][0] <= x && x <= points.at(-1)[0]);
+        const next = rail.findIndex((point) => point[0] > x);
+        const [[x0, y0], [x1, y1]] = [rail[next - 1], rail[next]];
+        return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+      };
+      const views = [...scene.querySelectorAll('.tram-view')];
+      const shown = views.findIndex((view) => view.getAttribute('opacity') === '1.00');
+      const images = [...views[shown].querySelectorAll('image')];
+      return [wheels[shown].back, wheels[shown].front].map((wheel, car) => {
+        const toScene = scene.getScreenCTM().inverse().multiply(images[car].getScreenCTM());
+        const { x, y } = new DOMPoint(...wheel).matrixTransform(toScene);
+        return y - getRailY(x);
+      });
+    }, WHEELS);
+
+  test('the wheels stand on the rail at the start, in the curve and at the end', async ({ page }) => {
+    const { detail } = await openDetail(page, 'pull-the-lever');
+    const slider = detail.getByRole('slider', { name: 'The time of the drive' });
+    const turns = [];
+    const check = async (time) => {
+      await slider.evaluate((element, value) => {
+        element.value = value;
+        element.dispatchEvent(new Event('input'));
+      }, time);
+      for (const distance of await measureWheels(detail)) {
+        expect(Math.abs(distance), `${time} s`).toBeLessThan(1.5);
+      }
+      turns.push(parseInt((await read(detail)).split(', ')[2], 10));
+    };
+    await check(0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await detail.getByRole('button', { name: 'Pull the lever' }).click();
+    for (const time of [0, 0.9, 1.1, 1.2, 1.3, 1.5, 1.65, 1.8, 3]) await check(time);
+    expect(Math.max(...turns)).toBeGreaterThan(15);
+    expect([turns[0], turns.at(-1)]).toEqual([0, 0]);
+  });
+
+  test('the paintings of the tram load only when the drawing comes near', async ({ page }) => {
+    const paintings = [];
+    page.on('response', (response) => {
+      if (response.url().includes('/drive-tram-')) paintings.push(response.status());
+    });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    expect(paintings).toEqual([]);
+    await page.locator('#project-pull-the-lever .scene').scrollIntoViewIfNeeded();
+    await expect.poll(() => paintings.length).toBeGreaterThanOrEqual(4);
+    expect(paintings.every((status) => status === 200)).toBe(true);
+  });
+
   test('with less motion the tram is at the end at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const { detail } = await openDetail(page, 'pull-the-lever');

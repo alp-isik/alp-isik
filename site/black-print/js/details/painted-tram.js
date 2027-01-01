@@ -1,18 +1,21 @@
 // The painted tram of Pull the Lever, in the colors of Oslo. There are 4 paintings of it, from the side to turned toward
-// the viewer. The one that fits the direction of the track shows, and the rest of the turn is a small rotation, as in the
-// game (scene/tram/tramViews.js and tramPose.js). All lengths are in the units of the game.
+// the viewer, and the one that fits the direction of the track shows, as in the game (scene/tram/tramViews.js and
+// tramPose.js). Its two cars bend at the bellows between them, so the wheels of both stay on the rail in a curve.
+// All lengths are in the units of the game.
 import { findFile, make } from '../make.js';
 
-// slope: the angle of the line under the wheels in the painting, in degrees. anchor: the middle of that line, as shares of
-// the width and the height.
+// Measured in the paintings. slope: the angle of the line under the wheels, in degrees. middle: how far the middle of that
+// line is from the left side. joint: the place of the bellows on that line. wheels: from the joint to the first and to the
+// last wheel.
 const VIEWS = [
-  { name: 0, slope: 0, width: 381.8, height: 174.6, anchor: [0.5, 0.985] },
-  { name: 15, slope: 8, width: 387.9, height: 203.8, anchor: [0.411, 0.901] },
-  { name: 30, slope: 16, width: 365.5, height: 228.8, anchor: [0.375, 0.855] },
-  { name: 45, slope: 25, width: 348.3, height: 258.9, anchor: [0.338, 0.812] },
+  { name: 0, slope: 0, width: 381.6, height: 174.7, middle: 190.3, joint: [190.3, 172.5], wheels: [-154, 154] },
+  { name: 15, slope: 7.5, width: 388.1, height: 203.7, middle: 161.2, joint: [150.6, 183], wheels: [-121.3, 142.6] },
+  { name: 30, slope: 15.1, width: 365.5, height: 229, middle: 138.1, joint: [124.6, 192], wheels: [-100.7, 127.8] },
+  { name: 45, slope: 25, width: 348.3, height: 259.1, middle: 117.4, joint: [102.7, 203.3], wheels: [-83.1, 112.6] },
 ];
-const getReach = ({ width, anchor }) => width * (1 - anchor[0]); // from the anchor to the front
-const BLEND = 0.3; // one painting goes over into the next in this share of the way between them
+const getRise = (degrees) => Math.tan((degrees * Math.PI) / 180);
+const OVERLAP = 1; // the cars share this much of the bellows, so no line shows between them
+const BLEND = 0.12; // one painting goes over into the next in this share of the way between them
 const NEAR = '800px';
 
 // Where an angle lies between the slopes: 1.5 is halfway between the second painting and the third.
@@ -30,29 +33,60 @@ function getOpacity(index, position) {
   return Math.min(1, Math.max(0, 2 * share));
 }
 
-// getPoseAt: the pose of the wheels on the rail, { x, y, turn }, so far before or behind the place of the tram.
-// Each painting moves a little along the rail, so the front of the tram does not jump when the next one takes its place.
-export function getViewPoses(getPoseAt) {
-  const position = getPosition(getPoseAt(0).turn);
-  const [before, after] = [Math.floor(position), Math.ceil(position)].map((index) => getReach(VIEWS[index]));
-  const reach = before + (after - before) * (position % 1);
+// How far a painting reaches from its joint.
+function getSize({ width, middle, joint }) {
+  return { back: joint[0], front: width - joint[0], top: joint[1], aside: joint[0] - middle };
+}
+
+// The size that goes evenly from one painting to the next.
+function getSizeAt(position) {
+  const [before, after] = [Math.floor(position), Math.ceil(position)].map((index) => getSize(VIEWS[index]));
+  const mix = ([name, from]) => [name, from + (after[name] - from) * (position % 1)];
+  return Object.fromEntries(Object.entries(before).map(mix));
+}
+
+// The tram with its middle at x and this turn, in degrees. getRailY: how low the rail is at an x.
+// Near a change a painting stretches a little to the size between both, so the tram does not jump.
+// A car leans along the rail and does not rotate: what stands straight up stays so.
+export function getViewPoses({ x, turn }, getRailY) {
+  const position = getPosition(turn);
+  const size = getSizeAt(position);
+  const jointX = x + size.aside;
+  const jointY = getRailY(jointX);
   return VIEWS.map((view, index) => {
-    const { x, y, turn } = getPoseAt(reach - getReach(view));
-    return { x, y, tilt: turn - view.slope, opacity: getOpacity(index, position) };
+    const own = getSize(view);
+    const scaleY = size.top / own.top;
+    const cars = [size.back / own.back, size.front / own.front].map((scaleX, car) => {
+      const way = view.wheels[car];
+      const lean = (getRailY(jointX + way * scaleX) - jointY) / way - getRise(view.slope) * scaleY;
+      return [scaleX, lean, 0, scaleY, jointX, jointY];
+    });
+    return { cars, opacity: getOpacity(index, position) };
   });
 }
 
+// One of the two cars: the painting from one x to another, around the joint.
+function makeCar({ width, height, joint }, from, to) {
+  const box = { x: from - joint[0], y: -joint[1], width: to - from, height };
+  const image = make('image', { width, height });
+  const window = make('svg', { ...box, viewBox: `${from} 0 ${to - from} ${height}` }, image);
+  return { element: make('g', {}, window), image };
+}
+
 export function makePaintedTram() {
-  const images = VIEWS.map(({ width, height, anchor }) =>
-    make('image', { width, height, x: -anchor[0] * width, y: -anchor[1] * height }),
-  );
+  const views = VIEWS.map((view) => {
+    const cars = [makeCar(view, 0, view.joint[0] + OVERLAP), makeCar(view, view.joint[0] - OVERLAP, view.width)];
+    return { cars, element: make('g', { class: 'tram-view' }, ...cars.map(({ element }) => element)) };
+  });
   return {
-    element: make('g', { class: 'tram' }, ...images),
+    element: make('g', { class: 'tram' }, ...views.map(({ element }) => element)),
     setPoses(poses) {
-      poses.forEach(({ x, y, tilt, opacity }, index) => {
-        const transform = `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${tilt.toFixed(2)})`;
-        images[index].setAttribute('transform', transform);
-        images[index].setAttribute('opacity', opacity.toFixed(2));
+      poses.forEach(({ cars, opacity }, index) => {
+        views[index].element.setAttribute('opacity', opacity.toFixed(2));
+        cars.forEach((matrix, car) => {
+          const transform = `matrix(${matrix.map((value) => value.toFixed(4)).join(' ')})`;
+          views[index].cars[car].element.setAttribute('transform', transform);
+        });
       });
     },
     // The paintings load when the drawing comes near.
@@ -61,9 +95,10 @@ export function makePaintedTram() {
         (entries) => {
           if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
           observer.disconnect();
-          images.forEach((image, index) =>
-            image.setAttribute('href', findFile(`img/pull-the-lever/drive-tram-${VIEWS[index].name}.webp`)),
-          );
+          views.forEach(({ cars }, index) => {
+            const file = findFile(`img/pull-the-lever/drive-tram-${VIEWS[index].name}.webp`);
+            for (const { image } of cars) image.setAttribute('href', file);
+          });
         },
         { rootMargin: NEAR },
       );

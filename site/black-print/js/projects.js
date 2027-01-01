@@ -301,7 +301,7 @@ export function getDistanceAt(route, seconds) {
     detail: {
       kind: 'drive',
       title: 'The tram plans its whole drive',
-      text: 'Pull the lever, or drag the time. Both wheels stay on the rail, so the tram turns smoothly in the curve.',
+      text: 'Pull the lever, or drag the time. All wheels stay on the rail, so the tram turns smoothly in the curve.',
     },
     hardPart: {
       problem: 'In my tests, votes at the same moment locked each other and froze the server.',

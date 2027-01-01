@@ -3,12 +3,16 @@
   display: grid;
   grid-template-columns: calc(var(--span) / 3 * var(--unit)) minmax(0, 1fr);
   gap: 20px 0;
-  padding: calc(1.25 * var(--unit)) calc(var(--edge) * var(--unit)) 20px;
+  padding: calc(1.25 * var(--unit)) var(--side) 20px;
+
+  --side: calc(var(--edge) * var(--unit));
 }
 
 .drive .scene {
   grid-column: 1 / -1;
+  width: calc(100% + 2 * var(--side)); /* to both edges of the sheet: the tracks go on */
   height: auto;
+  margin: 0 calc(-1 * var(--side));
   aspect-ratio: 1350 / 384;
   overflow: hidden;
 }
@@ -17,16 +21,23 @@
   vector-effect: non-scaling-stroke;
 }
 
-.scene .track-line {
+/* The track that the tram takes is bright, the other one is faint. */
+.scene .rails {
   stroke-opacity: 0.35;
 }
 
-.scene .track-line[data-taken] {
+.scene .rails[data-taken] {
+  stroke-width: 2;
   stroke-opacity: 1;
 }
 
 .scene .sleepers {
-  stroke-opacity: 0.22;
+  fill: var(--paper);
+  stroke-opacity: 0.25;
+}
+
+.scene .sleepers[data-taken] {
+  stroke-opacity: 0.5;
 }
 
 /* The steps of the drive: far apart where the tram is fast */
@@ -112,7 +123,9 @@
 @media (max-width: 999px) {
   .detail-paper.drive {
     grid-template-columns: minmax(0, 1fr);
-    padding: 16px 24px;
+    padding: 16px var(--side);
+
+    --side: 24px;
   }
   .drive .controls {
     grid-template-columns: auto auto;
@@ -123,8 +136,6 @@
 
 @media (max-width: 799px) {
   .drive .scene {
-    width: calc(100% + 48px); /* to both edges of the sheet: the tracks go on */
-    margin: 0 -24px;
     aspect-ratio: 800 / 384;
   }
 }
