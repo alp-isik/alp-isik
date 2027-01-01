@@ -12,7 +12,8 @@
 //             one second to another, or `later` is a film that takes the place of the first one. The other steps go the
 //             same way again through the layers (1 is the top). A step stands on a `part`, or on the screen `at` a place
 //             (0 to 1 across, 0 to 1 down), and `code` is the real name or address of it
-//   detail    optional: one hard thing to play with, drawn by the file of its `kind` in details/
+//   detail    optional: one hard thing to play with, drawn by the file of its `kind` in details/. `note` is an optional line
+//             under it, for who writes code
 //   hardPart  optional: a real problem, and how it was solved
 //   proof     optional: one number, and in its `label` where it comes from
 export const projects = [
@@ -185,10 +186,10 @@ async function findSentLog(currentUser, taskId, requestId) {
     ],
     detail: {
       kind: 'double-log',
-      title: 'A chore is never logged twice',
-      text: 'Lose the signal, then log a chore. It is saved, but the phone never hears it. Press “Try again”: the phone sends the same id, and the chore counts once.',
+      title: 'Sent twice, counted once',
+      text: 'The signal drops, so your phone sends the chore again. You still get the points only once.',
+      note: 'Both tries carry the same random id, so the server finds the chore that it already has. Tested with more than 700 tests of the server, on a real database.',
     },
-    proof: { label: 'Tested', text: 'with more than 700 tests of the server, on a real database' },
     action: {
       name: 'Log a chore',
       steps: [

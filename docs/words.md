@@ -16,7 +16,7 @@ Its words stand in `site/index.html`, and those of the projects in `site/black-p
 | The layers, their parts and the steps of each action                                                                                     | the code of each app, at `commit` in `projects.js`               |
 | Pull the Lever, What you see: I designed the pictures, and AI painted them.                                                              | about me                                                         |
 | **Try it:** Day and night, right now                                                                                                     | `src/globe/sky/sun.js` in Meanwhile                              |
-| **Try it:** A chore is never logged twice. Buttons: Lose the signal, Fix the signal                                                      | `backend/services/completion.js` in ChoreLog                     |
+| **Try it:** Sent twice, counted once. One button: Log a chore, Try again, Play again                                                     | `backend/services/completion.js` in ChoreLog                     |
 | **Try it:** The tram plans its whole drive                                                                                               | `timing.js` of the scene in Pull the Lever                       |
 | **Try it:** Cook for 2 or for 12. Buttons: See the file, Make a mistake in the file, Fix the mistake                                     | `src/amounts/amounts.js` in Chef Sloth                           |
 | The build caught it: then the words of the app                                                                                           | `build/checkRecipe.js` in Chef Sloth                             |
@@ -26,7 +26,7 @@ Its words stand in `site/index.html`, and those of the projects in `site/black-p
 | Chef Sloth: How lazy are you today? The sloth does not judge.                                                                            | the slider of the app                                            |
 | Chef Sloth: 110 recipes become 26                                                                                                        | the numbers in its film, at `commit` in `projects.js`            |
 | Measured: the first maps weigh 40 KB together. The fine ones weigh 640 KB, and come after them.                                          | the files in `public/globe` of Meanwhile                         |
-| Tested: with more than 700 tests of the server, on a real database                                                                       | profile, README of ChoreLog                                      |
+| Under that: Tested with more than 700 tests of the server, on a real database.                                                           | profile, README of ChoreLog                                      |
 | Tested: with 100 players who vote at once: no vote is lost                                                                               | README of Pull the Lever                                         |
 | Tested: with each of the 19 allergies, on every page: no recipe is without its sign                                                      | `src/allergens.js` and `src/allergyPaths.test.jsx` in Chef Sloth |
 | **How I got here**                                                                                                                       |                                                                  |
