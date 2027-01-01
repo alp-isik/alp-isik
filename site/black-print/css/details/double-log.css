@@ -340,3 +340,26 @@
     font-size: 1rem;
   }
 }
+
+/* The name of the chore stays in one line, and what the devices say in two */
+@media (max-width: 359px) {
+  .device {
+    padding-inline: 12px;
+  }
+  .server::after {
+    margin-inline: -12px;
+  }
+  .wire {
+    height: 64px;
+  }
+  .chore-card {
+    padding: 0 8px;
+  }
+  .chore-card b {
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+  .device .says {
+    font-size: 0.9375rem;
+  }
+}
