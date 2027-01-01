@@ -71,8 +71,9 @@ export const projects = [
     ],
     detail: {
       kind: 'globe',
-      title: 'Day and night, right now',
-      text: 'Pick a city, turn the globe, drag the hour. The height of the sun decides where it is day, as on the globe of the app.',
+      title: 'Where is it night right now?',
+      text: 'This is the Earth at this minute. Play one day, and watch the night go around it.',
+      note: 'The line between day and night is stored nowhere. It is worked out from the date and the time, with the same formulas as in the app.',
     },
     hardPart: {
       problem: 'Sharp maps of the whole Earth are heavy, and nobody wants to wait in front of a black screen.',

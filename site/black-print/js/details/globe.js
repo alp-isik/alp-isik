@@ -1,15 +1,16 @@
 // The detail of Meanwhile: the globe with the light of this moment, and the way of the sun over one city from midnight to
-// midnight. A drag turns the globe, and the ruler moves the hour.
+// midnight. One button plays 24 hours. A drag turns the globe, and the ruler moves the hour.
 import { make } from '../make.js';
 import { prefersCalm } from '../motion.js';
 import { circle, line, paint } from '../shapes.js';
 import { getBall, paintBall, toVector } from './globe-ball.js';
 import { makeScale } from './scale.js';
-import { DAY_MS, getSunDay, getSunHeight, getSunPoint, HOUR_MS, toDegrees, toHalfTurn, wrap } from './sun.js';
+import { DAY_MS, getSunDay, getSunHeight, getSunPoint, HOUR_MS, isSunUp, toDegrees, toHalfTurn, wrap } from './sun.js';
 
 // Cities all around the Earth, so at each moment some have day and some have night.
 const CITIES = [
   { name: 'Oslo', latitude: 59.91, longitude: 10.75, timeZone: 'Europe/Oslo' },
+  { name: 'Tromsø', latitude: 69.65, longitude: 18.96, timeZone: 'Europe/Oslo' }, // has days with no sunrise
   { name: 'London', latitude: 51.51, longitude: -0.13, timeZone: 'Europe/London' },
   { name: 'Paris', latitude: 48.85, longitude: 2.35, timeZone: 'Europe/Paris' },
   { name: 'Istanbul', latitude: 41.01, longitude: 28.95, timeZone: 'Europe/Istanbul' },
@@ -20,15 +21,18 @@ const CITIES = [
 // A place in the north stands this far above the middle of the ball. In the south the view goes half the way down.
 const ABOVE_MIDDLE = 35;
 const SOUTH_SHARE = 0.5;
+// The view goes this far east or west of the city, in degrees, to have both day and night in it.
+const MOST_ASIDE = 60;
 // The globe turns up and down only this far, so north stays up.
 const MOST_TILT = 70;
 const GLIDE_MS = 800;
+// One day takes this long. With less motion it goes in a few steps.
+const PLAY_MS = 7000;
+const CALM_STEPS = 8;
 // A press that moves less than this is a click, and it picks a city that is this near. In pixels.
 const CLICK = 5;
 const NEAR = 24;
 const MINUTE_MS = 60 * 1000;
-// The heights with a line in the way of the sun, in degrees.
-const HEIGHTS = [60, 30, -30, -60];
 
 function getClockAhead(timeZone, time) {
   const name = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' }).format(time);
@@ -41,7 +45,7 @@ function toClock(hour) {
   return [Math.floor(minutes / 60), minutes % 60].map((part) => String(part).padStart(2, '0')).join(':');
 }
 
-const sayHeight = (height) => `${Math.abs(height).toFixed(1)}° ${height < 0 ? 'below' : 'above'} the horizon`;
+const hasSunrise = ({ sunrise, sunset }) => sunset > sunrise && sunset - sunrise < 24;
 
 export function makeGlobe() {
   const canvas = make('canvas', { 'aria-hidden': 'true' });
@@ -51,14 +55,15 @@ export function makeGlobe() {
     return make('li', {}, button);
   });
   const clock = make('p', { class: 'clock' });
-  const heightText = make('p', { class: 'height' });
+  const dayOrNight = make('span');
+  const nextChange = make('span');
+  const play = make('button', { class: 'button main', type: 'button' }, 'Play one day');
   const now = make('button', { class: 'quiet', type: 'button' }, 'Back to now');
   const graph = make('svg', { class: 'lines', 'aria-hidden': 'true' });
-  const rise = make('span', { class: 'rise' });
-  const set = make('span', { class: 'set' });
-  const heightWords = HEIGHTS.map((height) =>
-    make('span', { class: 'degrees', style: `top:${50 - height / 1.8}%` }, `${height}°`),
-  );
+  const riseTimeText = make('b');
+  const setTimeText = make('b');
+  const rise = make('span', { class: 'rise', hidden: '' }, 'Sunrise', riseTimeText);
+  const set = make('span', { class: 'set', hidden: '' }, 'Sunset', setTimeText);
   const { element: ruler, slider } = makeScale({
     name: 'The hour of the day',
     max: 24,
@@ -69,6 +74,7 @@ export function makeGlobe() {
   let city = null;
   let midnight = 0; // when the day of the city starts
   let sunDay = null;
+  let nextSunDay = null;
   let hour = 0;
   let view = { latitude: 0, longitude: 0 }; // the point of the Earth in the middle of the ball
   let isShown = false;
@@ -76,6 +82,8 @@ export function makeGlobe() {
   let minute = 0;
   let frame = 0;
   let glide = 0;
+  let playing = 0; // the next frame of the day that plays, 0 when none does
+  let playedFrom = 0;
   let turnStart = null;
   let drag = null; // of the handle on the ruler
 
@@ -84,31 +92,46 @@ export function makeGlobe() {
     const local = time + clockAhead * HOUR_MS;
     midnight = Math.floor(local / DAY_MS) * DAY_MS - clockAhead * HOUR_MS;
     sunDay = getSunDay(city, midnight, clockAhead);
+    nextSunDay = getSunDay(city, midnight + DAY_MS, clockAhead);
     setHour((time - midnight) / HOUR_MS);
+  }
+
+  function sayNextChange(isUp) {
+    const day = isUp || hour < sunDay.noon ? sunDay : nextSunDay;
+    if (!hasSunrise(day)) return isUp ? 'The sun stays up all night.' : 'The sun stays down all day.';
+    return isUp ? `The sun goes down at ${toClock(day.sunset)}.` : `The sun comes up at ${toClock(day.sunrise)}.`;
   }
 
   function setHour(value) {
     hour = value;
-    const height = getSunHeight(hour, sunDay);
-    slider.value = hour;
-    slider.setAttribute('aria-valuetext', `${toClock(hour)} in ${city.name}, the sun is ${sayHeight(height)}`);
+    const isUp = isSunUp(hour, sunDay);
+    dayOrNight.textContent = `${isUp ? 'Day' : 'Night'} in ${city.name}. `;
+    nextChange.textContent = sayNextChange(isUp);
     clock.textContent = toClock(hour);
-    heightText.textContent = `Sun ${sayHeight(height)}`;
+    slider.value = hour;
+    now.style.visibility = isLive ? 'hidden' : 'visible';
+    slider.setAttribute('aria-valuetext', `${toClock(hour)}. ${dayOrNight.textContent}${nextChange.textContent}`);
     requestDraw();
   }
 
-  const getCityView = ({ latitude, longitude }) => ({
-    latitude: latitude < 0 ? latitude * SOUTH_SHARE : Math.max(0, latitude - ABOVE_MIDDLE),
-    longitude,
-  });
+  // In the middle of the view the sun rises or sets, or is as near to that as the city allows, which stays in view too.
+  function getView({ latitude, longitude }) {
+    const sunTurn = toHalfTurn((hour - sunDay.noon) * 15); // 0 at noon, 180 at midnight
+    const aside = (sunTurn < 0 ? -90 : 90) - sunTurn;
+    return {
+      latitude: latitude < 0 ? latitude * SOUTH_SHARE : Math.max(0, latitude - ABOVE_MIDDLE),
+      longitude: longitude + Math.min(MOST_ASIDE, Math.max(-MOST_ASIDE, aside)),
+    };
+  }
 
   // Another city, at the same moment: its clock shows another hour.
   function pickCity(next) {
+    stopPlaying();
     const time = midnight + hour * HOUR_MS;
     city = next;
     CITIES.forEach((one, index) => cityButtons[index].firstChild.setAttribute('aria-pressed', one === city));
     setTime(time);
-    glideTo(getCityView(city));
+    glideTo(getView(city));
   }
 
   function glideTo(to) {
@@ -129,6 +152,38 @@ export function makeGlobe() {
     glide = requestAnimationFrame(step);
   }
 
+  // The globe stands still, and 24 hours go over it. They end where they began, so what was live is live again.
+  function playDay() {
+    playedFrom = hour;
+    const began = performance.now();
+    const step = (time) => {
+      const share = Math.min(1, Math.max(0, time - began) / PLAY_MS);
+      if (share === 1) return endPlaying(playedFrom);
+      const shown = prefersCalm() ? Math.floor(share * CALM_STEPS) / CALM_STEPS : share;
+      setHour(wrap(playedFrom + shown * 24, 24));
+      playing = requestAnimationFrame(step);
+    };
+    play.textContent = 'Stop';
+    playing = requestAnimationFrame(step);
+  }
+
+  function endPlaying(at) {
+    cancelAnimationFrame(playing);
+    playing = 0;
+    play.textContent = 'Play one day';
+    setHour(at);
+    followClock();
+  }
+
+  // The visitor takes over at the hour that shows.
+  function stopPlaying() {
+    if (!playing) return;
+    isLive = false;
+    endPlaying(hour);
+  }
+
+  const followClock = () => isLive && !playing && setTime(Math.floor(Date.now() / MINUTE_MS) * MINUTE_MS);
+
   function requestDraw() {
     if (!isShown) return;
     cancelAnimationFrame(frame);
@@ -142,43 +197,39 @@ export function makeGlobe() {
     drawSunWay();
   }
 
-  // The height of the sun over the day: a line from the ruler up to the sun, and the horizon in the middle.
+  // The way of the sun over the day: under the horizon, over it, and under it again. A line goes from the ruler to the sun.
   function drawSunWay() {
     const { clientWidth: width, clientHeight: height } = graph;
-    const toRow = (degrees) => height / 2 - (degrees / 180) * height;
-    const toPoint = (at) => [(at / 24) * width, toRow(getSunHeight(at, sunDay))];
-    const way = Array.from({ length: 97 }, (_, index) => index / 4);
     const horizon = height / 2;
-    const [x, y] = toPoint(hour);
+    const toPoint = (at) => [(at / 24) * width, horizon - (getSunHeight(at, sunDay) / 180) * height];
+    const quarters = Array.from({ length: 97 }, (_, index) => index / 4);
     const { sunrise, sunset } = sunDay;
-    const hasSunrise = sunset > sunrise && sunset - sunrise < 24;
-    const day = [sunrise, ...way.filter((at) => at > sunrise && at < sunset), sunset].map(toPoint);
-    const crossings = hasSunrise ? [toPoint(sunrise), toPoint(sunset)] : [];
+    const crossings = hasSunrise(sunDay) ? [sunrise, sunset] : [];
+    const day = [...quarters.filter((at) => isSunUp(at, sunDay)), ...crossings].sort((a, b) => a - b);
+    const [x, y] = toPoint(hour);
     paint(graph, [
-      ...HEIGHTS.map((degrees) =>
-        line('faint', [
-          [0, toRow(degrees)],
-          [width, toRow(degrees)],
-        ]),
-      ),
       line('leader', [
         [0, horizon],
         [width, horizon],
       ]),
-      line('assembly', way.map(toPoint)),
-      line('strong', hasSunrise ? day : [[0, 0]]),
+      line('assembly', quarters.map(toPoint)),
+      line('strong', (day.length ? day : [0, 0]).map(toPoint)),
       line('leader', [
         [x, height],
         [x, y],
       ]),
-      ...crossings.map((point) => circle('ring', point, 3.5)),
-      circle('light-glow', [x, y], 11),
-      circle('light', [x, y], 5),
+      ...crossings.map((at) => circle('ring', toPoint(at), 3.5)),
+      ...(isSunUp(hour, sunDay)
+        ? [circle('light-glow', [x, y], 13), circle('light', [x, y], 6)]
+        : [circle('ring', [x, y], 6)]),
     ]);
-    [rise, set].forEach((mark, index) => {
-      mark.textContent = hasSunrise ? toClock([sunrise, sunset][index]) : '';
-      mark.style.left = `${crossings[index]?.[0] ?? 0}px`;
-    });
+    // Next to a short day there is room for the words, and under a long one.
+    graph.parentElement.classList.toggle('has-long-day', sunset - sunrise > 12);
+    rise.hidden = set.hidden = !hasSunrise(sunDay);
+    riseTimeText.textContent = toClock(sunrise);
+    setTimeText.textContent = toClock(sunset);
+    rise.style.left = `${toPoint(sunrise)[0]}px`;
+    set.style.left = `${toPoint(sunset)[0]}px`;
   }
 
   function turn({ clientX, clientY }) {
@@ -205,6 +256,7 @@ export function makeGlobe() {
 
   canvas.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || turnStart) return; // one finger turns it
+    stopPlaying();
     cancelAnimationFrame(glide);
     canvas.setPointerCapture(event.pointerId);
     turnStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, view };
@@ -226,6 +278,7 @@ export function makeGlobe() {
   const getLine = () => slider.parentElement.getBoundingClientRect();
   slider.addEventListener('pointerdown', ({ button, pointerId, clientX }) => {
     if (button !== 0 || drag) return;
+    stopPlaying();
     const { left, width } = getLine();
     const aside = clientX - left - (hour / 24) * width;
     const isOnHandle = Math.abs(aside) <= (slider.offsetWidth - width) / 2;
@@ -246,24 +299,29 @@ export function makeGlobe() {
     });
   }
   slider.addEventListener('input', () => {
+    const value = drag?.hasMoved ? hour : slider.valueAsNumber;
+    stopPlaying();
     isLive = false;
-    setHour(drag?.hasMoved ? hour : slider.valueAsNumber);
+    setHour(value);
   });
   // At an end the key starts from the other one, and the browser takes the step.
   slider.addEventListener('keydown', ({ key }) => {
     if (hour === 24 && ['ArrowRight', 'ArrowUp', 'PageUp'].includes(key)) setHour(0);
     if (hour === 0 && ['ArrowLeft', 'ArrowDown', 'PageDown'].includes(key)) setHour(24);
   });
+  play.addEventListener('click', () => (playing ? stopPlaying() : playDay()));
   now.addEventListener('click', () => {
+    stopPlaying();
     isLive = true;
-    setTime(Date.now());
+    followClock();
+    glideTo(getView(city));
+    play.focus({ preventScroll: true }); // the button that was pressed is gone
   });
 
-  const followClock = () => isLive && setTime(Date.now());
   [city] = CITIES;
   cityButtons[0].firstChild.setAttribute('aria-pressed', 'true');
-  view = getCityView(city);
-  setTime(Date.now());
+  followClock();
+  view = getView(city);
 
   return {
     parts: [
@@ -271,20 +329,12 @@ export function makeGlobe() {
       make(
         'div',
         { class: 'sun-side' },
-        make('ul', { class: 'cities', 'aria-label': 'City' }, ...cityButtons),
         clock,
-        now,
-        heightText,
-        make(
-          'div',
-          { class: 'graph' },
-          graph,
-          make('span', { class: 'horizon' }, 'Horizon'),
-          rise,
-          set,
-          ...heightWords,
-        ),
+        make('p', { class: 'says' }, dayOrNight, nextChange),
+        make('div', { class: 'buttons' }, play, now),
+        make('div', { class: 'graph' }, graph, rise, set),
         ruler,
+        make('ul', { class: 'cities', 'aria-label': 'City' }, ...cityButtons),
       ),
     ],
     draw,
@@ -296,6 +346,7 @@ export function makeGlobe() {
     onHide() {
       isShown = false;
       clearInterval(minute);
+      if (playing) endPlaying(playedFrom);
     },
   };
 }

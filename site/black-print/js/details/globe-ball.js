@@ -7,8 +7,16 @@ import { cos, sin } from './sun.js';
 const TWILIGHT = 6;
 // The colors of css/page.css: --paper, --ink and --line, and the line color with less strength.
 const [PAPER, INK, LINE] = ['#0c0e11', '#eef2f4', '#cfdae1'];
+const DAYLIGHT = '#434a50'; // white letters on it stay easy to read
+const FONT = 'Jost, "Century Gothic", sans-serif';
 const fadeLine = (percent) => `rgb(207 218 225 / ${percent}%)`;
 const FULL_TURN = 2 * Math.PI;
+// Even places in the lower part of the ball, right and up from its middle, in its radius. The words of its two sides stand there.
+const LOW_PLACES = Array.from({ length: 33 * 8 }, (_, index) => [
+  (index % 33) / 16 - 1,
+  Math.floor(index / 33) / 16 - 0.85,
+]).filter(([x, y]) => Math.hypot(x, y) < 0.97);
+const LEAST_SIDE = 0.1;
 
 let landDots = null; // made with the first picture of the globe, and the grid too
 let grid = null;
@@ -45,15 +53,12 @@ function getGrid() {
   ];
 }
 
-// The line on the Earth where the sun stands at one height: a circle around the point under the sun.
-function getLineOfHeight({ latitude, longitude }, height) {
-  const sun = toVector({ latitude, longitude });
+// The line between day and night: the circle a quarter of the Earth away from the point under the sun.
+function getNightLine({ latitude, longitude }) {
   const east = toVector({ latitude: 0, longitude: longitude + 90 });
   const north = toVector({ latitude: latitude + 90, longitude });
   return Array.from({ length: 91 }, (_, index) =>
-    sun.map(
-      (value, axis) => value * sin(height) + cos(height) * (east[axis] * cos(index * 4) + north[axis] * sin(index * 4)),
-    ),
+    east.map((value, axis) => value * cos(index * 4) + north[axis] * sin(index * 4)),
   );
 }
 
@@ -94,17 +99,15 @@ function drawRing(context, middle, radius, color) {
 }
 
 // Only the part of the line on the front of the ball.
-function drawLine(context, { place, isFront }, points, color, dash = []) {
+function drawLine(context, { place, isFront }, points, color) {
   context.beginPath();
   let isDown = false;
   for (const point of points) {
     if (isFront(point)) context[isDown ? 'lineTo' : 'moveTo'](...place(point));
     isDown = isFront(point);
   }
-  context.setLineDash(dash);
   context.strokeStyle = color;
   context.stroke();
-  context.setLineDash([]);
 }
 
 // From the edge at the side of the sun to the line between day and night.
@@ -116,7 +119,7 @@ function paintDaylight(context, { width, height, radius, right, up, front }, sun
   context.beginPath();
   context.arc(0, 0, radius, -Math.PI / 2, Math.PI / 2);
   context.ellipse(0, 0, Math.abs(toSun) * radius, radius, 0, Math.PI / 2, -Math.PI / 2, toSun < 0);
-  context.fillStyle = fadeLine(9);
+  context.fillStyle = DAYLIGHT;
   context.fill();
   context.restore();
 }
@@ -143,17 +146,46 @@ function paintLand(context, { radius, place, isFront }, sun) {
   }
 }
 
-// The city that is picked: a light, with its name next to it.
-function paintPickedCity(context, [x, y], name) {
-  fillCircle(context, [x, y], 11, 'rgb(255 255 255 / 30%)');
-  drawRing(context, [x, y], 4.5, '#ffffff');
-  context.font = '500 17px Jost, "Century Gothic", sans-serif';
+// On an edge in the color behind it, so a line of the grid never runs through a letter.
+function paintWord(context, word, [x, y], isDay) {
   context.lineWidth = 5;
   context.lineJoin = 'round';
-  context.strokeStyle = PAPER;
-  context.strokeText(name, x + 18, y + 6);
+  context.strokeStyle = isDay ? DAYLIGHT : PAPER;
+  context.strokeText(word, x, y);
   context.fillStyle = INK;
-  context.fillText(name, x + 18, y + 6);
+  context.fillText(word, x, y);
+}
+
+// "Day" and "Night" stand in the middle of their side, in the lower part of the ball where no name of a city is, and go along
+// with the light. A side that is too small there has no word.
+function paintSides(context, { width, height, radius, right, up, front }, sun) {
+  const [sunRight, sunUp, sunFront] = [right, up, front].map((axis) => dot(sun, axis));
+  const sides = { Day: [], Night: [] };
+  for (const [x, y] of LOW_PLACES) {
+    const light = x * sunRight + y * sunUp + Math.sqrt(1 - x * x - y * y) * sunFront;
+    sides[light > 0 ? 'Day' : 'Night'].push([x, y]);
+  }
+  context.font = `500 15px ${FONT}`;
+  context.textAlign = 'center';
+  for (const [word, places] of Object.entries(sides)) {
+    const share = places.length / LOW_PLACES.length;
+    if (share < LEAST_SIDE) continue;
+    const [x, y] = [0, 1].map((axis) => places.reduce((sum, place) => sum + place[axis], 0) / places.length);
+    context.globalAlpha = Math.min(1, (share - LEAST_SIDE) * 12);
+    paintWord(context, word, [width / 2 + x * radius, height / 2 - y * radius], word === 'Day');
+  }
+  context.globalAlpha = 1;
+  context.textAlign = 'start';
+}
+
+// The city that is picked: a light, with its name next to it, at the left when it would stand too far over the edge of the ball.
+function paintPickedCity(context, { width, height, radius }, [x, y], name, isDay) {
+  fillCircle(context, [x, y], 11, 'rgb(255 255 255 / 30%)');
+  drawRing(context, [x, y], 4.5, '#ffffff');
+  context.font = `500 17px ${FONT}`;
+  const length = context.measureText(name).width;
+  const isInside = Math.hypot(x + 18 + length - width / 2, y - height / 2) < radius + 14;
+  paintWord(context, name, [isInside ? x + 18 : x - 18 - length, y + 6], isDay);
 }
 
 // sunPoint: the point of the Earth where the sun stands straight overhead. picked: one of the cities.
@@ -172,8 +204,9 @@ export function paintBall(canvas, { view, sunPoint, cities, picked }) {
   context.lineWidth = 1;
   for (const points of grid) drawLine(context, ball, points, fadeLine(11));
   paintLand(context, ball, sun);
-  drawLine(context, ball, getLineOfHeight(sunPoint, 0), LINE);
-  drawLine(context, ball, getLineOfHeight(sunPoint, -TWILIGHT), fadeLine(60), [4, 5]);
+  context.lineWidth = 2;
+  drawLine(context, ball, getNightLine(sunPoint), INK);
+  context.lineWidth = 1;
   context.beginPath();
   context.arc(...middle, radius, 0, FULL_TURN);
   context.strokeStyle = LINE;
@@ -183,8 +216,11 @@ export function paintBall(canvas, { view, sunPoint, cities, picked }) {
     drawRing(context, place(sun), 6, PAPER);
     drawRing(context, place(sun), 1, LINE);
   }
+  paintSides(context, ball, sun);
+  context.lineWidth = 1;
   for (const city of cities) {
     if (city !== picked && isFront(toVector(city))) drawRing(context, place(toVector(city)), 3.5, PAPER);
   }
-  if (isFront(toVector(picked))) paintPickedCity(context, place(toVector(picked)), picked.name);
+  const point = toVector(picked);
+  if (isFront(point)) paintPickedCity(context, ball, place(point), picked.name, dot(point, sun) > 0);
 }

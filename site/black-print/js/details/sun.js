@@ -39,6 +39,8 @@ export function getSunHeight(hour, { latitude, declination, noon }) {
   return toDegrees(Math.asin(sin(latitude) * sin(declination) + cos(latitude) * cos(declination) * cos(turned)));
 }
 
+export const isSunUp = (hour, sunDay) => getSunHeight(hour, sunDay) > SUNRISE_HEIGHT;
+
 // The point of the Earth where the sun stands straight overhead.
 export function getSunPoint({ longitude }, hour, { declination, noon }) {
   return { latitude: declination, longitude: toHalfTurn(longitude - 15 * (hour - noon)) };

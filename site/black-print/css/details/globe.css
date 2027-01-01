@@ -24,7 +24,7 @@
 .sun-side {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto auto minmax(150px, 1fr) auto;
+  grid-template-rows: auto auto minmax(150px, 1fr) auto auto;
   gap: 0 16px;
 }
 
@@ -32,7 +32,8 @@
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 0 22px;
+  gap: 0 14px;
+  margin-top: 8px;
   padding: 0;
   list-style: none;
 }
@@ -79,75 +80,134 @@
   letter-spacing: -0.01em;
 }
 
-.sun-side .height {
-  grid-column: 1 / -1;
+.sun-side .says {
+  grid-area: 2 / 1 / auto / -1;
   font-size: 1.125rem;
+}
+
+/* "Play one day" keeps its place and its width as "Stop" */
+.sun-side .buttons {
+  grid-area: 1 / 2;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 0 20px;
+}
+
+.sun-side .button {
+  width: 8.5rem;
 }
 
 /* The words stand on the plain paper, not on its dots */
 .cities li,
 .clock,
 .sun-side .quiet,
-.height {
+.sun-side .says {
   background: var(--paper);
 }
 
 .clock,
-.height {
+.sun-side .says {
   justify-self: start;
   padding-right: 8px;
   font-variant-numeric: tabular-nums;
 }
 
+/* Under the horizon the ground is a little lighter */
 .globe .graph {
   grid-column: 1 / -1;
   min-height: 150px;
   margin-top: 8px;
+  background: linear-gradient(var(--paper) 50%, #171a1e 0);
 }
 
-/* When the sun crosses the horizon: outside of the day, over the line, where the way of the sun never is */
+/* When the sun crosses the horizon: outside of a short day, over the line, and inside of a long one, under it. There the way
+   of the sun never is. */
 .graph .rise,
 .graph .set {
   bottom: 50%;
-  padding: 0 6px;
+  display: grid;
+  padding: 2px 8px;
+  line-height: 1.25;
+}
+
+.graph [hidden] {
+  display: none;
+}
+
+.graph b {
+  color: var(--ink);
+  font-weight: 400;
 }
 
 .graph .rise {
+  text-align: right;
   transform: translateX(-100%);
 }
 
-.graph .horizon {
+.has-long-day .rise,
+.has-long-day .set {
   top: 50%;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: auto;
 }
 
-.graph .degrees {
-  left: calc(100% + 8px);
-  font-size: 0.8125rem;
-  transform: translateY(-50%);
+.has-long-day .rise {
+  text-align: left;
+  transform: none;
+}
+
+.has-long-day .set {
+  text-align: right;
+  transform: translateX(-100%);
 }
 
 .sun-side .detail-ruler {
   grid-column: 1 / -1;
 }
 
+/* On a phone the globe, the time, the buttons and the ruler are in one view */
 @media (max-width: 999px) {
   .detail-paper.globe {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding: 16px 24px;
+    gap: 12px;
+    padding: 12px 24px;
   }
   .globe canvas {
-    height: min(100cqw - 50px, 440px);
+    height: min(100cqw - 50px, 300px);
   }
   .sun-side {
-    grid-template-rows: auto auto auto 190px auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  .sun-side > * {
+    flex: 0 0 100%;
+  }
+  .sun-side .clock {
+    flex: none;
+  }
+  /* Next to the time, and under it when the text is large */
+  .sun-side .says {
+    flex: 1 1 9rem;
+    align-self: center;
+    padding-right: 0;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .says span {
+    display: block;
+  }
+  .sun-side .buttons {
+    flex-flow: row wrap;
+    margin-top: 8px;
+  }
+  .globe .graph {
+    height: 120px;
+    min-height: 0;
+  }
+  .cities {
+    column-gap: 22px;
   }
   .cities button {
     min-height: 44px;
-  }
-  .graph .degrees {
-    display: none;
   }
 }
