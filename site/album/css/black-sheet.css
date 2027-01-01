@@ -1,0 +1,159 @@
+/* The black print, the other look of the site.
+   On a desk it is a real sheet beside the book. Where there is no desk, a strip of the same paper lies on the first page.
+   Paper, dots and lines are those of black-print/css/page.css. At night they are in the light of the lamp. */
+.black-sheet,
+.black-strip {
+  --paper: #0c0e11;
+  --sheet-ink: #eef2f4;
+  --line: #cfdae1;
+  --line-soft: rgb(207 218 225 / 42%);
+  --dot: rgb(190 212 225 / 38%);
+  --frame: rgb(190 212 225 / 17%);
+  --pane: rgb(14 17 20 / 88%);
+  --part: #101418;
+  color: var(--sheet-ink);
+  font-family: 'Jost', sans-serif;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  forced-color-adjust: none;
+}
+[data-theme='night'] :is(.black-sheet, .black-strip) {
+  --paper: #0b0907;
+  --sheet-ink: #e9d3ae;
+  --line: #c2ac88;
+  --line-soft: rgb(194 172 136 / 42%);
+  --dot: rgb(214 180 128 / 34%);
+  --frame: rgb(214 180 128 / 16%);
+  --pane: rgb(15 12 9 / 88%);
+  --part: #15110c;
+}
+:is(.black-sheet, .black-strip) svg {
+  display: block;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+:is(.black-sheet, .black-strip) svg * {
+  vector-effect: non-scaling-stroke;
+}
+:is(.words > svg, .black-strip > .arrow) {
+  stroke: currentcolor;
+  stroke-width: 1.5px;
+}
+/* Paper is thin: its shadow is short, and its edge catches the light. The desk is brighter where the light comes from */
+.black-sheet {
+  background:
+    linear-gradient(calc(135deg * var(--cast)), rgb(255 246 230 / 0.1), rgb(255 246 230 / 0.02) 60%, transparent),
+    var(--paper);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.16),
+    calc(0.03 * var(--cm) * var(--cast)) calc(0.05 * var(--cm)) calc(0.08 * var(--cm)) rgb(44 22 6 / 0.6),
+    calc(0.12 * var(--cm) * var(--cast)) calc(0.2 * var(--cm)) calc(0.36 * var(--cm)) rgb(44 22 6 / 0.45);
+  transition: translate 0.2s ease-out;
+}
+.black-sheet > svg {
+  width: 100%;
+  height: 100%;
+}
+.black-sheet .dots,
+.black-sheet .frame {
+  stroke: none;
+}
+.black-sheet pattern circle {
+  fill: var(--dot);
+  stroke: none;
+}
+.black-sheet .frame {
+  stroke: var(--frame);
+}
+.black-sheet .assembly {
+  stroke-opacity: 0.55;
+  stroke-dasharray: 5 4;
+}
+.black-sheet .pane {
+  fill: var(--pane);
+}
+.black-sheet .part {
+  fill: var(--part);
+  stroke: var(--line-soft);
+}
+.black-sheet .soft {
+  stroke: var(--line-soft);
+}
+/* A button of the black print, always on the part that the open book leaves free */
+.words {
+  position: absolute;
+  left: calc(1.4 * var(--cm));
+  bottom: calc(1.4 * var(--cm));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(8.6 * var(--cm));
+  height: calc(2.1 * var(--cm));
+  padding: 0 calc(0.5 * var(--cm));
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: calc(1.2 * var(--cm));
+}
+.words > svg {
+  width: calc(1.1 * var(--cm));
+}
+@media (hover: hover) {
+  .black-sheet:hover {
+    translate: 0 -0.16rem;
+  }
+  .black-sheet:hover > .words {
+    background: var(--sheet-ink);
+    color: var(--paper);
+  }
+}
+/* The book lies over the sheet, so the ring goes around the words */
+.black-sheet:focus-visible > .words {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.black-strip {
+  display: none;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line-soft);
+  background:
+    radial-gradient(circle, var(--dot) 0.7px, transparent 1.2px) 0 0 / 0.75rem 0.75rem,
+    var(--paper);
+  box-shadow: calc(0.1rem * var(--cast)) 0.15rem 0.4rem rgb(0 0 0 / 0.7);
+  font-size: 1.3rem;
+}
+.black-strip > svg {
+  height: 2.2rem;
+}
+.black-strip > svg > * {
+  fill: var(--paper);
+}
+.black-strip > span {
+  padding: 0.2rem 0.3rem;
+  background: var(--paper); /* no dots behind the words */
+}
+.black-strip > .arrow {
+  height: 1.3rem;
+}
+/* Without album.js there is no desk: then the strip lies beside the postcard, where only its words fit */
+@media (min-width: 1100px) and (min-height: 600px) {
+  .black-strip {
+    position: absolute;
+    bottom: 2.6rem;
+    left: 25rem;
+    gap: 0.3rem;
+    height: 2.6rem;
+    padding: 0 0.4rem;
+    font-size: 1.1rem;
+  }
+  .black-strip > svg:not(.arrow) {
+    display: none;
+  }
+  [data-no-script]:not([data-loading]) .black-strip {
+    display: flex;
+  }
+}

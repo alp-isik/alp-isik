@@ -1,0 +1,310 @@
+/* The prints in their corners: pictures, films, captions, and the rows of small prints. */
+
+/* ---- Prints ---- */
+.print {
+  position: relative;
+  padding: 0.75rem 0.75rem 2.9rem;
+  background: var(--white);
+  box-shadow:
+    0 0.1rem 0.2rem rgb(0 0 0 / 0.8),
+    calc(0.3rem * var(--cast)) 0.45rem 1rem rgb(0 0 0 / 0.55);
+}
+.print > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* His photo keeps its own colors at night too */
+[data-theme='night'] :is(.print:not(.photo, .me), .row button) > img,
+[data-theme='night'] .way img {
+  filter: brightness(var(--bright));
+}
+/* The words of a picture that did not load */
+.print img {
+  color: var(--caption);
+}
+.print figcaption {
+  position: absolute;
+  inset: auto 0.6rem 0.5rem;
+  font-size: 1.4rem;
+  line-height: 1.6;
+  color: var(--caption);
+  text-align: center;
+  white-space: nowrap;
+}
+.print:not(:has(figcaption)) {
+  padding-bottom: 0.75rem;
+}
+:is(.print, .postcard) > i {
+  position: absolute;
+  width: 1.9rem;
+  height: 1.9rem;
+  z-index: 1;
+  background: linear-gradient(135deg, #4a433c, #2d2824);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+:is(.print, .postcard) > i:nth-child(1) {
+  left: -0.32rem;
+  top: -0.32rem;
+}
+:is(.print, .postcard) > i:nth-child(2) {
+  right: -0.32rem;
+  top: -0.32rem;
+  transform: rotate(90deg);
+}
+:is(.print, .postcard) > i:nth-child(3) {
+  right: -0.32rem;
+  bottom: -0.32rem;
+  transform: rotate(180deg);
+}
+:is(.print, .postcard) > i:nth-child(4) {
+  left: -0.32rem;
+  bottom: -0.32rem;
+  transform: rotate(270deg);
+}
+/* A film lies over its first picture. The button stands on the white edge below, so it covers nothing */
+.film {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.film > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.film > video {
+  opacity: 0;
+}
+.film > video.is-on {
+  opacity: 1;
+}
+[data-theme='night'] .film > :is(img, video) {
+  filter: brightness(var(--bright));
+}
+.pause {
+  position: absolute;
+  z-index: 3;
+  right: -0.2rem;
+  bottom: -2.45rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 50%;
+  color: var(--caption);
+  display: grid;
+  place-items: center;
+}
+.pause::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+}
+.pause svg {
+  width: 58%;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pause .go,
+.is-paused .pause .bars {
+  display: none;
+}
+.is-paused .pause .go {
+  display: block;
+}
+.pause:hover {
+  background: rgb(60 40 20 / 0.16);
+}
+.print > .old {
+  position: absolute;
+  inset: 0.75rem 0.75rem 2.9rem;
+  width: calc(100% - 1.5rem);
+  height: calc(100% - 3.65rem);
+  object-fit: cover;
+  pointer-events: none;
+}
+.tilt-a {
+  rotate: -0.7deg;
+}
+.tilt-b {
+  rotate: 0.6deg;
+}
+.full {
+  flex: 1;
+  min-height: 0;
+  align-self: stretch;
+}
+.earth h2 {
+  font-size: 3.1rem;
+  white-space: nowrap;
+}
+.view {
+  width: 24rem;
+  margin-top: auto;
+  padding: 0.65rem 0.65rem 2.6rem;
+}
+.view > img {
+  height: auto;
+  aspect-ratio: 2.02;
+}
+.earth .view {
+  margin-top: 1.7rem;
+}
+.earth .view > img {
+  aspect-ratio: 1.9;
+  object-position: 50% 62%;
+}
+.earth .left > :is(.what, .text) {
+  max-width: 25.6rem;
+}
+.chorelog .view > img {
+  aspect-ratio: 1.22;
+  object-position: 50% 70%;
+}
+.view figcaption {
+  font-size: 1.36rem;
+}
+.chorelog .view {
+  width: 16.9rem;
+  margin-top: 1.3rem;
+}
+.world {
+  align-self: stretch;
+  margin-top: auto;
+}
+.world > img {
+  height: auto;
+  aspect-ratio: 1.56;
+  object-position: 50% 0;
+}
+.game {
+  flex: none !important;
+  margin: auto 0;
+}
+.game .film {
+  height: auto;
+  aspect-ratio: 900 / 1146;
+}
+.group {
+  align-self: stretch;
+  margin-top: 1.9rem;
+}
+.group > img {
+  height: auto;
+}
+.world + .row {
+  margin-bottom: auto;
+}
+/* The foot of a page: the buttons, and a drawing next to them */
+.last {
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 1.7rem;
+}
+.last > .links {
+  margin: 0;
+  align-self: flex-start;
+}
+/* A few words with a drawing at their right */
+.beside {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  align-self: stretch;
+}
+.page .beside > .sketch {
+  width: 8.6rem;
+  margin: -0.4rem 1.2rem -0.6rem 0;
+  align-self: center;
+}
+.last > .sketch {
+  width: 9rem;
+  margin: -0.8rem 0 0.8rem;
+}
+.two {
+  display: flex;
+  gap: 1.5rem;
+  align-self: stretch;
+  align-items: flex-end;
+  flex: 1;
+  min-height: 0;
+}
+.phone > img {
+  height: auto;
+}
+.phone figcaption {
+  font-size: 1.36rem;
+  inset-inline: 0.5rem;
+}
+.main {
+  flex: none;
+  width: 18.4rem;
+  margin: auto;
+}
+.main .film {
+  aspect-ratio: 780 / 1484;
+  height: auto;
+}
+.even {
+  gap: 1.6rem;
+  align-items: flex-start;
+  margin: 0 -1.2rem 0 -0.4rem;
+}
+.even .phone {
+  flex: 1;
+}
+.even .phone + .phone {
+  margin-top: 5.4rem;
+}
+.row {
+  align-self: stretch;
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.row button {
+  flex: 1;
+  aspect-ratio: 1.4;
+  padding: 0.26rem;
+  background: var(--white);
+  box-shadow: 0 0.15rem 0.4rem rgb(0 0 0 / 0.7);
+  transition: transform 0.15s ease-out;
+}
+.row button:hover {
+  transform: translateY(-0.2rem);
+}
+.row img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 45%;
+}
+.row button[aria-pressed='true'] {
+  outline: 3px solid var(--tab);
+  outline-offset: 2px;
+}
+.empty {
+  padding: 0;
+  background: rgb(255 255 255 / 0.025);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+.empty > i {
+  background: linear-gradient(135deg, #6a6057, #463f38);
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+/* Only a phone needs it: there no number and no arrow shows how to turn */
+.hint {
+  display: none;
+}

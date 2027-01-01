@@ -1,0 +1,187 @@
+/* What all pages of the album share: the fonts, the colors, the sizes and each plain element. By day green cloth and
+   black card in the light of a window, at night the same in the light of a lamp. */
+
+/* ---- The fonts ---- */
+@font-face {
+  font-family: 'Besley';
+  src: url(../fonts/besley-latin.woff2);
+  font-weight: 400 800;
+  unicode-range: U+0000-00FF, U+0131, U+2000-206F;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Besley';
+  src: url(../fonts/besley-latin-ext.woff2);
+  font-weight: 400 800;
+  unicode-range: U+0100-0130, U+0132-02BA, U+1E00-1EFF;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Pencil';
+  src: url(../fonts/nothing-you-could-do-latin.woff2);
+  font-display: swap;
+}
+
+/* The full stop of the pencil font is so small that Node.js reads as Nodejs: this one comes from Besley */
+@font-face {
+  font-family: 'Pencil';
+  src: url(../fonts/besley-latin.woff2);
+  font-weight: 400;
+  unicode-range: U+002E;
+  font-display: swap;
+}
+
+/* The words that are printed on the black pages */
+@font-face {
+  font-family: 'Fraunces';
+  src: url(../fonts/fraunces-latin.woff2);
+  font-weight: 400 700;
+  unicode-range: U+0000-00FF, U+0131, U+2000-206F;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url(../fonts/fraunces-latin-ext.woff2);
+  font-weight: 400 700;
+  unicode-range: U+0100-0130, U+0132-02BA;
+  font-display: swap;
+}
+
+/* The words on the sheet of black print */
+@font-face {
+  font-family: 'Jost';
+  src: url(../../black-print/fonts/jost-latin.woff2);
+  font-weight: 200 500;
+  font-display: swap;
+}
+
+/* ---- The colors, the sizes and the pictures of the book, by day and at night ---- */
+:root {
+  --book: 'Fraunces', serif;
+  --title: 'Fraunces', serif;
+  --text: 1.32rem;
+  --text-weight: 440;
+  --title-space: -0.02em;
+
+  color-scheme: light;
+  --book-w: min(100vw - 30.4rem, (100dvh - 11.1rem) * 1.6);
+  --book-h: min(100dvh - 11.1rem, (100vw - 30.4rem) / 1.5);
+  --top: calc((100dvh - var(--book-h)) / 2 + 0.4rem);
+  --table: url(../img/desk/oak-day.webp);
+  --card-left: url(../img/book/page-left-day.webp);
+  --card-right: url(../img/book/page-right-day.webp);
+  --board-left: url(../img/book/board-left-day.webp);
+  --board-right: url(../img/book/board-right-day.webp);
+  --cover: url(../img/book/cover-day.webp);
+  --back: url(../img/book/back-day.webp);
+  --closed: url(../img/book/closed-day.webp);
+  --closed-back: url(../img/book/closed-back-day.webp);
+  --card: #2a2623;
+  --ink: #f6efe4;
+  --white: #f8f4ec;
+  --caption: #35302b;
+  --fall: rgb(48 26 8 / 0.55);
+  --sky: #a3cff0;
+  --ginger: #f5b865;
+  --tram: #f59a8a;
+  --plain: #ece2d2;
+  --moss: #b9d6a2;
+  --focus: #ffe08a;
+  --bright: 1;
+  --pencil: 0.95;
+  --step: 0.19rem;
+  --cast: 1; /* the shadows fall to the right of the window. At night they fall to the left of the lamp */
+}
+:root[data-theme='night'] {
+  color-scheme: dark;
+  --table: url(../img/desk/oak-night.webp);
+  --card-left: url(../img/book/page-left-night.webp);
+  --card-right: url(../img/book/page-right-night.webp);
+  --board-left: url(../img/book/board-left-night.webp);
+  --board-right: url(../img/book/board-right-night.webp);
+  --cover: url(../img/book/cover-night.webp);
+  --back: url(../img/book/back-night.webp);
+  --closed: url(../img/book/closed-night.webp);
+  --closed-back: url(../img/book/closed-back-night.webp);
+  --card: #1f1a16;
+  --ink: #f2e4cd;
+  --white: #dccfb8;
+  --caption: #2c2621;
+  --fall: rgb(0 0 0 / 0.7);
+  --sky: #8db6d4;
+  --ginger: #dba252;
+  --tram: #da8070;
+  --plain: #d2c4ab;
+  --moss: #a1bd8b;
+  --bright: 0.92;
+  --pencil: 0.82;
+  --cast: -1;
+}
+
+/* ---- Every element ---- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  font-size: clamp(10.7px, min(100vw / 103, 100dvh / 59.5), 24px);
+  -webkit-text-size-adjust: 100%;
+  background: var(--table) 0 0 / 100% 100% fixed #7d5733;
+}
+[data-theme='night'] {
+  background-color: #2a170b;
+}
+body,
+p,
+figure {
+  margin: 0;
+}
+body {
+  overflow: hidden;
+  font: var(--text-weight) var(--text) / 1.5 var(--book);
+  font-variant-numeric: lining-nums;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 400;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.spread:focus {
+  outline: none;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

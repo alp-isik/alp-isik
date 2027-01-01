@@ -1,12 +1,16 @@
 // The photo album: which page is open, turning one page (a click, a key or a drag), riffling through many,
-// the pictures and the films, day and night.
+// the pictures of the pages, and the first look.
 //
 // The book is a row of spreads (two pages next to each other). Between two spreads lies one leaf: its
 // front is the right page of the first, its back the left page of the second. The first and the last
 // leaf are the covers. A phone shows one page at a time instead, and there each page is a leaf.
-// leaf.js makes the leaf that moves.
+// leaf.js makes the leaf that moves, films.js runs the films, light.js changes day and night, and desk.js has the things
+// on the desk.
+import { loadDesk, playSound } from './desk.js';
+import { stopFilm, wakeFilm } from './films.js';
 import { anglesOf, buildLeaf, copyOf, el, moveLeaf, pick, plan, player, rad, TURN } from './leaf.js';
-import { play, setSound } from './sound.js';
+import { connectLight, setTheme } from './light.js';
+import { isNight, setPicture, warm } from './pictures.js';
 
 const root = document.documentElement;
 const stage = document.querySelector('.stage');
@@ -17,7 +21,6 @@ const [stackLeft, stackRight] = ['left', 'right'].map((s) => [...document.queryS
 const HOME = spreads.findIndex((s) => s.id === 'hello'); // where an address without a page opens
 const onePage = matchMedia('(max-width: 1099px), (max-height: 599px)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const systemNight = matchMedia('(prefers-color-scheme: dark)');
 const LAST = spreads.length - 1;
 
 // The pages of the phone. There a project keeps its text and its pictures on one page, so a spread with
@@ -64,17 +67,6 @@ const lastPlace = () => (onePage.matches ? pages.length - 1 : LAST);
 
 /* ---- Pictures: a day and a night file each, loaded one after the other ---- */
 
-const isNight = () => root.dataset.theme === 'night';
-const fileOf = (img, atNight = isNight()) => (atNight && img.dataset.night) || img.dataset.day;
-// Done when the picture is ready to show. One that failed loads again.
-function setPicture(img) {
-  const src = fileOf(img);
-  const hasFailed = img.complete && !img.naturalWidth;
-  if (img.getAttribute('src') !== src || hasFailed) img.src = src;
-  return img.decode().catch(() => {});
-}
-// The other half of the day waits in the cache, so the light changes without a gap.
-const warm = (src) => new Promise((done) => Object.assign(new Image(), { onload: done, onerror: done, src }));
 const picturesOf = (s) => (spreads[s] ? [...spreads[s].querySelectorAll('img[data-day]')] : []);
 
 let loading = 0;
@@ -93,7 +85,7 @@ async function loadPictures() {
   if (mine === loading) await Promise.all(backgroundsOf(!isNight()).map(warm));
 }
 
-// The backgrounds of album.css: the wood, the book and its tabs.
+// The backgrounds of the wood, the book and its tabs: css/base.css, css/tabs.css and css/phone.css.
 const frontCover = () => (onePage.matches ? ['cover-tall', 'closed-tall'] : ['cover', 'closed']);
 const backCover = () => (onePage.matches ? [] : ['back', 'closed-back']);
 const tabSides = () => (onePage.matches ? ['-up'] : ['', '-left']);
@@ -106,168 +98,26 @@ const backgroundsOf = (atNight, covers = [...frontCover(), ...backCover()], side
   ),
 ];
 
-/* ---- Films: a print comes alive while its page is open ---- */
-
-let film = null; // { box, video }
-const pauseButton = (box) => box.querySelector('.pause');
-
-function setPaused(box, isPaused) {
-  box.classList.toggle('is-paused', isPaused);
-  pauseButton(box).ariaLabel = isPaused ? 'Play the film' : 'Stop the film';
-}
-
-function stopFilm() {
-  if (!film) return;
-  film.video.pause();
-  film.video.removeAttribute('src');
-  film.video.load();
-  film.video.remove();
-  setPaused(film.box, false);
-  film = null;
-}
-
-// The film lies over its first picture and shows when it runs, so there is never an empty hole.
-function startFilm(box) {
-  stopFilm();
-  const video = Object.assign(document.createElement('video'), {
-    muted: true,
-    loop: true,
-    playsInline: true,
-    ariaHidden: 'true',
-    tabIndex: -1,
-  });
-  video.src = `../films/${box.dataset.film}-${isNight() ? 'night' : 'day'}.mp4`;
-  video.addEventListener('playing', () => video.classList.add('is-on'), { once: true });
-  box.querySelector('img').after(video);
-  film = { box, video };
-  setPaused(box, false);
-  // A hidden tab stops it too: it goes on when the tab is back.
-  video.play().catch(() => film?.video === video && !document.hidden && setPaused(box, true));
-}
-
-const openFilmBox = () => {
-  const place = onePage.matches ? pages[here].node : spreads[here];
-  return place.querySelector('.film[data-film]');
-};
-
-// Quiet by itself for people who asked for less motion, and on a connection that saves data. A film that the
-// visitor stopped stays so in the other light.
-function wakeFilm() {
-  if (root.dataset.loading) return;
-  const box = openFilmBox();
-  if (!box) return stopFilm();
-  if (film?.box === box && film.video.src.includes(`/${box.dataset.film}-${isNight() ? 'night' : 'day'}.`)) return;
-  const isStopped = box.classList.contains('is-paused') && !film?.video.error;
-  if (isStopped || calm.matches || navigator.connection?.saveData) {
-    stopFilm();
-    return setPaused(box, true);
-  }
-  startFilm(box);
-}
-
-document.addEventListener('click', (e) => {
-  const button = e.target.closest('.pause');
-  if (!button) return;
-  const box = button.closest('.film');
-  if (film?.box !== box || film.video.error) return startFilm(box);
-  if (film.video.paused) film.video.play();
-  else film.video.pause();
-  setPaused(box, film.video.paused);
-});
-document.addEventListener('visibilitychange', () => {
-  if (!film || film.box.classList.contains('is-paused')) return;
-  if (document.hidden) film.video.pause();
-  else film.video.play().catch(() => {});
-});
-
-/* ---- Day and night: the lamp on the desk is the switch ---- */
-
-const lamp = document.querySelector('.lamp');
-const deskPictures = [...document.querySelectorAll('.desk img[data-day]')];
-// Only the things that this layout shows: a phone has no desk.
-const loadDesk = () => Promise.all(deskPictures.filter((img) => img.getClientRects().length).map(setPicture));
-addEventListener('resize', loadDesk);
 // What failed without a network loads again.
 addEventListener('online', () => {
   loadDesk();
   loadPictures();
 });
-const readChoice = () => {
-  try {
-    return localStorage.getItem('album-theme');
-  } catch {
-    return null;
-  }
-};
-
-function setTheme(theme) {
-  root.dataset.theme = theme;
-  lamp.setAttribute('aria-checked', String(theme === 'night'));
-  loadDesk();
-  setSunlight();
-  loadPictures();
-  wakeFilm();
+// The film of the open page runs, once the first look is there.
+function playFilm() {
+  if (root.dataset.loading) return;
+  const place = onePage.matches ? pages[here].node : spreads[here];
+  wakeFilm(place.querySelector('.film[data-film]'));
 }
 
-let wanted = root.dataset.theme; // the last choice, also while its pictures still load
-let light = null; // the soft change that runs now
-
-async function changeTheme(theme) {
-  wanted = theme;
-  finish();
-  const shown = picturesOf(spreadOf(here)).map((img) => warm(fileOf(img, theme === 'night')));
-  await Promise.race([Promise.all(shown), new Promise((r) => setTimeout(r, 400))]);
-  if (theme !== wanted) return; // somebody pressed again
-  if (calm.matches || !document.startViewTransition || document.hidden) return setTheme(theme);
-  // The whole desk goes softly from one light to the other.
-  light = document.startViewTransition(async () => {
-    const list = picturesOf(spreadOf(here));
-    setTheme(theme);
-    await Promise.race([
-      Promise.all(list.map((img) => img.decode().catch(() => {}))),
-      new Promise((r) => setTimeout(r, 200)),
-    ]);
-  });
-  light.ready.catch(() => {}); // the next press may end it early
-}
-
-// While the light changes, the browser gives each click to the root: end the change, and give the click to what lies
-// there.
-document.addEventListener('click', async (e) => {
-  if (e.target !== root || !light) return;
-  light.skipTransition();
-  await light.finished;
-  light = null;
-  document.elementFromPoint(e.clientX, e.clientY)?.dispatchEvent(new MouseEvent('click', e));
+connectLight({
+  getPictures: () => picturesOf(spreadOf(here)),
+  finish,
+  onChange: () => {
+    loadPictures();
+    playFilm();
+  },
 });
-
-function pickTheme() {
-  const theme = wanted === 'night' ? 'day' : 'night';
-  try {
-    localStorage.setItem('album-theme', theme);
-  } catch {
-    /* not saved: it still works for this visit */
-  }
-  playSound('switch');
-  changeTheme(theme);
-}
-systemNight.addEventListener('change', (e) => !readChoice() && changeTheme(e.matches ? 'night' : 'day'));
-lamp.addEventListener('click', pickTheme);
-
-// The light of a window lies on the desk where the sun of this hour would put it: long and golden in the
-// morning and the evening, short and white at noon.
-function setSunlight() {
-  const now = new Date();
-  const hour = Math.min(20, Math.max(6, now.getHours() + now.getMinutes() / 60));
-  const side = (hour - 13) / 7; // -1 in the morning, 0 at one o'clock, 1 in the evening
-  const low = side * side;
-  const style = root.style;
-  style.setProperty('--sun-x', `${(-side * 16).toFixed(1)}vw`);
-  style.setProperty('--sun-lean', `${(side * 26).toFixed(1)}deg`);
-  style.setProperty('--sun-long', (1 + low * 0.35).toFixed(2));
-  style.setProperty('--sun-gold', low.toFixed(2));
-}
-setInterval(setSunlight, 10 * 60 * 1000);
 
 /* ---- What is open ---- */
 
@@ -309,13 +159,13 @@ function show(place) {
   root.classList.toggle('at-start', place === 0);
   root.classList.toggle('at-end', place === lastPlace());
   document.title = spreads[s].dataset.title;
-  if (!root.dataset.turning) wakeFilm();
+  if (!root.dataset.turning) playFilm();
 }
 
 /* ---- Turning on a wide screen ---- */
 
-// How far the lower board looks out of the shut album, in percent of the board. The same numbers are in album.css (.closed,
-// .fall).
+// How far the lower board looks out of the shut album, in percent of the board. The same numbers are in css/book.css
+// (.closed, .fall).
 const SHUT = 1.75;
 // The shut album lies in the middle of the screen, as the open one does, and its tabs look out farther. In percent of the
 // stage, and in rem.
@@ -336,7 +186,7 @@ function moveCover(name, angles, time, play) {
     ),
   );
   // The whole book slides with the angle of the cover, so it is one movement. The two covers have a property each, as in
-  // album.css.
+  // css/book.css.
   const shut = angles.map((v) => (1 + side * Math.cos(rad(v))) / 2);
   const move = (x) => (side > 0 ? { translate: `${x} 0` } : { transform: `translateX(${x})` });
   play(
@@ -671,7 +521,7 @@ function letGo(goesOn) {
     .then(() => running === turn && finish());
 }
 
-// Zoomed in, a finger moves over the page instead of turning it (data-zoomed in album.css).
+// Zoomed in, a finger moves over the page instead of turning it (data-zoomed in css/phone.css).
 const isZoomed = () => visualViewport.scale > 1.01;
 visualViewport.addEventListener('resize', () => root.toggleAttribute('data-zoomed', isZoomed()));
 
@@ -768,63 +618,7 @@ document.addEventListener('click', async (e) => {
   Object.assign(big.dataset, { day: button.dataset.day, night: button.dataset.night });
   big.alt = button.dataset.alt;
   row.parentElement.querySelector('[data-caption]').textContent = button.dataset.name;
-  const box = big.closest('.film');
-  if (box) {
-    stopFilm();
-    box.dataset.film = button.dataset.film;
-  }
   await setPicture(big);
-  wakeFilm();
-});
-
-/* ---- Things on the desk ---- */
-
-// Plays the small move of a thing once, and its sound if it has one.
-function touch(selector, className, sound) {
-  const thing = document.querySelector('.thing' + selector);
-  thing.addEventListener('click', () => {
-    if (!calm.matches) thing.classList.add(className);
-    if (sound) playSound(sound);
-  });
-  thing.addEventListener(
-    'animationend',
-    (e) => (e.target.tagName !== 'I' || !e.target.nextElementSibling) && thing.classList.remove(className),
-  );
-}
-touch('.tram', 'rolls', 'tram');
-touch('.latte', 'steams');
-
-// The puzzle cube opens large, and can be solved. Its code and its look come with the first click, not before.
-const cube = document.querySelector('.cube');
-cube.addEventListener('click', async (e) => {
-  cube.ariaBusy = 'true';
-  try {
-    const { openCube } = await import('./cube.js');
-    await openCube(cube, { withKeys: e.detail === 0 });
-  } finally {
-    cube.ariaBusy = null;
-  }
-});
-
-/* ---- The speaker is the sound switch ---- */
-
-// It starts off, and the choice is not saved: a page that makes a sound by itself is rude.
-const speaker = document.querySelector('.speaker');
-const isLoud = () => speaker.getAttribute('aria-checked') === 'true';
-
-// Each sound comes out of the speaker: notes float up.
-function playSound(name) {
-  if (!isLoud()) return;
-  play(name);
-  if (!calm.matches) speaker.classList.add('beats');
-}
-speaker.addEventListener(
-  'animationend',
-  (e) => e.target.matches('.notes svg:last-child') && speaker.classList.remove('beats'),
-);
-speaker.addEventListener('click', () => {
-  speaker.setAttribute('aria-checked', String(setSound(!isLoud())));
-  playSound('hello');
 });
 
 /* ---- The first look: the album lies closed in the middle of the desk, and opens by itself, once a visit ----
@@ -924,6 +718,6 @@ Promise.race([
   delete root.dataset.loading;
   if (opening && !isReady && running === opening) finish();
   if (opening && isReady) requestAnimationFrame(() => playOpening(opening));
-  wakeFilm();
+  playFilm();
 });
 delete root.dataset.noScript; // the last line: until here index.html takes an error as a page without its script

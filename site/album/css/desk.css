@@ -1,0 +1,374 @@
+/* The desk: the things on it, their places and what they do, the two switches, and the light of the window and the lamp. */
+
+/* ---- The desk of somebody who sits at the lower edge of the screen ----
+   Everything has its real size next to the album: --cm is one centimeter, and it comes from the height of the shut album
+   (--album). The real sizes stand in scripts/pictures/desk.py. Each thing is one picture with its shadow in it, a day and
+   a night file. --iw, --ih and --p are its width, its height and the room of its shadow in cm. The box is the thing
+   itself, so a click on a shadow does nothing. */
+.desk {
+  --cm: calc(var(--book-h) / var(--album));
+  position: fixed;
+  inset: 0;
+  overflow: clip; /* not hidden: a click or the keyboard on a thing at the edge would scroll the whole desk */
+  pointer-events: none;
+}
+/* Above the shadows of the things */
+.stage {
+  z-index: 1;
+}
+.thing {
+  --u: var(--cm);
+  position: absolute;
+  width: calc((var(--iw) - 2 * var(--p)) * var(--u));
+  height: calc((var(--ih) - 2 * var(--p)) * var(--u));
+  pointer-events: auto;
+}
+.thing > img {
+  position: absolute;
+  left: calc(var(--p) * -1 * var(--u));
+  top: calc(var(--p) * -1 * var(--u));
+  width: calc(var(--iw) * var(--u));
+  max-width: none;
+  height: calc(var(--ih) * var(--u));
+  pointer-events: none;
+}
+img.thing {
+  width: calc(var(--iw) * var(--u));
+  height: calc(var(--ih) * var(--u));
+  max-width: none;
+  margin: calc(var(--p) * -1 * var(--u));
+  pointer-events: none;
+}
+button.thing > :is(img:first-child, .switch) {
+  transition: translate 0.2s ease-out;
+}
+@media (hover: hover) {
+  button.thing:hover > :is(img:first-child, .switch) {
+    translate: 0 -0.16rem;
+  }
+}
+button.thing:active > img:first-child {
+  transform: scale(0.985);
+}
+.thing:focus-visible {
+  outline: none;
+}
+/* The lamp and the speaker lie partly outside of the window, so their ring goes around the switch */
+.thing:not(:has(.switch), .black-sheet):focus-visible::after,
+.thing:focus-visible > .switch::after {
+  content: '';
+  position: absolute;
+  inset: -0.35rem;
+  border-radius: 0.7rem;
+  outline: 3px solid #14202c;
+  box-shadow: 0 0 0 6px #ffe9b0;
+  pointer-events: none;
+}
+.thing:focus-visible > .switch::after {
+  border-radius: 9rem;
+}
+/* ---- The place of each thing ----
+   The things lie around the open book, so their places count from its edges. On a narrow window the outer ones lie partly
+   outside of it, as on a real desk. --left and --right are the edges of the book, --below the end of the tabs, --rest the
+   room under them. */
+.desk {
+  --left: calc(50% + var(--book-w) / 2); /* from the right side of the window */
+  --right: calc(50% + var(--book-w) / 2); /* from the left side of the window */
+  --below: calc(var(--top) + 24rem + max(3.46rem, 45px));
+  --rest: calc(100dvh - var(--below));
+  /* The tabs lie over the edge of the saucer, so the window does not cut the cup in half */
+  --cup: calc(1.9 * var(--cm));
+  --cup-top: calc(var(--top) + 16.9rem - 7.65 * var(--cm)); /* in line with the middle tab */
+  --pens: calc(3.7 * var(--cm));
+  /* The cube on it stands next to the tabs of the left pages, and the window never cuts the sheet off */
+  --print: max(0.7rem, 50% - var(--book-w) / 2 - 5.4rem - 7 * var(--cm));
+}
+.lamp {
+  left: calc(var(--right) - 1.3 * var(--cm));
+  top: calc(min(var(--top) + 4.9rem, 21 * var(--cm)) - (var(--ih) - 2 * var(--p)) * var(--cm));
+}
+.speaker {
+  left: calc(var(--right) - 17.5 * var(--cm));
+  top: calc((var(--top) - 4.75 * var(--cm)) / 2);
+}
+.plant {
+  right: calc(var(--left) + 0.9 * var(--cm));
+  top: calc(var(--top) + 4.6rem - 17.2 * var(--cm));
+}
+.thing.tram {
+  left: calc(50% - var(--book-w) / 2 + 3 * var(--cm));
+  top: calc((var(--top) - 4.4 * var(--cm)) / 2);
+}
+.cube {
+  left: calc(var(--print) + 0.5 * var(--cm)); /* on the corner of the black print, along its thin frame */
+  top: calc(var(--top) + 4.6rem + 2.2 * var(--cm));
+}
+.black-sheet {
+  /* The cube holds it down, and it ends just above the controller. The open book lies on its right side */
+  left: var(--print);
+  bottom: calc(var(--rest) / 2 + 5.8 * var(--cm));
+}
+.controller {
+  right: calc(var(--left) + 1 * var(--cm));
+  bottom: calc((var(--rest) - 10.2 * var(--cm)) / 2);
+}
+.pencil {
+  left: calc(var(--right) + var(--pens));
+  bottom: calc((var(--rest) - 13.7 * var(--cm)) / 2);
+}
+.eraser {
+  left: calc(var(--right) + var(--pens) + 1.6 * var(--cm));
+  bottom: calc((var(--rest) - 5.6 * var(--cm)) / 2); /* the middle of both in one line */
+}
+.latte {
+  left: calc(var(--right) + var(--cup));
+  top: var(--cup-top);
+}
+
+/* ---- The switches ----
+   The one of the lamp sits on its shade, the one of the speaker on its cloth: a slide switch with an enamel knob, as on a
+   real lamp. The knob shows what is on now, and the slot behind it glows. A click anywhere on the lamp or the speaker
+   moves it. */
+.switch {
+  --h: calc(1.75 * var(--cm));
+  --w: calc(var(--h) * 1.9);
+  --rim: calc(var(--h) * 0.07);
+  position: absolute;
+  width: var(--w);
+  height: var(--h);
+  border-radius: var(--h);
+  border: var(--rim) solid transparent;
+  background:
+    var(--slot) padding-box,
+    linear-gradient(160deg, #f0cd85, #a47a35 45%, #6d4c1c 70%, #c79b50) border-box;
+  box-shadow:
+    0 calc(var(--h) * 0.04) calc(var(--h) * 0.1) rgb(0 0 0 / 0.65),
+    inset 0 calc(var(--h) * 0.08) calc(var(--h) * 0.16) rgb(0 0 0 / 0.6);
+}
+.switch svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  aspect-ratio: 1;
+  padding: calc(var(--h) * 0.13);
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #fffdf6, #f1e6cd 62%, #d3bf97);
+  box-shadow:
+    0 calc(var(--h) * 0.05) calc(var(--h) * 0.12) rgb(0 0 0 / 0.75),
+    inset 0 calc(var(--h) * -0.03) calc(var(--h) * 0.05) rgb(110 80 30 / 0.5);
+  color: #33230d;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.18s ease-out;
+}
+[aria-checked='true'] > .switch svg {
+  translate: calc(var(--w) - var(--h)) 0;
+}
+.lamp .switch {
+  --slot: linear-gradient(#5f9fd0, #a9d4ee);
+  left: 58%;
+  bottom: 21%;
+  rotate: 38deg;
+}
+.lamp[aria-checked='true'] .switch {
+  --slot: linear-gradient(#0f1838, #2b3a6e);
+}
+.lamp .switch svg {
+  rotate: -38deg;
+}
+.speaker .switch {
+  --slot: linear-gradient(#0b0b0b, #2a2826);
+  left: calc(6 * var(--cm) - var(--w) / 2);
+  top: calc(50% - var(--h) / 2);
+}
+.speaker[aria-checked='true'] .switch {
+  --slot: linear-gradient(#e0862a, #ffd27a);
+}
+.lamp[aria-checked='false'] .moon,
+.lamp[aria-checked='true'] .sun,
+.speaker[aria-checked='false'] .on,
+.speaker[aria-checked='true'] .off {
+  display: none;
+}
+.switch :is(.on, .off) {
+  fill: none;
+}
+[data-theme='night'] .switch {
+  filter: brightness(0.88) sepia(0.15);
+}
+
+/* The cube is on its way over a slow network */
+.cube[aria-busy='true'] {
+  cursor: progress;
+}
+.cube[aria-busy='true'] > img:first-child {
+  opacity: 0.55;
+  transition: opacity 0.3s 0.15s;
+}
+
+/* ---- What the things do ---- */
+.rolls > img {
+  animation: roll 1.9s cubic-bezier(0.45, 0.05, 0.4, 1);
+}
+@keyframes roll {
+  0%,
+  100% {
+    transform: none;
+  }
+  45%,
+  55% {
+    transform: translateX(calc(4 * var(--cm)));
+  }
+}
+/* The steam: three soft wisps */
+.latte i {
+  position: absolute;
+  left: 34%;
+  top: 26%;
+  width: calc(2 * var(--cm));
+  height: calc(3.6 * var(--cm));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 250 240 / 0.85), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.latte i:nth-of-type(2) {
+  left: 47%;
+}
+.latte i:nth-of-type(3) {
+  left: 27%;
+  top: 40%;
+}
+.steams i {
+  animation: steam 2.4s ease-out 2;
+}
+.steams i:nth-of-type(2) {
+  animation-delay: 0.7s;
+}
+.steams i:nth-of-type(3) {
+  animation-delay: 1.4s;
+}
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(0.6rem) scale(0.7);
+  }
+  35% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-0.6rem, -3.4rem) scale(1.5, 1.9);
+  }
+}
+/* Pencil notes that float up from the speaker with each sound */
+.notes {
+  --to: translate(-5.4rem, -1.3rem);
+  position: absolute;
+  left: -0.8rem;
+  top: 48%;
+}
+.notes svg {
+  position: absolute;
+  width: 1.7rem;
+  fill: var(--note, #2c1a0c);
+  stroke: var(--note, #2c1a0c);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.notes path {
+  fill: none;
+}
+[data-theme='night'] .notes {
+  --note: #f6e2c2;
+}
+.notes svg:nth-child(2) {
+  top: -0.9rem;
+  width: 1.4rem;
+}
+.notes svg:nth-child(3) {
+  top: 0.5rem;
+  width: 1.5rem;
+}
+.beats .notes svg {
+  animation: note 1.5s ease-out;
+}
+.beats .notes svg:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.beats .notes svg:nth-child(3) {
+  animation-delay: 0.34s;
+}
+@keyframes note {
+  0% {
+    opacity: 0;
+    transform: translateY(1rem) rotate(-8deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: var(--to) rotate(12deg) scale(1.1);
+  }
+}
+
+/* ---- The light of a window on the desk, where the sun of this hour puts it (setSunlight in light.js) ---- */
+.sunlight {
+  position: fixed;
+  inset: -6% -10%;
+  pointer-events: none;
+  background: url(../img/desk/window-light.webp) 50% 50% / 100% 100%;
+  opacity: 0.5;
+  transform: translateX(var(--sun-x, 0)) skewX(var(--sun-lean, 0deg)) scaleY(var(--sun-long, 1));
+}
+.sunlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #ffb347;
+  opacity: calc(var(--sun-gold, 0) * 0.55);
+  -webkit-mask: url(../img/desk/window-light.webp) 0 0 / 100% 100%;
+  mask: url(../img/desk/window-light.webp) 0 0 / 100% 100%;
+}
+[data-theme='night'] .sunlight {
+  display: none;
+}
+
+/* ---- At night the light of the lamp also lies on the book ---- */
+.glow {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+  background:
+    radial-gradient(
+      circle 11rem at calc(50% + var(--book-w) / 2 + 4rem) calc(var(--top) - 1rem),
+      rgb(255 206 122 / 0.3),
+      rgb(255 190 96 / 0.13) 45%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 62vw 78vh at calc(50% + var(--book-w) / 2 + 1rem) var(--top),
+      rgb(255 176 70 / 0.1),
+      rgb(255 160 60 / 0.05) 45%,
+      transparent 75%
+    );
+}
+[data-theme='night'] .glow {
+  display: block;
+}
+
+/* ---- The change of the light ---- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.55s;
+  animation-timing-function: ease-in-out;
+}

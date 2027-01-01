@@ -17,7 +17,7 @@ OUT = ROOT / "site" / "album" / "img" / "book"
 
 DAY_CLOTH = np.array([1.12, 1.2, 1.22])  # how much lighter the cloth is than its painting
 
-# How far the lower board looks out of the shut album, in parts of a cover. The same numbers are in album.css and album.js.
+# How far the lower board looks out of the shut album, in parts of a cover. The same numbers are in book.css and album.js.
 SHUT = 0.0175
 
 
@@ -225,7 +225,7 @@ class Cover:
 
     def closed(self, time):
         """What looks out next to a shut cover, at its open side: the lower board of the same cloth, and on it the black
-        pages, a little smaller. album.css moves it to the side by SHUT."""
+        pages, a little smaller. book.css moves it to the side by SHUT."""
         k = self.scale
         from_open = (self.x if self.is_back else self.width - 1 - self.x) + 0.5
         from_end = np.minimum(self.y, self.height - 1 - self.y) + 0.5  # the head or the foot of the book

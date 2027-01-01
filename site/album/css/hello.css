@@ -1,0 +1,271 @@
+/* Hello: three prints that ask to be picked up, and a postcard. */
+
+.three {
+  align-self: stretch;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1.12fr) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.6rem 1.4rem;
+  margin: -0.9rem -0.3rem -0.7rem -0.7rem;
+}
+.own {
+  margin: -1.5rem 0 1.7rem;
+  font-size: 2.1rem;
+  line-height: 1.15;
+}
+.open {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.big {
+  grid-column: 1 / -1;
+}
+.open .print {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.65rem 0.65rem 0;
+  transition:
+    transform 0.22s cubic-bezier(0.3, 1.3, 0.5, 1),
+    box-shadow 0.22s;
+}
+.open .print > img {
+  flex: 1;
+  min-height: 0;
+  height: 0;
+}
+.open .print > img {
+  object-position: 0 0;
+}
+.open.big img {
+  object-position: 0 100%;
+}
+.open.lever .print > img {
+  object-position: 34% 45%;
+}
+.open .print figcaption {
+  position: static;
+  padding: 0.45rem 0.2rem 0.55rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 0.6rem;
+  align-items: baseline;
+  text-align: left;
+  font-size: 1.36rem;
+  line-height: 1.25;
+  white-space: normal;
+}
+.open h3 {
+  font-family: inherit;
+  letter-spacing: 0;
+  font-size: 1.62rem;
+  line-height: 1.15;
+  color: var(--deep);
+  -webkit-text-stroke-width: 0.035em;
+}
+.open figcaption > p:last-child {
+  grid-column: 1 / -1;
+}
+/* A narrow print has its name on a line of its own, and the stamp at the end of the last line */
+.open:not(.big) figcaption {
+  display: block;
+  padding-inline: 0.1rem 0;
+}
+.open:not(.big) h3 {
+  font-size: 1.5rem;
+  white-space: nowrap;
+}
+.open:not(.big) .quick {
+  float: right;
+  margin-top: 1.72rem;
+  shape-outside: inset(1.72rem 0 0);
+}
+.whole {
+  text-decoration: none;
+}
+.whole::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.whole:focus-visible {
+  outline: none;
+}
+.whole:focus-visible::after {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.quick {
+  display: flex;
+  gap: 0.45rem;
+  position: relative;
+  z-index: 4;
+}
+/* A rubber stamp on the white edge */
+.quick a {
+  font-size: 1.03rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--deep);
+  text-decoration: none;
+  padding: 0.16rem 0.4rem 0.22rem;
+  border: 1.5px solid;
+  border-radius: 0.22rem;
+  rotate: -1.2deg;
+  position: relative;
+}
+.quick a::after {
+  content: '';
+  position: absolute;
+  inset: -0.55rem -0.2rem;
+}
+.quick a:hover {
+  background: var(--deep);
+  color: #fff8ec;
+}
+.quick a:focus-visible {
+  outline-color: #14436e;
+}
+.open.earth {
+  --deep: #1d5480;
+}
+.open.chorelog {
+  --deep: #774200;
+}
+.open.lever {
+  --deep: #942617;
+}
+.big .print {
+  rotate: -0.5deg;
+}
+.open.chorelog .print {
+  rotate: 0.7deg;
+}
+.open.lever .print {
+  rotate: -0.6deg;
+}
+/* The print lifts out of its corners a little */
+@media (hover: hover) {
+  .open:has(.whole:hover) .print {
+    transform: translate(-0.12rem, -0.28rem);
+    box-shadow:
+      0 0.1rem 0.2rem rgb(0 0 0 / 0.7),
+      calc(0.6rem * var(--cast)) 0.95rem 1.5rem rgb(0 0 0 / 0.6);
+  }
+  .open:has(.whole:hover) h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+}
+
+.hi {
+  display: flex;
+  align-items: center;
+  gap: 1.9rem;
+  align-self: stretch;
+  margin-top: -1.4rem;
+}
+.photo {
+  flex: none;
+  width: 13.9rem;
+  padding: 0.65rem 0.65rem 2.5rem;
+}
+.photo > img {
+  height: auto;
+}
+h1 {
+  flex: 1;
+  min-width: 0;
+}
+h1 > img {
+  width: 100%;
+  height: auto;
+}
+.hello .claim {
+  font-family: var(--title);
+  letter-spacing: var(--title-space);
+  font-size: 1.8rem;
+  margin-top: 1.5rem;
+  white-space: nowrap;
+}
+.hello .who {
+  margin-top: 0.5rem;
+}
+.postcard {
+  position: relative;
+  margin: auto auto -1rem 0.2rem;
+  width: 20.6rem;
+  max-width: 100%;
+  aspect-ratio: 1.8;
+  font-style: normal;
+  color: #2d241b;
+  isolation: isolate;
+  background: linear-gradient(#dcc296, #dcc296) 50% 50% / 96% 95% no-repeat; /* until the paper is there */
+  display: grid;
+  grid-template: 1fr repeat(4, 1.65rem) / 38% 1fr;
+  column-gap: 1.9rem;
+  padding: 0.9rem 1.4rem 1rem 1.4rem;
+}
+.postcard::before {
+  content: '';
+  position: absolute;
+  left: calc(38% + 1.29rem);
+  top: 1.7rem;
+  bottom: 1.8rem;
+  width: 1px;
+  background: rgb(60 40 20 / 0.4);
+}
+.postcard::after {
+  content: '';
+  position: absolute;
+  inset: -6% -3.9%;
+  z-index: -1;
+  background: url(../img/paper/postcard.webp) 0 0 / 100% 100%;
+}
+[data-theme='night'] .postcard::after,
+[data-theme='night'] .tags li::before {
+  filter: brightness(var(--bright));
+}
+.note {
+  grid-row: 1 / -1;
+  align-self: center;
+  font-size: 1.6rem;
+  line-height: 1.5;
+  rotate: -4deg;
+}
+.stamp {
+  grid-column: 2;
+  justify-self: end;
+  width: 4.6rem;
+  height: 3.6rem;
+  padding: 0.34rem;
+  background: radial-gradient(circle at 50% 50%, transparent 0.13rem, #fbf6ea 0.15rem) -0.2rem -0.2rem / 0.42rem 0.42rem;
+}
+.stamp img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.postcard a {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid rgb(60 40 20 / 0.45);
+  font-size: 1.36rem;
+  line-height: 1;
+  -webkit-text-stroke-width: 0.024em;
+  text-decoration: none;
+}
+.postcard a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 2px;
+}
+.postcard a:focus-visible {
+  outline-color: #14436e;
+}
