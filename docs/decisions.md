@@ -44,7 +44,13 @@ What the site does on purpose, and why.
   - **A dot on the globe can be pressed**, 24 px around it, and under a mouse it shows its name. The list stays for the keys and a screen reader.
   - **Tromsø is in the list** because it has days with no sunrise, and days with no sunset.
 - **The ruler of the globe has no end, the one of the servings does.** A day goes on at 00:00 after 24:00, so a drag or an arrow key past one end comes in at the other. A number of servings really ends.
-- **The plan of the drive shows as outlines of the tram, not as a graph.** A pull of the lever draws the tram at 9 moments along its track, and then the tram drives through them: everybody sees that the plan was right. Why: a graph with "px/s" said nothing to somebody who does not code.
+- **The example of Pull the Lever is one real question of the game**, with its words, its people and both answers. Why: with only a lever to pull, there was nothing to choose, and choosing is what the game is about.
+  - Each answer says its price ("kills 5 people"), so a phone, where the people stand out of the picture, also tells who is on which track. The first of the five stands at its edge.
+  - The people are `site/img/pull-the-lever/drive-people.webp`, made from the large paintings of the game: a column for each person, a row for each face. They fly and land as in the game, without the blood.
+  - Where a person is follows only from how far the tram is. So they fall and stand up with a drag and with "Rewind", with no code of its own.
+  - The five are tied 38 units earlier than in the game, and the one 130 later: so the plan shows all of them on a phone, and the one lies where the longer curve is almost straight. They land close to the stop of the tram, so a phone shows them next to it.
+  - After the drive the line of the game and "Rewind" take the place of the answers, in the same room. No percentages: the game is not online, so there are no real votes to show.
+- **The plan of the drive shows as outlines of the tram, not as a graph.** An answer draws the tram at 9 moments along its track, and then the tram drives through them: everybody sees that the plan was right. Why: a graph with "px/s" said nothing to somebody who does not code.
   - Between two outlines goes the same time, so they stand close together where the tram is slow. The next one lies over the later ones, and covers them: with all lines to see it was a tangle.
   - The view goes along the plan and back before the tram leaves, because the tram keeps its size. It goes only so far that the front of the tram stays in the picture: when it went to the end, people on a phone asked where their tram was.
   - The tram itself is the handle, and a slider that nobody sees is there for the keys and a screen reader. "Rewind" is in the game too, and goes as fast as there.
@@ -54,8 +60,8 @@ What the site does on purpose, and why.
   - The drawing goes along with the tram on a wide screen too, evenly, so a tram that is dragged stays under the hand: with the whole drive in view at once, the tram was too small.
 - **The lever is the painted one of the game, and it stands at the switch.** It was an icon in a button under the track, and what the game is named after looked like an afterthought. The pictures are `site/img/pull-the-lever/drive-lever-*.webp`, cut out of the painting of the game: the box, the box with a green lamp, and the arm, which turns on its own.
   - A hand pulls it over or presses it, and the blades, the rods and the light of the tracks go with it. Let go halfway, it goes to the nearest side.
-  - The word at it is the one button for the keys and a screen reader. It stays in one spot and becomes "Rewind" at the stop, where the lever is out of the picture. While the tram drives there is nothing to press, so the word goes.
-  - It leans a little now and then until the first pull, and never with reduced motion.
+  - It does the same as "Pull it". The two answers are the buttons for the keys and a screen reader, and the lever is only for a hand.
+  - It leans a little now and then until the first answer, and never with reduced motion.
 - **The land is one bit for each dot** (3 KB), from the world map of Postcard Earth, an older app of mine, whose coasts are from Natural Earth (public domain): `scripts/globe/make-land.py`.
 - **The chore that is sent twice is a little story with one button**, and ends with two large numbers: Sent 2, Counted 1. Why: with a table, the ids and a switch for the signal, a visitor did not get it. The id stands in the line under it, for who writes code.
   - **Its title asks, and the numbers answer.** "Sent twice, counted once" gave the end away before the first press.
