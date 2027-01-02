@@ -67,6 +67,7 @@ npm test
 The tests use the Chrome on your computer.
 
 - `tests/readme.spec.js`, a part of `npm test`: the front page shows the same projects as the [README of the profile](../README.md), with the same links and numbers. It says what to add, and where.
+- `npm run code:check` compares the lines of code on the front page with the apps, at the commit that their links open. The tests run it too. It leaves out an app whose repo is not on this computer.
 - `npm run films:old` only warns: it counts how often the look of each app changed since its film. The repos of the apps lie next to this one, or in the folder of the variable `APPS_FOLDER`.
 
 ## Go live
@@ -97,6 +98,7 @@ The pictures for link previews are 1200 x 630: `site/black-print/share.jpg` for 
 | `npm run gold`                      | The gold print of the covers. Run `book.py` after it      | Chrome                                                     |
 | `npm run film:meanwhile`            | The films of Meanwhile, and their first pictures          | ffmpeg, and a `.env` as in [.env.example](../.env.example) |
 | `npm run film:apps`                 | The films and pictures of the other three apps            | The same                                                   |
+| `npm run pictures:meanwhile`        | The prints of Meanwhile, but not Istanbul and London      | The same                                                   |
 | `python scripts/pictures/tab.py`    | The linen tab of a new project, in its color              | Python with Pillow and NumPy                               |
 | `python scripts/globe/make-land.py` | The land of the globe, from an older map of this project  | Python with Pillow                                         |
 | `python scripts/pictures/prints.py` | The prints, from what the two film scripts left in `raw/` | Python with Pillow                                         |

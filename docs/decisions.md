@@ -75,6 +75,7 @@ What the site does on purpose, and why.
 - **The recipe file is closed, and its mistake is the one a cook makes.** The recipe is a real one, with its real line numbers. Without the curly brackets a count in a step would stay the same, so the build stops. An amount with a unit, such as 250 ml, needs no brackets. One button opens the file and makes the mistake, and the page says what would have gone wrong: "2 eggs for 12 people, not 6". Why: behind a small "See the file" nobody found it, and nobody saw what the check is for. The amounts above stay as they are: what is online is the last good build.
 - **A detail out of view draws nothing.**
 - **The films of Meanwhile show only its globe, both at the same moment:** day in America, night in Europe. The pictures of the cameras belong to their owners, so none is in a film. The app runs with its saved answers, so a new film looks the same.
+- **The prints of Meanwhile show its own cameras, and only the one of the whole app counts the webcams of Windy too** (`scripts/pictures/meanwhile.js`). Why: Windy asks for its name next to its dots, and a print of only the globe has no words. The number in the app is the one that a visitor sees online. Istanbul and London are older prints: so near, the app needs land that only a live service has.
 
 - **The black print shows Chef Sloth only at night:** that page is always dark. The album has a film for the day too.
 - **The small films have the color range of a video, not of a photo** (`scripts/films/encode.js`). Why: Chrome plays the range of a photo too bright by day and too dark at night, so the film did not match its first picture.
@@ -82,6 +83,7 @@ What the site does on purpose, and why.
 ## The book of the album
 
 - **The shut album is seen from right above.** Only a little of its thickness looks out at the open side, nothing at the foot.
+- **The cover has one gold stamp for each project**, in the order of the tabs, all with the same line weight and on the same base line (`scripts/pictures/gold.html`). On a wide screen they stand in one row, on a phone in two rows of two: four in a row would be too small there.
 - **The shut album lies in the middle of the screen, with nothing next to it.** The book itself is the button. It slides over while its cover turns, so the open book is in the middle too.
 - **It opens by itself once per visit**, on the pages with the photo. A click, a key or a scroll ends the opening. With reduced motion, or an address of a page, it does not play. It also waits for the pictures of the cover: on a very slow line the album is open at once.
 - **"Hi, I'm Alp." is a real page of the book**, not only a part of the opening. Back always goes one page back, and the book shuts only after its first page.
@@ -94,6 +96,7 @@ What the site does on purpose, and why.
 - **The browser's Back button only does its own job:** it goes to the page before, also with the puzzle cube or the code box open. A page never changes what the buttons of the browser do. The cube and the box have a Close button and Escape.
 - **The picture comes first, then the buttons**, on every page of an app.
 - **The tabs stand at the side of the book**, and a far tab flips through all the pages on the way.
+- **Each project has the color of its app**, on its tab, its titles and its buttons: the blue of the camera dots in Meanwhile, the blue-violet that ChoreLog has at night, the red knob of Pull the Lever, the gold of Chef Sloth. About me keeps its own soft green.
 - **The projects on Hello are four prints of the same size.** One larger print over three small ones leaves no room for their names on a phone. A print has one button, "Live", or "Code" while the app is not online. Both stand on the pages of the app.
 
 ## What moves in the album
@@ -111,13 +114,13 @@ What the site does on purpose, and why.
 - **The sound starts off, and the choice is not saved.** A page that makes a sound by itself is rude.
 - **Light has one direction.** By day it comes from a window at the upper left, at night from the lamp at the upper right. Every shadow follows it.
 - **The puzzle cube can be solved, and nothing of it loads before the click on it.** Most visitors never pick it up, so they do not pay for it. It has no counter, timer or best score. The one on the desk is made of painted tiles, and the page lays them in a new order, so it lies there the way a visitor left it.
-- **The black print on the desk is a real sheet, an A5.** The puzzle cube holds it down, and the open book lies on its right side, never on its words. Its paper, dots, lines and angles are those of the real page, and it is drawn in the page itself, so it is sharp at every size. At night its lines take the light of the lamp.
+- **The black print on the desk is a real sheet, an A5.** The puzzle cube holds it down, and the open book lies on its right side, never on its words. On the last page the lowest tab comes next to the words, so there the button folds into two lines. Its paper, dots, lines and angles are those of the real page, and it is drawn in the page itself, so it is sharp at every size. At night its lines take the light of the lamp.
 - **The things lie tidy:** level, in line, with even spaces.
 
 ## The words
 
 - **Plain and short.** A line that needs a second read goes.
-- **One code link for each app: "Read the code".** Only the black print also links to single files: from the lines of code that it shows, at the commit they are from. Its text and that of the file must be the same, to the letter.
+- **One code link for each app: "Read the code".** Only the black print also links to single files: from the lines of code that it shows, at the commit they are from. Its text and that of the file must be the same, to the letter (`npm run code:check`).
 - **"What I work with" is four plain lists**, right under the name. Why: a recruiter reads what he can do first, and then sees the projects that prove it.
 - **In the album, handwriting only on the pictures.** The text on the pages is Fraunces in its roundest cut (SOFT 100): easy to read.
 

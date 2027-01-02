@@ -31,6 +31,7 @@ async function record(page, name, seconds, act) {
   const end = Date.now() / 1000; // Chrome paints nothing while the page stands still: the last frame stays until here
   await session.send('Page.stopScreencast');
 
+  frames.sort((a, b) => a.time - b.time); // on a busy computer Chrome can send one too late
   const lines = frames.map(({ file, time }, i) => {
     const next = frames[i + 1]?.time ?? end;
     return `file '${file}'\nduration ${(next - time).toFixed(4)}`;
@@ -40,28 +41,48 @@ async function record(page, name, seconds, act) {
   ffmpeg(...source, '-c:v', 'libx264', '-crf', '10', '-pix_fmt', 'yuv444p', `${RAW}${name}-raw.mp4`);
 }
 
+// The demo data of ChoreLog fills the last 2 weeks: this is the month that most of it lies in.
+const DEMO_MONTH = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+// Takes a chore back, so the demo data stays the same.
+async function takeBack(page, logId) {
+  const status = await page.evaluate(async (id) => {
+    const answer = await fetch(`/api/logs/${id}`, { method: 'DELETE' });
+    return answer.status;
+  }, logId);
+  if (status >= 400) throw new Error(`ChoreLog did not take the chore back (${status})`);
+}
+
 async function filmChorelog(browser) {
   const { CHORELOG_URL: url, CHORELOG_EMAIL: email, CHORELOG_PASSWORD: password } = process.env;
-  const answer = await fetch(`${url}/api/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-  });
-  if (!answer.ok) throw new Error(`ChoreLog did not let us in (${answer.status}): check .env`);
-  const { token } = await answer.json();
+  const login = await browser.newPage();
+  await login.goto(`${url}/login`);
+  await login.getByLabel('Email').fill(email);
+  await login.getByLabel('Password', { exact: true }).fill(password);
+  const [answer] = await Promise.all([
+    login.waitForResponse((one) => one.url().endsWith('/api/auth/login')),
+    login.keyboard.press('Enter'),
+  ]);
+  if (!answer.ok()) throw new Error(`ChoreLog did not let us in (${answer.status()}): check .env`);
+  const storageState = await login.context().storageState(); // the login is a cookie
+  await login.close();
 
   for (const [time, colorScheme] of THEMES) {
-    const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme };
+    const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme, storageState };
     const open = async (height, path) => {
       const context = await browser.newContext({ ...phone, viewport: { width: 390, height } });
-      await context.addInitScript((value) => localStorage.setItem('chorelog.token', value), token);
       const page = await context.newPage();
       await page.goto(url + path);
+      await page.waitForLoadState('networkidle');
       await page.waitForTimeout(2500);
       return page;
     };
 
-    const views = { points: '/points', stats: '/stats', often: '/stats/how-often' };
+    const views = {
+      points: '/points?period=all',
+      history: `/history?chart=month&day=${DEMO_MONTH}`,
+      often: '/history/how-often',
+    };
     for (const [name, path] of Object.entries(views)) {
       const page = await open(844, path);
       await page.screenshot({ path: `${RAW}chorelog-${name}-${time}.png` });
@@ -69,17 +90,13 @@ async function filmChorelog(browser) {
     }
 
     const page = await open(742, '/');
-    await page.evaluate(() => scrollTo(0, 78));
-    await page.waitForTimeout(600);
+    const logged = page.waitForResponse((one) => /\/api\/chores\/\d+\/logs$/.test(one.url()));
     await record(page, `chorelog-list-${time}`, 4.8, async () => {
       await page.waitForTimeout(1200);
-      const chore = page.getByRole('button', { name: /Take out the trash/ });
-      await chore.last().tap();
+      await page.getByRole('button', { name: 'Log Take out the trash' }).first().tap();
     });
-    // The chore is taken back, so the demo data stays the same.
-    const undo = page.getByRole('button', { name: /undo|take back/i });
-    if (await undo.count()) await undo.first().tap();
-    await page.waitForTimeout(1500);
+    const { log } = await (await logged).json();
+    await takeBack(page, log.id);
     await page.context().close();
     encodeOnce(`chorelog-list-${time}`, `chorelog/list-${time}`, { seconds: 6.1, crf: 28 });
   }
@@ -151,27 +168,31 @@ async function filmLever(browser) {
 }
 
 // The sloth goes all the way to the right, with a short rest at 15 minutes, and the list gets shorter at each stop. The
-// other prints are the list on a computer, and the way to a meal: pick a recipe, shop for it, cook it.
+// other prints are a part of the list on a computer, and the way to a meal: pick a recipe, shop for it, cook it.
+// The prints are small. So the window of the list is only a little wider than the menu at the left needs (64rem), and the
+// words stay large. That part has 3 recipes, so no dish is cut. The frame of a print hides the last 20 px of the windows of
+// a computer: their heights are made for that.
 async function filmSloth(browser) {
   const url = process.env.SLOTH_URL;
   for (const [time, colorScheme] of THEMES) {
     const computer = await browser.newPage({
-      viewport: { width: 1200, height: 632 },
+      viewport: { width: 1060, height: 558 },
       deviceScaleFactor: 2,
       colorScheme,
     });
-    await computer.goto(url);
+    await computer.goto(`${url}/?kind=dish&group=Greek+and+Lebanese`);
     await computer.waitForLoadState('networkidle');
     await computer.screenshot({ path: `${RAW}sloth-wall-${time}.png` });
+    await computer.setViewportSize({ width: 1200, height: 632 });
     await computer.goto(`${url}/smash-burger-tacos`);
     await computer.getByRole('heading', { name: 'Steps' }).evaluate((steps) => {
-      scrollTo(0, steps.getBoundingClientRect().top - 150); // the bar of the app covers the top
+      scrollTo(0, steps.getBoundingClientRect().top - 92); // the bar of the app covers the top
     });
     await computer.screenshot({ path: `${RAW}sloth-cook-${time}.png` });
     await computer.close();
 
     const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme };
-    const kitchen = await browser.newContext({ ...phone, viewport: { width: 390, height: 844 } });
+    const kitchen = await browser.newContext({ ...phone, viewport: { width: 402, height: 870 } });
     const recipe = await kitchen.newPage();
     for (const name of ['butter-chicken', 'smash-burger-tacos']) {
       await recipe.goto(`${url}/${name}`);
@@ -181,6 +202,7 @@ async function filmSloth(browser) {
     }
     await recipe.getByRole('link', { name: 'Open the shopping list' }).click();
     await recipe.waitForTimeout(1000);
+    await recipe.setViewportSize({ width: 412, height: 892 }); // here the last line in the picture is whole
     await recipe.evaluate(() => scrollTo(0, 0));
     await recipe.screenshot({ path: `${RAW}sloth-shopping-${time}.png` });
     await kitchen.close();
@@ -196,12 +218,15 @@ async function filmSloth(browser) {
     const middle = slider.y + slider.height / 2;
     const half = slider.height / 2; // the sloth is as wide as the slider is high
     const placeOf = (share) => slider.x + half + share * (slider.width - 2 * half);
+    // By the clock, so it takes one second on a busy computer too: the black print shows a moment of this film.
     const slide = async (from, to) => {
-      for (let step = 1; step <= 30; step++) {
-        const share = step / 30;
+      const start = Date.now();
+      let share = 0;
+      while (share < 1) {
+        share = Math.min((Date.now() - start) / 1000, 1);
         const eased = share * share * (3 - 2 * share);
         await page.mouse.move(placeOf(from + (to - from) * eased), middle);
-        await page.waitForTimeout(30);
+        await page.waitForTimeout(16);
       }
     };
     await record(page, `sloth-slider-${time}`, 3.6, async () => {

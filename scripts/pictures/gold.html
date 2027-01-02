@@ -52,7 +52,7 @@
       <circle cx="160" r="5" />
     </g>
 
-    <!-- the three stamps: each stands on the line y = 190 in a box of 200, with the same line weight -->
+    <!-- the four stamps: each stands on the line y = 190 in a box of 200, with the same line weight -->
     <g id="globe">
       <image href="../../art/book/land.png" x="30" y="14" width="132" height="132" />
       <g class="l" stroke-width="9">
@@ -89,22 +89,53 @@
       <circle cx="100" cy="152" r="13" />
       <rect class="l" x="16.5" y="164" width="167" height="21.5" rx="5" stroke-width="9" />
     </g>
+    <mask id="lids">
+      <rect width="200" height="200" fill="#fff" />
+      <path class="l" d="M56 121Q65 131 76 124M124 124Q135 131 144 121" style="stroke: #000" stroke-width="8" />
+    </mask>
+    <g id="sloth">
+      <g class="l" stroke-width="9">
+        <path d="M64 77C36 84 20 105 20 131C20 165 56 185.5 100 185.5S180 165 180 131C180 105 164 84 136 77" />
+        <path
+          d="M64 77V54C45 52 39 27 59 21C67 19 73 22 76 26C80 9 120 9 124 26C127 22 133 19 141 21C161 27 155 52 136 54V77Q100 88 64 77Z"
+        />
+        <path d="M68 156Q100 177 132 156" />
+      </g>
+      <path
+        d="M87 117C88 130 76 138 62 141C46 144 36 150 29 159C22 150 19 139 20 128C34 126 44 118 56 110C70 101 86 104 87 117M113 117C112 130 124 138 138 141C154 144 164 150 171 159C178 150 181 139 180 128C166 126 156 118 144 110C130 101 114 104 113 117"
+        fill="#fff"
+        mask="url(#lids)"
+      />
+      <ellipse cx="100" cy="140" rx="14.5" ry="10" fill="#fff" />
+    </g>
   </defs>
   <g id="art"></g>
 </svg>
 <script>
-  // The name, the line and one stamp for each project, around the middle line x.
-  const print = ({ x, name, size, line, lineScale, top, stamp, step }) => {
-    const stamps = ['globe', 'house', 'lever'].map(
-      (id, i) =>
-        `<use href="#${id}" transform="translate(${x + (i - 1) * step - 100 * stamp} ${top}) scale(${stamp})" />`,
-    );
+  // The name, the line and one stamp for each project, in rows around the middle line x.
+  const STAMPS = ['globe', 'house', 'lever', 'sloth'];
+  const print = ({ x, name, size, line, lineScale, top, stamp, perRow, step, rowStep = 0 }) => {
+    const stamps = STAMPS.map((id, i) => {
+      const left = x + ((i % perRow) - (perRow - 1) / 2) * step - 100 * stamp;
+      return `<use href="#${id}" transform="translate(${left} ${top + Math.floor(i / perRow) * rowStep}) scale(${stamp})" />`;
+    });
     return `<text x="${x}" y="${name}" font-size="${size}">Alp Işık</text>
       <use href="#div" transform="translate(${x} ${line}) scale(${lineScale})" />${stamps.join('')}`;
   };
   const COVERS = {
-    front: print({ x: 612, name: 590, size: 206, line: 706, lineScale: 1, top: 796, stamp: 1, step: 246 }),
-    tall: print({ x: 412, name: 590, size: 142, line: 692, lineScale: 0.86, top: 778, stamp: 0.76, step: 180 }),
+    front: print({ x: 612, name: 590, size: 206, line: 706, lineScale: 1, top: 800, stamp: 0.8, perRow: 4, step: 200 }),
+    tall: print({
+      x: 412,
+      name: 520,
+      size: 142,
+      line: 622,
+      lineScale: 0.86,
+      top: 708,
+      stamp: 0.86,
+      perRow: 2,
+      step: 236,
+      rowStep: 218,
+    }),
     back: '<use href="#div" transform="translate(438 565) scale(.8)" />',
   };
   document.querySelector('#art').innerHTML = COVERS[new URLSearchParams(location.search).get('cover')];

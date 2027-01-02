@@ -69,10 +69,6 @@
   stroke-width: 2.5;
 }
 
-.lines .faint {
-  stroke-opacity: 0.16;
-}
-
 .graph span {
   position: absolute;
   color: var(--muted);

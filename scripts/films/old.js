@@ -1,7 +1,8 @@
 // Says for each project of the front page how often the look of the app changed since its film: npm run films:old
 // It only warns, and asks nothing from the network.
 import { projects } from '../../site/black-print/js/projects.js';
-import { APPS_FOLDER, git, hasRepo, readFilmed } from './filmed.js';
+import { APPS_FOLDER, git, hasRepo } from '../repos.js';
+import { readFilmed } from './filmed.js';
 
 // What a film shows of each app: the files and folders of its look. Tests do not count.
 const APPS = {

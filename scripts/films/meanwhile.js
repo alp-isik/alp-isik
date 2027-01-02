@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { encodeLoop, ffmpeg, RAW } from './encode.js';
 import { saveFilmed } from './filmed.js';
+import { openOwnPage } from './own-page.js';
 
 const FPS = 24;
 const SECONDS = 9;
@@ -28,12 +29,7 @@ const FILMS = {
 const HIDDEN = '#utc, #live-count { visibility: hidden !important; }';
 
 async function openGlobe(browser, view) {
-  const page = await browser.newPage({ viewport: SIZE });
-  const { origin } = new URL(process.env.MEANWHILE_URL);
-  await page.route(
-    (url) => url.origin !== origin,
-    (route) => route.abort(),
-  );
+  const page = await openOwnPage(browser, process.env.MEANWHILE_URL, { viewport: SIZE });
   // The clock goes in before the page opens: put in later, it starts at 0 and the app waits, so the film stands still.
   await page.clock.install();
   await page.goto(`${process.env.MEANWHILE_URL}/?at=${MOMENT}&view=${view}`);
@@ -61,7 +57,7 @@ async function film(page, name) {
 async function make(browser, name) {
   const page = await openGlobe(browser, FILMS[name]);
   await film(page, name);
-  encodeLoop(name, `meanwhile/${name}`, { seconds: SECONDS, fps: FPS, scale: SCALE, crf: 31 });
+  encodeLoop(name, `meanwhile/${name}`, { seconds: SECONDS, fps: FPS, scale: SCALE, crf: 28 });
   ffmpeg('-i', `${RAW}${name}.png`, '-vf', SCALE, '-c:v', 'libwebp', '-quality', '86', `${PICTURES}${name}.webp`);
   await page.close();
   console.log(name);

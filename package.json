@@ -13,8 +13,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "playwright test",
+    "code:check": "node scripts/code-lines.js",
     "film:meanwhile": "node --env-file=.env scripts/films/meanwhile.js",
-    "film:apps": "node --env-file=.env scripts/films/apps.js",
+    "film:apps": "node --env-file-if-exists=.env scripts/films/apps.js",
+    "pictures:meanwhile": "node --env-file=.env scripts/pictures/meanwhile.js",
     "films:old": "node scripts/films/old.js",
     "gold": "node scripts/pictures/gold.js"
   },

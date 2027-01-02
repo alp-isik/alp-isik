@@ -212,9 +212,10 @@ for (const [id, action] of [
 // The widest code font of a computer: that of a Mac, 0.62em for each letter. Windows and Linux have a narrower one.
 const WIDE_FONT = ".code pre { font-family: 'Courier New', monospace; letter-spacing: 0.02em; }";
 
-test('no line of code is cut off on a laptop or on a phone', async ({ page }) => {
+test('no line of code is cut off on a laptop, a tablet or a phone', async ({ page }) => {
   for (const viewport of [
     { width: 1366, height: 657 },
+    { width: 820, height: 1180 },
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
@@ -227,6 +228,7 @@ test('no line of code is cut off on a laptop or on a phone', async ({ page }) =>
         await part.click();
         const code = page.locator('#code pre');
         expect(await code.evaluate((one) => one.scrollWidth - one.clientWidth), await code.textContent()).toBe(0);
+        expect((await page.locator('#code').boundingBox()).x).toBeGreaterThanOrEqual(0);
         await page.getByRole('button', { name: 'Close' }).click();
       }
     }

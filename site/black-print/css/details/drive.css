@@ -155,7 +155,8 @@
   cursor: grabbing;
 }
 
-/* The answers. The line is never hidden, only empty, so a screen reader says it. After the drive its line and "Rewind" take their place, in the same room, so nothing moves. */
+/* The answers. The line is never hidden, only empty, so a screen reader says it. After the drive its line and "Rewind" take
+   their place, in the same room, so nothing moves. */
 .question {
   display: grid;
   max-width: 480px;

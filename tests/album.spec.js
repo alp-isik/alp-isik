@@ -219,6 +219,45 @@ test('the things on the desk have their real size next to the album, and both sw
   }
 });
 
+// On the last page every tab lies on the left, over the sheet, and the lowest one is as low as the words.
+test('no tab covers the words of the black print on the last pages', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height] of [
+    [1100, 700],
+    [1100, 1000],
+    [1280, 720],
+    [1440, 900],
+    [1600, 2000],
+    [1920, 1080],
+    [2560, 1440],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const id of ['about', 'next']) {
+      await page.goto('about:blank');
+      await start(page, `/album/#${id}`);
+      const covered = await page.locator('.black-sheet').evaluate((sheet) => {
+        const words = sheet.querySelector('.words');
+        const boxes = [words.getBoundingClientRect()];
+        const texts = document.createTreeWalker(words, NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          const letters = document.createRange();
+          letters.selectNodeContents(texts.currentNode);
+          boxes.push(...letters.getClientRects());
+        }
+        // Both ends of the button and of each of its words, and the middle.
+        return boxes.flatMap(({ left, right, top, bottom }) =>
+          [left + 2, (left + right) / 2, right - 2].flatMap((x) =>
+            [top + 2, (top + bottom) / 2, bottom - 2]
+              .filter((y) => !sheet.contains(document.elementFromPoint(x, y)))
+              .map((y) => `${Math.round(x)},${Math.round(y)}`),
+          ),
+        );
+      });
+      expect(covered, `#${id} at ${width}x${height}`).toEqual([]);
+    }
+  }
+});
+
 test('a click on a thing at the edge of the window does not move the desk', async ({ page }) => {
   await page.setViewportSize(WIDE);
   await start(page, '/album/#hello');
@@ -571,12 +610,23 @@ test.describe('Hello shows, with its mail and links,', () => {
     await expect(page.locator('.tabs')).toBeHidden();
   };
 
-  for (const file of ['album.js', 'desk.js', 'films.js', 'leaf.js', 'light.js', 'pictures.js', 'sound.js']) {
+  for (const file of [
+    'album.js',
+    'desk.js',
+    'films.js',
+    'leaf.js',
+    'light.js',
+    'pictures.js',
+    'small-prints.js',
+    'sound.js',
+  ]) {
     test(`when ${file} does not load`, async ({ page }) => {
       await page.route(`**/js/${file}`, (route) => route.abort());
       await page.goto('/album/');
       await showsHello(page);
-      await expect.poll(() => page.locator('#hello .earth img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+      await expect
+        .poll(() => page.locator('#hello .meanwhile img').evaluate((img) => img.naturalWidth))
+        .toBeGreaterThan(0);
     });
   }
 

@@ -1,5 +1,6 @@
 // The puzzle cube, taken up from the desk: it opens large over the page, and a visitor turns it and can solve it.
-// This file has the window, the hands and the keys. The pieces are in cube-state.js, the drawing is in cube-draw.js, and cube-desk.js puts it back on the desk.
+// This file has the window, the hands and the keys. The pieces are in cube-state.js, the drawing is in cube-draw.js, and
+// cube-desk.js puts it back on the desk.
 import { LETTERS, atFirst, frontAt, isSolved, newMix, solved, turn, turnOf } from './cube-state.js';
 import { ON_DESK, layDown, matrixOf } from './cube-desk.js';
 import { edgesOf, makePainter, onScreen, pointAt } from './cube-draw.js';

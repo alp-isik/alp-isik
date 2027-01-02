@@ -106,6 +106,7 @@
   left: calc(100% - var(--over));
   transform: translateX(var(--out)) rotate(var(--lean));
   transform-origin: var(--over) 50%;
+  transition: transform 0.18s ease-out;
   --out: 0rem;
   z-index: 2;
 }
@@ -124,17 +125,38 @@
 .flap.left.is-pulled {
   --out: 0.55rem;
 }
+/* The part on the card moves with the hovered part outside. Else the cloth has a seam where the page ends. */
+:is(
+  .stage:has(> .tabs a.hello:hover) .flap.hello,
+  .stage:has(> .tabs a.meanwhile:hover) .flap.meanwhile,
+  .stage:has(> .tabs a.chorelog:hover) .flap.chorelog,
+  .stage:has(> .tabs a.lever:hover) .flap.lever,
+  .stage:has(> .tabs a.sloth:hover) .flap.sloth,
+  .stage:has(> .tabs a.about:hover) .flap.about
+) {
+  --out: 0.4rem;
+}
+:is(
+  .stage:has(> .tabs a.hello:hover) .flap.hello,
+  .stage:has(> .tabs a.meanwhile:hover) .flap.meanwhile,
+  .stage:has(> .tabs a.chorelog:hover) .flap.chorelog,
+  .stage:has(> .tabs a.lever:hover) .flap.lever,
+  .stage:has(> .tabs a.sloth:hover) .flap.sloth,
+  .stage:has(> .tabs a.about:hover) .flap.about
+):is(.right, .is-pulled) {
+  --out: 0.75rem;
+}
 :is(.tabs a, .flap).hello {
   top: 5.6rem;
   --lean: -0.5deg;
   --right: url(../img/tabs/hello.webp);
   --left: url(../img/tabs/hello-left.webp);
 }
-:is(.tabs a, .flap).earth {
+:is(.tabs a, .flap).meanwhile {
   top: 10rem;
   --lean: 0.4deg;
-  --right: url(../img/tabs/earth.webp);
-  --left: url(../img/tabs/earth-left.webp);
+  --right: url(../img/tabs/meanwhile.webp);
+  --left: url(../img/tabs/meanwhile-left.webp);
 }
 :is(.tabs a, .flap).chorelog {
   top: 14.4rem;
@@ -164,9 +186,9 @@
   --right: url(../img/tabs/hello-night.webp);
   --left: url(../img/tabs/hello-left-night.webp);
 }
-[data-theme='night'] :is(.tabs a, .flap).earth {
-  --right: url(../img/tabs/earth-night.webp);
-  --left: url(../img/tabs/earth-left-night.webp);
+[data-theme='night'] :is(.tabs a, .flap).meanwhile {
+  --right: url(../img/tabs/meanwhile-night.webp);
+  --left: url(../img/tabs/meanwhile-left-night.webp);
 }
 [data-theme='night'] :is(.tabs a, .flap).chorelog {
   --right: url(../img/tabs/chorelog-night.webp);
@@ -206,17 +228,17 @@
 [data-open='end']:not([data-turning]) .stage > .tabs {
   transform: translateX(-3.2rem);
 }
-.earth {
+.meanwhile {
   --tab: var(--sky);
 }
 .chorelog {
-  --tab: var(--ginger);
+  --tab: var(--violet);
 }
 .lever {
   --tab: var(--tram);
 }
 .sloth {
-  --tab: var(--lilac);
+  --tab: var(--gold);
 }
 .about {
   --tab: var(--moss);

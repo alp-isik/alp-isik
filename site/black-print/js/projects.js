@@ -27,7 +27,7 @@ export const projects = [
     pictureText: 'The Earth from space: day over America, clouds, and small blue dots for the live cameras',
     screen: { width: 1080, height: 748 },
     links: { live: 'https://alp.isik.no/meanwhile/', code: 'https://github.com/alp-isik/meanwhile' },
-    commit: '4c6b238a7ce0e0d9fa3b108c92d53ce275e6ee61',
+    commit: '7bfdbdf4035c849ecf397603fa5b493ad3cfab86',
     layers: [
       {
         name: 'What you see',
@@ -196,7 +196,7 @@ async function findSentLog(currentUser, choreId, requestId) {
       steps: [
         {
           layer: 1,
-          at: [0.91, 0.45],
+          at: [0.89, 0.64],
           text: 'One tap on “Take out the trash”, and there are 3 points. Here is what happened in that moment.',
           film: [0.9, 3],
         },
@@ -218,7 +218,7 @@ async function findSentLog(currentUser, choreId, requestId) {
         { layer: 3, part: 'models', text: 'Turns the log into one new row.', code: 'Log' },
         { layer: 4, part: 'logs', text: 'The row: who, which chore and when. No points in it.' },
         { layer: 3, part: 'services', text: 'On the way back it works out the points.', code: 'logPoints' },
-        { layer: 1, at: [0.91, 0.45], text: 'The answer is back: +3 pts, and everyone at home can see it.' },
+        { layer: 1, at: [0.89, 0.64], text: 'The answer is back: +3 pts, and everyone at home can see it.' },
       ],
     },
   },
@@ -228,11 +228,11 @@ async function findSentLog(currentUser, choreId, requestId) {
     about: 'A game of hard choices: who does the tram hit? Pick a track, then see how many people would do the same.',
     film: 'films/pull-the-lever/vote-night.mp4',
     picture: 'img/pull-the-lever/vote-night.webp',
-    pictureText: 'A blue toy tram after a vote: 97 percent would do the same',
+    pictureText: 'A blue toy tram after a vote: 93 percent would do the same',
     screen: { width: 450, height: 573 },
     line: 'One stranger, or your ex’s brand new car? The tram is a toy. The guilt is real.',
     links: { code: 'https://github.com/alp-isik/pull-the-lever' },
-    commit: '3d73c729545d07dc103fce18d38a94a67bc0e81f',
+    commit: 'b6dccec5c12f611361a879c65ee476a13e0c094b',
     layers: [
       {
         name: 'What you see',
@@ -275,26 +275,23 @@ export function getDistanceAt(route, seconds) {
         code: {
           part: 'services',
           file: 'server/src/services/votes.js',
-          from: 84,
-          why: 'It does not look first and save after, because two votes could slip in between. It saves, and lets the database say no.',
-          text: `async function saveFirstVote(playerId, dilemmaId, optionId) {
-  try {
-    return await Vote.create({ playerId, dilemmaId, optionId });
+          from: 97,
+          why: 'It does not look first and save after, because two votes could slip in between. It saves in one step: did you vote before? Then your new pick takes the place of the old one.',
+          text: `  try {
+    // One statement (INSERT ... ON CONFLICT DO UPDATE) on the unique key of player and dilemma, so the player has one
+    // vote at every moment. No transaction: on SQLite, votes at the same moment would lock each other.
+    await Vote.upsert({ playerId, dilemmaId, optionId });
   } catch (error) {
     if (error instanceof ForeignKeyConstraintError) {
-      return null;
+      throw dilemmaGoneError();
     }
-    if (!(error instanceof UniqueConstraintError)) {
-      throw error;
-    }
-    return Vote.findOne({ where: { playerId, dilemmaId } });
-  }
-}`,
+    throw error;
+  }`,
         },
       },
       {
         name: 'The data',
-        text: 'A unique key in the database stops a second vote, also when many people vote at the same moment.',
+        text: 'A unique key in the database keeps one vote for each player on a dilemma, also when many people vote at the same moment.',
         tools: ['SQLite', 'Sequelize'],
         draw: 'tables',
         parts: ['dilemmas', 'options', 'votes', 'messages'],
@@ -308,7 +305,7 @@ export function getDistanceAt(route, seconds) {
     hardPart: {
       problem: 'In my tests, votes at the same moment locked each other and froze the server.',
       answer:
-        'Now each vote is one simple write, and a unique key in the database stops a second one. Votes no longer lock each other.',
+        'Now each vote is one simple write, and a unique key in the database keeps one vote for each player. Votes no longer lock each other.',
     },
     proof: { label: 'Tested', text: 'with 100 players who vote at once: no vote is lost' },
     action: {
@@ -317,7 +314,7 @@ export function getDistanceAt(route, seconds) {
         {
           layer: 1,
           at: [0.75, 0.8],
-          text: 'You pick “Pull it”, and 97% would do the same. (These are demo votes.) Here is how your vote got there.',
+          text: 'You pick “Pull it”, and 93% would do the same. (These are demo votes.) Here is how your vote got there.',
           film: [0.4, 4],
         },
         {
@@ -331,10 +328,10 @@ export function getDistanceAt(route, seconds) {
         {
           layer: 3,
           part: 'services',
-          text: 'Saves your vote. If you voted before, the first one stays.',
-          code: 'castVote',
+          text: 'Saves your vote. If you voted before, the newest one counts.',
+          code: 'saveVote',
         },
-        { layer: 3, part: 'models', text: 'Turns the vote into one new row.', code: 'Vote' },
+        { layer: 3, part: 'models', text: 'Turns the vote into one row.', code: 'Vote' },
         { layer: 4, part: 'votes', text: 'The row: which player, which dilemma, which pick. No name.' },
         { layer: 3, part: 'services', text: 'Counts the votes of everyone.', code: 'getDilemmaResults' },
         {

@@ -114,11 +114,11 @@
   [data-theme='night'] .tabs .hello {
     --up: url(../img/tabs/hello-up-night.webp);
   }
-  .tabs .earth {
-    --up: url(../img/tabs/earth-up.webp);
+  .tabs .meanwhile {
+    --up: url(../img/tabs/meanwhile-up.webp);
   }
-  [data-theme='night'] .tabs .earth {
-    --up: url(../img/tabs/earth-up-night.webp);
+  [data-theme='night'] .tabs .meanwhile {
+    --up: url(../img/tabs/meanwhile-up-night.webp);
   }
   .tabs .chorelog {
     --up: url(../img/tabs/chorelog-up.webp);
@@ -282,7 +282,7 @@
   h3 {
     font-size: 1.75rem;
   }
-  .earth h2 {
+  .meanwhile h2 {
     font-size: 2.5rem;
   }
   .what {
@@ -366,7 +366,7 @@
   #sloth-2 .view {
     width: 100%;
   }
-  .earth .view > img {
+  .meanwhile .view > img {
     aspect-ratio: 2.02;
   }
   .view figcaption {

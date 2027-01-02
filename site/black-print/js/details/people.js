@@ -19,7 +19,8 @@ const TOUCHDOWN = 0.75; // after this share of the flight they touch the ground,
 const HOP = 0.12;
 const LYING_SCALE = 1.17; // who lies on the ground is seen in full length
 
-// x: where they are tied, all behind the turnout, and the one next to the middle of the five. to: where they land, next to the stop of the tram, and how far they are turned there.
+// x: where they are tied, all behind the turnout, and the one next to the middle of the five. to: where they land, next to the stop of
+// the tram, and how far they are turned there.
 const PEOPLE = {
   main: [
     { x: 1160, to: [1538, 190, -4] },

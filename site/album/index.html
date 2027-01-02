@@ -81,6 +81,7 @@
     <link rel="modulepreload" href="js/leaf.js" />
     <link rel="modulepreload" href="js/light.js" />
     <link rel="modulepreload" href="js/pictures.js" />
+    <link rel="modulepreload" href="js/small-prints.js" />
     <link rel="modulepreload" href="js/sound.js" />
   </head>
   <body>
@@ -94,7 +95,7 @@
       <div class="stack right" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <nav class="tabs" aria-label="Pages">
         <a class="hello" data-leaf="2" href="#hello"><span>Hello</span></a>
-        <a class="earth" data-leaf="3" href="#meanwhile"><span>Meanwhile</span></a>
+        <a class="meanwhile" data-leaf="3" href="#meanwhile"><span>Meanwhile</span></a>
         <a class="chorelog" data-leaf="5" href="#chorelog"><span>ChoreLog</span></a>
         <a class="lever" data-leaf="7" href="#lever"
           ><span class="long">Pull the Lever</span><span class="short">Lever</span></a
@@ -182,7 +183,7 @@
             <span class="flap right hello" aria-hidden="true"></span>
             <h2 class="own">My projects</h2>
             <div class="four">
-              <article class="open earth">
+              <article class="open meanwhile">
                 <figure class="print">
                   <i></i><i></i><i></i><i></i
                   ><img
@@ -196,7 +197,7 @@
                   <figcaption>
                     <h3><a class="whole" href="#meanwhile">Meanwhile</a></h3>
                     <p class="quick">
-                      <a data-live="earth" aria-label="Live of Meanwhile">Live</a
+                      <a data-live="meanwhile" aria-label="Live of Meanwhile">Live</a
                       ><a href="https://github.com/alp-isik/meanwhile" aria-label="Code of Meanwhile">Code</a>
                     </p>
                     <p>The real Earth, right now</p>
@@ -209,7 +210,7 @@
                   ><img
                     data-day="../img/chorelog/points-day.webp"
                     data-night="../img/chorelog/points-night.webp"
-                    alt="The points of the month in ChoreLog"
+                    alt="The points of each person in ChoreLog"
                     width="780"
                     height="1688"
                     decoding="async"
@@ -270,7 +271,7 @@
           </div>
         </section>
         <section
-          class="spread earth"
+          class="spread meanwhile"
           id="meanwhile"
           data-title="Meanwhile - Alp Işık"
           tabindex="-1"
@@ -290,7 +291,7 @@
               ><img
                 data-day="../img/meanwhile/app-day.webp"
                 data-night="../img/meanwhile/app-night.webp"
-                alt="The app: the globe with the names of cities, a search, the time and the number of live cameras"
+                alt="The app: the globe with the names of countries and cities, a search, the time and the number of cameras"
                 width="1200"
                 height="632"
                 decoding="async"
@@ -298,12 +299,12 @@
               <figcaption>each blue dot is a live camera</figcaption>
             </figure>
             <p class="links">
-              <a class="slip first" data-live="earth">Open it live</a>
+              <a class="slip first" data-live="meanwhile">Open it live</a>
               <a class="slip" href="https://github.com/alp-isik/meanwhile">Read the code</a>
             </p>
           </div>
           <div class="page right">
-            <span class="flap right earth" aria-hidden="true"></span>
+            <span class="flap right meanwhile" aria-hidden="true"></span>
             <figure class="print full tilt-a">
               <i></i><i></i><i></i><i></i
               ><img
@@ -408,7 +409,7 @@
           </div>
         </section>
         <section
-          class="spread earth"
+          class="spread meanwhile"
           id="meanwhile-2"
           data-title="Meanwhile: from space down to a city - Alp Işık"
           tabindex="-1"
@@ -416,7 +417,7 @@
           data-merge
         >
           <div class="page left">
-            <span class="flap left earth is-pulled" aria-hidden="true"></span>
+            <span class="flap left meanwhile is-pulled" aria-hidden="true"></span>
             <figure class="print full tilt-b">
               <i></i><i></i><i></i><i></i
               ><img
@@ -565,9 +566,9 @@
               ><img
                 data-day="../img/chorelog/race-day.webp"
                 data-night="../img/chorelog/race-night.webp"
-                alt="The points of this month, with a streak for each person"
+                alt="The points of all time, with a streak for each person"
                 width="736"
-                height="702"
+                height="640"
                 decoding="async"
               />
               <figcaption>who has the most points</figcaption>
@@ -622,9 +623,9 @@
               <figure class="print phone tilt-b">
                 <i></i><i></i><i></i><i></i
                 ><img
-                  data-day="../img/chorelog/stats-day.webp"
-                  data-night="../img/chorelog/stats-night.webp"
-                  alt="The log of today and yesterday: who did what, and when"
+                  data-day="../img/chorelog/history-day.webp"
+                  data-night="../img/chorelog/history-night.webp"
+                  alt="The history of a month: how much each person did, and the last chores with their times"
                   width="780"
                   height="1688"
                   decoding="async"
@@ -831,8 +832,8 @@
             <h3>A hundred votes at once</h3>
             <p class="text">In my first test, votes at the same moment blocked each other in SQLite.</p>
             <p class="text">
-              Now a unique key in the database stops a second vote. In my test, 100 players vote at once and no vote is
-              lost.
+              Now a unique key in the database keeps one vote for each player. In my test, 100 players vote at once and
+              no vote is lost.
             </p>
             <p class="typed">
               <b>Made with</b> React, Tailwind&nbsp;CSS, Express, Sequelize, SQLite and the Web Animations API
@@ -867,7 +868,7 @@
               ><img
                 data-day="../img/chef-sloth/wall-day.webp"
                 data-night="../img/chef-sloth/wall-night.webp"
-                alt="The recipes on a computer: a wall of big photos, with the slider of the sloth above them"
+                alt="The recipes on a computer: three dishes with the slider of the sloth above them, and a menu at the left"
                 width="1200"
                 height="632"
                 decoding="async"
@@ -961,7 +962,6 @@
         </section>
         <section class="spread about" id="about" data-title="About Alp Işık" tabindex="-1" aria-label="About Alp Işık">
           <div class="page left">
-            <span class="flap left sloth" aria-hidden="true"></span>
             <figure class="print me tilt-b">
               <i></i><i></i><i></i><i></i
               ><img
@@ -1153,7 +1153,8 @@
           </g>
         </svg>
         <span class="words"
-          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M11 5l-7 7 7 7" /></svg>Black print</span
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M11 5l-7 7 7 7" /></svg
+          ><b>Black <i>print</i></b></span
         >
       </a>
       <button
@@ -1260,7 +1261,7 @@
     <script>
       // The one place for the live addresses. An app without one shows no "Live" button yet.
       const live = {
-        earth: 'https://alp.isik.no/meanwhile/',
+        meanwhile: 'https://alp.isik.no/meanwhile/',
         chorelog: '',
         lever: '',
         sloth: 'https://alp.isik.no/chef-sloth/',

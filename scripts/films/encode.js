@@ -16,6 +16,11 @@ function save(name, film, filter, { start = 0, crf }) {
   ffmpeg('-ss', String(start), '-i', `${RAW}${name}-raw.mp4`, '-frames:v', '1', '-update', '1', `${RAW}${name}.png`);
 }
 
+// The frames come as photos, with the colors from 0 to 255. Chrome plays such a film too bright by day and too dark at night,
+// so the small film gets the range of a video.
+const VIDEO_COLORS =
+  'scale=out_range=tv:out_color_matrix=bt709,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709';
+
 // A view that never ends: its last second fades into the first one. It starts at second 1, and so does its picture.
 export function encodeLoop(name, film, { seconds = 9, fps = 24, scale = 'null', crf = 27 } = {}) {
   const part = (from, to) => `trim=${from}:${to},setpts=PTS-STARTPTS`;
@@ -25,15 +30,10 @@ export function encodeLoop(name, film, { seconds = 9, fps = 24, scale = 'null', 
     `[b]${part(1, seconds - 1)}[middle]`,
     `[c]${part(seconds - 1, seconds)}[tail]`,
     `[tail][head]blend=all_expr='A*(1-(N/${fps}))+B*(N/${fps})':shortest=1[fade]`,
-    '[middle][fade]concat=n=2:v=1,format=yuv420p[out]',
+    `[middle][fade]concat=n=2:v=1,${VIDEO_COLORS},format=yuv420p[out]`,
   ];
   save(name, film, filter.join(';'), { start: 1, crf });
 }
-
-// The frames come as photos, with the colors from 0 to 255. Chrome plays such a film too bright by day and too dark at night,
-// so the small film gets the range of a video.
-const VIDEO_COLORS =
-  'scale=out_range=tv:out_color_matrix=bt709,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709';
 
 // Somebody uses an app: it plays once, then its end fades back to the first picture.
 export function encodeOnce(name, film, { seconds, crf }) {

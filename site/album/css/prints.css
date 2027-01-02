@@ -142,7 +142,7 @@
   min-height: 0;
   align-self: stretch;
 }
-.earth h2 {
+.meanwhile h2 {
   font-size: 3.1rem;
   white-space: nowrap;
 }
@@ -155,10 +155,10 @@
   height: auto;
   aspect-ratio: 2.02;
 }
-.earth .view {
+.meanwhile .view {
   margin-top: 1.7rem;
 }
-.earth .view > img {
+.meanwhile .view > img {
   aspect-ratio: 1.9;
   object-position: 50% 62%;
 }
@@ -168,12 +168,11 @@
 #sloth-2 .view {
   width: 21.5rem;
 }
-:is(.earth, .sloth) .left > :is(.what, .text) {
+:is(.meanwhile, .sloth) .left > :is(.what, .text) {
   max-width: 25.6rem;
 }
 .chorelog .view > img {
-  aspect-ratio: 1.22;
-  object-position: 50% 70%;
+  aspect-ratio: 1.15;
 }
 .view figcaption {
   font-size: 1.36rem;

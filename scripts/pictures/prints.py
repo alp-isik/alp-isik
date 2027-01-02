@@ -20,15 +20,14 @@ def save(image, name, quality=84):
 
 
 def save_small(image, name):
-    """The little print under the big one: the middle of the picture."""
+    """The little print under the big one, from its left side: there are the tram, and the sun or the moon."""
     width, height = image.size
     ratio = SMALL[0] / SMALL[1]
     if width / height < ratio:
         top = (height - width / ratio) / 2
         box = (0, top, width, height - top)
     else:
-        left = (width - height * ratio) / 2
-        box = (left, 0, width - left, height)
+        box = (0, 0, height * ratio, height)
     save(image.crop(box).resize(SMALL, Image.LANCZOS), f"{name}-s", 82)
 
 
@@ -48,13 +47,13 @@ def make(raw, name, crop=None, size=None, small=False):
 
 for time in ("day", "night"):
     make(f"chorelog-list-{time}", f"chorelog/list-{time}")
-    make(f"chorelog-points-{time}", f"chorelog/race-{time}", crop=(22, 560, 758, 1262))
-    for view in ("points", "stats", "often"):
+    make(f"chorelog-points-{time}", f"chorelog/race-{time}", crop=(22, 430, 758, 1070))
+    for view in ("points", "history", "often"):
         make(f"chorelog-{view}-{time}", f"chorelog/{view}-{time}")
 
     make(f"sloth-slider-{time}", f"chef-sloth/slider-{time}")
     for view in ("recipe", "shopping"):
-        make(f"sloth-{view}-{time}", f"chef-sloth/{view}-{time}")
+        make(f"sloth-{view}-{time}", f"chef-sloth/{view}-{time}", size=(780, 1688))
     for view in ("wall", "cook"):
         make(f"sloth-{view}-{time}", f"chef-sloth/{view}-{time}", size=(1200, 632))
 

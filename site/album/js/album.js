@@ -1,26 +1,37 @@
 // The photo album: which page is open, turning one page (a click, a key or a drag), riffling through many,
-// the pictures of the pages, and the first look.
+// and the first look.
 //
 // The book is a row of spreads (two pages next to each other). Between two spreads lies one leaf: its
 // front is the right page of the first, its back the left page of the second. The first and the last
 // leaf are the covers. A phone shows one page at a time instead, and there each page is a leaf.
-// leaf.js makes the leaf that moves, films.js runs the films, light.js changes day and night, and desk.js has the things
-// on the desk.
+// leaf.js makes the leaf that moves, pictures.js loads the pictures, small-prints.js changes the big one on a page,
+// films.js runs the films, light.js changes day and night, and desk.js has the things on the desk.
 import '../../second-tap.js';
 import { loadDesk, playSound } from './desk.js';
 import { stopFilm, wakeFilm } from './films.js';
 import { anglesOf, buildLeaf, copyOf, el, moveLeaf, pick, plan, player, rad, TURN } from './leaf.js';
 import { connectLight, setTheme } from './light.js';
-import { isNight, setPicture, warm } from './pictures.js';
+import {
+  backCover,
+  backgroundsOf,
+  frontCover,
+  isNight,
+  loadPictures,
+  onePage,
+  picturesOf,
+  setPicture,
+  spreads,
+  tabSides,
+  warm,
+} from './pictures.js';
+import './small-prints.js';
 
 const root = document.documentElement;
 const stage = document.querySelector('.stage');
 const box = document.querySelector('.spreads');
-const spreads = [...document.querySelectorAll('.spread')];
 const tabs = [...document.querySelectorAll('.tabs a')];
 const [stackLeft, stackRight] = ['left', 'right'].map((s) => [...document.querySelectorAll(`.stack.${s} i`)]);
 const HOME = spreads.findIndex((s) => s.id === 'hello'); // where an address without a page opens
-const onePage = matchMedia('(max-width: 1099px), (max-height: 599px)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const LAST = spreads.length - 1;
 
@@ -66,43 +77,14 @@ const placeOf = (hash) => {
 };
 const lastPlace = () => (onePage.matches ? pages.length - 1 : LAST);
 
-/* ---- Pictures: a day and a night file each, loaded one after the other ---- */
+/* ---- What loads and what plays on the open page ---- */
 
-const picturesOf = (s) => (spreads[s] ? [...spreads[s].querySelectorAll('img[data-day]')] : []);
-
-let loading = 0;
-async function loadPictures() {
-  const mine = ++loading;
-  const s = spreadOf(here);
-  await Promise.all(picturesOf(s).map(setPicture));
-  // The neighbors first, then the rest of the book.
-  const order = spreads.map((_, i) => i).sort((a, b) => Math.abs(a - s) - Math.abs(b - s));
-  for (const i of order)
-    for (const img of picturesOf(i)) {
-      // The first look has the network for itself, and a page that moves the computer.
-      while (root.dataset.loading || root.dataset.turning) await new Promise((r) => setTimeout(r, 150));
-      if (mine === loading) await setPicture(img);
-    }
-  if (mine === loading) await Promise.all(backgroundsOf(!isNight()).map(warm));
-}
-
-// The backgrounds of the wood, the book and its tabs: css/base.css, css/tabs.css and css/phone.css.
-const frontCover = () => (onePage.matches ? ['cover-tall', 'closed-tall'] : ['cover', 'closed']);
-const backCover = () => (onePage.matches ? [] : ['back', 'closed-back']);
-const tabSides = () => (onePage.matches ? ['-up'] : ['', '-left']);
-const backgroundsOf = (atNight, covers = [...frontCover(), ...backCover()], sides = tabSides()) => [
-  ...['desk/oak', ...['page-left', 'page-right', 'board-left', 'board-right', ...covers].map((n) => `book/${n}`)].map(
-    (name) => `img/${name}-${atNight ? 'night' : 'day'}.webp`,
-  ),
-  ...['hello', 'earth', 'chorelog', 'lever', 'sloth', 'about'].flatMap((name) =>
-    sides.map((side) => `img/tabs/${name}${side}${atNight ? '-night' : ''}.webp`),
-  ),
-];
+const loadFromHere = () => loadPictures(spreadOf(here));
 
 // What failed without a network loads again.
 addEventListener('online', () => {
   loadDesk();
-  loadPictures();
+  loadFromHere();
 });
 // The film of the open page runs, once the first look is there.
 function playFilm() {
@@ -115,7 +97,7 @@ connectLight({
   getPictures: () => picturesOf(spreadOf(here)),
   finish,
   onChange: () => {
-    loadPictures();
+    loadFromHere();
     playFilm();
   },
 });
@@ -620,32 +602,7 @@ onePage.addEventListener('change', () => {
   stopFilm();
   placeHalves();
   show(placeOf(location.hash));
-  loadPictures();
-});
-
-/* ---- Small prints that change the big one ---- */
-
-document.addEventListener('click', async (e) => {
-  const button = e.target.closest('.row button');
-  if (!button || button.getAttribute('aria-pressed') === 'true') return;
-  const row = button.closest('.row');
-  row.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-  const big = row.parentElement.querySelector('img[data-main]');
-  await warm(isNight() ? button.dataset.night : button.dataset.day);
-  if (button.getAttribute('aria-pressed') !== 'true') return;
-  // The old picture lies on top for a moment and fades, so the light changes and nothing blinks.
-  if (!calm.matches) {
-    const old = big.cloneNode();
-    ['data-main', 'data-day', 'data-night'].forEach((name) => old.removeAttribute(name));
-    old.alt = '';
-    old.className = 'old';
-    big.after(old);
-    old.animate({ opacity: [1, 0] }, { duration: 420, easing: 'ease-out' }).finished.finally(() => old.remove());
-  }
-  Object.assign(big.dataset, { day: button.dataset.day, night: button.dataset.night });
-  big.alt = button.dataset.alt;
-  row.parentElement.querySelector('[data-caption]').textContent = button.dataset.name;
-  await setPicture(big);
+  loadFromHere();
 });
 
 /* ---- The first look: the album lies closed in the middle of the desk, and opens by itself, once a visit ----

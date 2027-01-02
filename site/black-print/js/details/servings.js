@@ -1,7 +1,7 @@
 // The detail of Chef Sloth: pick how many people eat, and the amounts of a recipe follow, also those inside a step. Under it
 // a button makes a mistake in the recipe file, which shows then: a count without its curly brackets would not grow, so the
-// build stops, with the words of the app, and the page says what would have gone wrong. The rules stand in amounts.js, and the lines are those of recipes/american-pancakes.md in the app, each
-// with its real number.
+// build stops, with the words of the app, and the page says what would have gone wrong. The rules stand in amounts.js, and
+// the lines are those of recipes/american-pancakes.md in the app, each with its real number.
 import { make } from '../make.js';
 import { findProblems, scaleIngredient, scaleText } from './amounts.js';
 import { makeScale } from './scale.js';

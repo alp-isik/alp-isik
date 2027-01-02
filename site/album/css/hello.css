@@ -36,7 +36,7 @@
 .open .print > img {
   object-position: 0 0;
 }
-.open.earth .print > img {
+.open.meanwhile .print > img {
   object-position: 40% 100%;
 }
 .open.lever .print > img {
@@ -115,19 +115,19 @@
 .quick a:focus-visible {
   outline-color: #14436e;
 }
-.open.earth {
+.open.meanwhile {
   --deep: #1d5480;
 }
 .open.chorelog {
-  --deep: #774200;
+  --deep: #3b3fa8;
 }
 .open.lever {
   --deep: #942617;
 }
 .open.sloth {
-  --deep: #5c3a80;
+  --deep: #7d5200;
 }
-.open.earth .print {
+.open.meanwhile .print {
   rotate: -0.5deg;
 }
 .open.chorelog .print {
