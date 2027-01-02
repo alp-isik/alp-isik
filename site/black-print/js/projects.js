@@ -128,7 +128,7 @@ export const projects = [
     screen: { width: 390, height: 742 },
     line: 'So who took out the trash? Now there is proof.',
     links: { code: 'https://github.com/alp-isik/chorelog' },
-    commit: '85b4b4f7d1b53c06d3b2b9ff11e193f66085e80d',
+    commit: '067e1a20aea4ba366e3210b1784ee1ded5818efa',
     layers: [
       {
         name: 'What you see',
@@ -150,18 +150,18 @@ export const projects = [
         parts: ['routes', 'middleware', 'controllers', 'services', 'models'],
         code: {
           part: 'services',
-          file: 'backend/services/completion.js',
-          from: 154,
-          why: 'On a bad connection the same chore can arrive twice. This finds the first one, so it counts once. Do two tries come at the same moment? Then the database itself refuses the second one: that is the code of “completions”.',
-          text: `// The log this person sent before with the same requestId: its answer got
-// lost, and the app tries again. null when there is none.
-async function findSentLog(currentUser, taskId, requestId) {
+          file: 'backend/services/log.js',
+          from: 22,
+          why: 'On a bad connection the same chore can arrive twice. This finds the first one, so it counts once. Do two tries come at the same moment? Then the database itself refuses the second one: that is the code of “logs”.',
+          text: `// The log this person sent before with the same requestId, or null: its answer got lost, and
+// the app tries again.
+async function findSentLog(currentUser, choreId, requestId) {
   if (typeof requestId !== 'string') {
     return null
   }
-  return TaskCompletion.findOne({
-    where: { userId: currentUser.id, taskId, requestId },
-    include: completionIncludes(currentUser.groupId),
+  return Log.findOne({
+    where: { userId: currentUser.id, choreId, requestId },
+    include: logIncludes(currentUser.householdId),
   })
 }`,
         },
@@ -171,16 +171,16 @@ async function findSentLog(currentUser, taskId, requestId) {
         text: 'Who did what, and when. The points are worked out fresh each time, never stored.',
         tools: ['MySQL', 'Sequelize'],
         draw: 'tables',
-        parts: ['users', 'groups', 'tasks', 'task options', 'completions', 'categories'],
+        parts: ['users', 'households', 'chores', 'chore options', 'logs', 'categories'],
         code: {
-          part: 'completions',
-          file: 'backend/models/TaskCompletion.js',
+          part: 'logs',
+          file: 'backend/models/Log.js',
           from: 35,
           why: 'When two tries arrive at the same moment, the database itself refuses the second one.',
           text: `      {
-        name: 'task_completions_request',
+        name: 'logs_request',
         unique: true,
-        fields: ['userId', 'taskId', 'requestId'],
+        fields: ['userId', 'choreId', 'requestId'],
       },`,
         },
       },
@@ -204,19 +204,19 @@ async function findSentLog(currentUser, taskId, requestId) {
           layer: 2,
           part: 'Chores',
           text: 'The app gives this log a random id, and sends it.',
-          code: 'POST /api/tasks/:taskId/complete',
+          code: 'POST /api/chores/:id/logs',
         },
         { layer: 3, part: 'routes', text: 'The server finds the way for this address.' },
         { layer: 3, part: 'middleware', text: 'Are you logged in, and in a household? If not, it ends here.' },
-        { layer: 3, part: 'controllers', text: 'Takes what you sent, and hands it on.', code: 'logCompletion' },
+        { layer: 3, part: 'controllers', text: 'Takes what you sent, and hands it on.', code: 'logChore' },
         {
           layer: 3,
           part: 'services',
           text: 'Was this id here before? Then it does not count twice.',
-          code: 'logCompletion',
+          code: 'logChore',
         },
-        { layer: 3, part: 'models', text: 'Turns the log into one new row.', code: 'TaskCompletion' },
-        { layer: 4, part: 'completions', text: 'The row: who, which chore and when. No points in it.' },
+        { layer: 3, part: 'models', text: 'Turns the log into one new row.', code: 'Log' },
+        { layer: 4, part: 'logs', text: 'The row: who, which chore and when. No points in it.' },
         { layer: 3, part: 'services', text: 'On the way back it works out the points.', code: 'logPoints' },
         { layer: 1, at: [0.91, 0.45], text: 'The answer is back: +3 pts, and everyone at home can see it.' },
       ],

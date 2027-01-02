@@ -1,7 +1,7 @@
 // The detail of ChoreLog, a story in two presses: a chore goes to the server, its answer gets lost, and the phone sends it
 // again. The server has it already, so it counts once.
 // The rules are those of the app: both tries carry the same random id (frontend/src/chores/sendLog.js), and the server looks
-// for that id before it saves (findSentLog in backend/services/completion.js).
+// for that id before it saves (findSentLog in backend/services/log.js).
 import { make } from '../make.js';
 import { prefersCalm, wait } from '../motion.js';
 
